@@ -1182,6 +1182,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bonsai-image-stops-before-the-first-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bonsai Image Stops Before The First Step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-previews-stop-with-object-has-no-attribute-lora_paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step Previews Stop With object has no attribute 'lora_paths'
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-package-calls-mflux-generate-flux2-directly-and-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1500,6 +1522,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bonsai-image-stops-before-the-first-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bonsai Image Stops Before The First Step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#step-previews-stop-with-object-has-no-attribute-lora_paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step Previews Stop With object has no attribute 'lora_paths'
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-package-calls-mflux-generate-flux2-directly-and-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1776,6 +1820,33 @@ supported backend</code> error because <code>mlxgen generate</code> and <code>ml
 <code>mlxgen download</code> and <code>mlxgen prepare</code> accept those aliases, and FLUX.1 generation runs through the
 <code>mflux-generate</code> compatibility entry point. For new work in the unified CLI, use a FLUX.2 Klein
 model such as <code>flux2-klein-4b</code>.</p>
+<h2 id="bonsai-image-stops-before-the-first-step">Bonsai Image Stops Before The First Step<a class="headerlink" href="#bonsai-image-stops-before-the-first-step" title="Permanent link">&para;</a></h2>
+<p>From 0.25.0 to 0.40.3, every Bonsai Image generation stopped with
+<code>'BonsaiImage' object has no attribute 'compiled_predict_cache'</code>, from the CLI and from Python.
+Upgrade to 0.40.4 or later. Two related refusals are also gone in 0.40.4:</p>
+<table>
+<thead>
+<tr>
+<th>Up to 0.40.3</th>
+<th>From 0.40.4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--model prism-ml/bonsai-image-ternary-4B-mlx-2bit</code> answered <code>MLX-Gen will not download model files during generation</code> with the repository fully downloaded.</td>
+<td>The repository id is accepted. Passing the snapshot folder also works, as before.</td>
+</tr>
+<tr>
+<td>A Bonsai cache without <code>README.md</code>, <code>LICENSE</code>, <code>NOTICE.md</code> or <code>manifest.json</code> was refused with the same message.</td>
+<td>Those four files are fetched by <code>mlxgen download</code> and not required by a run.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-previews-stop-with-object-has-no-attribute-lora_paths">Step Previews Stop With <code>object has no attribute 'lora_paths'</code><a class="headerlink" href="#step-previews-stop-with-object-has-no-attribute-lora_paths" title="Permanent link">&para;</a></h2>
+<p>Up to 0.40.3, <code>--stepwise-image-output-dir</code> stopped before the first step on the families that take
+no LoRA, for example <code>'SeedVR2' object has no attribute 'lora_paths'</code> on
+<code>mlxgen upscale --image-path</code>: the preview writer read LoRA fields these families do not carry
+(SeedVR2, FIBO, FIBO Edit). Upgrade to 0.40.4 or later, or drop the option.</p>
 <h2 id="a-package-calls-mflux-generate-flux2-directly-and-fails">A Package Calls <code>mflux-generate-flux2*</code> Directly And Fails<a class="headerlink" href="#a-package-calls-mflux-generate-flux2-directly-and-fails" title="Permanent link">&para;</a></h2>
 <p>If another package shells out to <code>mflux-generate-flux2</code> or <code>mflux-generate-flux2-edit</code>, treat that
 as a legacy integration path. New integrations should call <code>mlxgen generate</code> instead.</p>

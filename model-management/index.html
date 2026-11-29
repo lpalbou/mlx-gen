@@ -1651,8 +1651,13 @@ mlxgen<span class="w"> </span>generate<span class="w"> </span><span class="se">\
 <span class="w">  </span>--output<span class="w"> </span>bonsai.png
 </code></pre></div>
 <p><code>mlxgen prepare</code> rejects Bonsai with a short explanation because there is no q4/q8 conversion step
-to run. The ternary 2-bit checkpoint is supported; the binary 1-bit checkpoint is detected but
-requires MLX runtime support that is not present in stock MLX through 0.31.2.</p>
+to run. The ternary 2-bit checkpoint and, from 0.40.4, the binary 1-bit checkpoint
+<code>prism-ml/bonsai-image-binary-4B-mlx-1bit</code> are supported.</p>
+<p>A Bonsai run reads the packed transformer, the text encoder, the VAE and the tokenizer.
+<code>mlxgen download</code> also fetches <code>README.md</code>, <code>LICENSE</code>, <code>NOTICE.md</code> and <code>manifest.json</code>; from 0.40.4
+a cache without them still generates. From Python, <code>BonsaiImage(model_path=...)</code> without
+a <code>model_config</code> names the checkpoint by the width it stores (1 bit: the binary repository,
+otherwise the ternary one).</p>
 <p>ERNIE Image Turbo can be downloaded from the source repo or converted into local BF16, q8, or q4
 MLX-Gen packages:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>baidu/ERNIE-Image-Turbo

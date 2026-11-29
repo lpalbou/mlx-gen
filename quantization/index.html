@@ -1831,8 +1831,8 @@ Transformers <code>from_pretrained()</code> checkpoints.</p>
 <tr>
 <td>Bonsai Image</td>
 <td>Not an MLX-Gen q8 package</td>
-<td>Ternary 2-bit pre-packed checkpoint supported</td>
-<td>Bonsai checkpoints are already packed MLX artifacts. Use <code>mlxgen download</code> and <code>mlxgen generate</code>; do not run <code>prepare</code>. Binary 1-bit is detected but blocked until stock MLX supports 1-bit packed affine matmul.</td>
+<td>Ternary 2-bit and binary 1-bit pre-packed checkpoints supported</td>
+<td>Bonsai checkpoints are already packed MLX artifacts. Use <code>mlxgen download</code> and <code>mlxgen generate</code>; do not run <code>prepare</code>.</td>
 </tr>
 <tr>
 <td>Z-Image / Z-Image Turbo</td>
@@ -3199,10 +3199,12 @@ mlxgen<span class="w"> </span>prepare<span class="w"> </span>--model<span class=
 ready-to-run MLX artifacts:</p>
 <ul>
 <li><code>prism-ml/bonsai-image-ternary-4B-mlx-2bit</code>: supported in MLX-Gen.</li>
-<li><code>prism-ml/bonsai-image-binary-4B-mlx-1bit</code>: detected, but not runnable on stock MLX through
-  0.31.2 because the active runtime cannot execute the required <code>bits=1, group_size=128</code> packed
-  affine matmul.</li>
+<li><code>prism-ml/bonsai-image-binary-4B-mlx-1bit</code>: supported from 0.40.4. It needs MLX's
+  <code>bits=1, group_size=128</code> packed affine matmul, which stock MLX through 0.31.2 could not execute
+  and the MLX versions MLX-Gen requires since 0.40.2 can (checked on 0.32.4 and 0.32.5).</li>
 </ul>
+<p>From 0.25.0 to 0.40.3 neither checkpoint generated: see
+<a href="../troubleshooting/#bonsai-image-stops-before-the-first-step">Bonsai Image Stops Before The First Step</a>.</p>
 <p>Use <code>mlxgen download</code> to cache Bonsai, then generate directly:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>prism-ml/bonsai-image-ternary-4B-mlx-2bit
 
@@ -3253,17 +3255,19 @@ transformer, a 4-bit Qwen3 text encoder, and a BF16 Flux2 VAE.</p>
 <tr>
 <td>Bonsai binary 1-bit</td>
 <td style="text-align: right;">3.2 GiB cached snapshot</td>
-<td style="text-align: right;">Not runnable</td>
-<td style="text-align: right;">Not runnable</td>
-<td style="text-align: right;">Not runnable</td>
-<td style="text-align: right;">Not runnable</td>
-<td>Waiting on stock-MLX 1-bit packed affine runtime support; latest checked stock MLX is 0.31.2.</td>
+<td style="text-align: right;">3.06 s</td>
+<td style="text-align: right;">3.12 GiB</td>
+<td style="text-align: right;">6.19 s</td>
+<td style="text-align: right;">3.12 GiB</td>
+<td>Coherent image at both sizes. Measured with 0.40.4 on MLX 0.32.5.</td>
 </tr>
 </tbody>
 </table>
 <p>The 512px timing values are three cold-process repeats captured with <code>/usr/bin/time -l</code>. The Klein
 baseline used on-the-fly q8 from the parent source cache because local disk space was tight during
-validation.</p>
+validation. The binary row was measured later than the other two, on an M5 Max with 0.40.4 and
+MLX 0.32.5; the ternary checkpoint measured alongside it gave 3.15 s and 3.56 GiB at 512px,
+6.69 s and 3.55 GiB at 1024px.</p>
 <p>Representative Bonsai ternary versus FLUX.2 Klein 4B q8 benchmark:</p>
 <p><img alt="Bonsai ternary 2-bit versus FLUX.2 Klein 4B q8 comparison" src="../assets/quantization/bonsai-ternary-vs-klein4b-q8.png" /></p>
 <h2 id="other-quantized-families">Other Quantized Families<a class="headerlink" href="#other-quantized-families" title="Permanent link">&para;</a></h2>

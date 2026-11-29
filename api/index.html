@@ -2210,7 +2210,7 @@ of a model share its default.</p>
 <td style="text-align: right;">8</td>
 </tr>
 <tr>
-<td><code>bonsai-image-ternary</code></td>
+<td><code>bonsai-image-ternary</code>, <code>bonsai-image-binary</code></td>
 <td style="text-align: right;">4</td>
 </tr>
 </tbody>
@@ -2689,8 +2689,9 @@ MacBook running on battery: when the charge is at or below the limit, the run pr
 5% threshold: &lt;charge&gt;%</code> before denoising, writes no image, and exits with status <code>0</code>. Wan video
 routes accept the option and do not act on it.</p>
 <p>Use <code>--config-from-metadata</code> / <code>-C</code> when you want the router to read fields such as <code>model</code>, <code>image_path</code>, or <code>image_paths</code> from an existing metadata file.</p>
-<p>Bonsai Image routes through the same text-to-image command surface. The supported ternary
-checkpoint is already low-bit packed, so omit <code>--quantize</code>:</p>
+<p>Bonsai Image routes through the same text-to-image command surface. The ternary checkpoint
+(below) and the binary one (<code>prism-ml/bonsai-image-binary-4B-mlx-1bit</code>) are already low-bit packed,
+so omit <code>--quantize</code>:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--model<span class="w"> </span>prism-ml/bonsai-image-ternary-4B-mlx-2bit<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--prompt<span class="w"> </span><span class="s2">"A bonsai tree in a quiet ceramic studio, soft morning light"</span><span class="w"> </span><span class="se">\</span>

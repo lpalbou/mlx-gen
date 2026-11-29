@@ -1432,7 +1432,7 @@ outside chat history.</p>
 </tr>
 <tr>
 <td>Proposed</td>
-<td style="text-align: right;">43</td>
+<td style="text-align: right;">48</td>
 </tr>
 <tr>
 <td>Completed</td>
@@ -1448,7 +1448,7 @@ outside chat history.</p>
 </tr>
 </tbody>
 </table>
-<p>Counts are item files (recounted 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
+<p>Counts are item files (recounted 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
 2026-07-25 release hygiene had moved 0093-0095, 0097-0099, and release
 item 0101 to completed/), including topic-track items under
 <code>planned/memory/</code>; the completed <code>planned/runtime_contracts/</code> track holds only its index.
@@ -2187,6 +2187,36 @@ memory follow-up state.</p>
 <td><a href="../proposed/0132_seedvr2_banded_vae_execution/">Banded execution of the SeedVR2 video VAE</a></td>
 <td>SeedVR2, video VAE, memory, exactness</td>
 <td>Promote when restoring frames above the 0.40.2 limit (about 1.4 megapixels on a 48 GB budget) is requested and results equal within rounding, not bitwise, are acceptable: banded execution measured 22.3 GB decode at 1280x720 (VAE only) and 57 to 61 dB against whole-frame execution.</td>
+</tr>
+<tr>
+<td>0133</td>
+<td><a href="../proposed/0133_low_ram_bonsai_transformer_released_only_at_garbage_collection/">Low-RAM mode frees the Bonsai transformer only at the next garbage collection</a></td>
+<td>Bonsai, FLUX.2 Klein, low-RAM, memory</td>
+<td>Promote when a process stays alive after low-RAM Bonsai runs without collecting garbage, or when a FLUX.2 Klein decode is the peak of a low-RAM run: 1.07 GB (binary) and 1.53 GB (ternary) stay allocated after the transformer is released, until a collection.</td>
+</tr>
+<tr>
+<td>0134</td>
+<td><a href="../proposed/0134_bonsai_config_not_checked_against_the_stored_width/">A Bonsai config given or inferred from a name is not checked against the stored width</a></td>
+<td>Bonsai, model identity, metadata</td>
+<td>Promote when a consumer reads <code>model</code> or <code>base_model</code> from Bonsai metadata to decide something: a folder named without a binary alias, or a name and a path that disagree, record the ternary entry for 1-bit weights; images are unaffected.</td>
+</tr>
+<tr>
+<td>0135</td>
+<td><a href="../proposed/0135_files_required_by_path_resolution_that_no_run_reads/">Files required by path resolution that no run reads</a></td>
+<td>Path resolution, Bonsai, ERNIE, SeedVR2</td>
+<td>Promote when a cache or package lacks one of them, or with the next change to these definitions: Bonsai <code>scheduler/*.json</code>, ERNIE <code>README.md</code> and the SeedVR2 3B prepared package's <code>README.md</code> are required and never read.</td>
+</tr>
+<tr>
+<td>0136</td>
+<td><a href="../proposed/0136_bernini_model_path_as_repository_id_is_refused/">Bernini loaded with <code>model_path</code> set to a repository id is refused</a></td>
+<td>Bernini, Wan source resolution, Python API</td>
+<td>Promote when a host loads Bernini by repository id through <code>model_path</code>: the monolithic route requires a <code>model_index.json</code> the Bernini repositories do not publish; the catalog name and the snapshot folder both load.</td>
+</tr>
+<tr>
+<td>0137</td>
+<td><a href="../proposed/0137_flux2_klein_4b_reference_image_test_fails_on_mlx_0_32/">The FLUX.2 Klein 4B reference-image test fails on MLX 0.32</a></td>
+<td>Tests, reference images, FLUX.2 Klein, MLX version</td>
+<td>Promote before the next release that changes FLUX.2 Klein generation: 67.0% of elements differ from the reference on an M5 Max with MLX 0.32.5, while 0.24.0 to 0.40.4 produce pixel-identical images in that environment.</td>
 </tr>
 </tbody>
 </table>

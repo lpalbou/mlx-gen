@@ -2320,10 +2320,11 @@ mlxgen<span class="w"> </span>generate<span class="w"> </span><span class="se">\
 <span class="w">  </span>--guidance<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>bonsai.png
 </code></pre></div>
-<p>The ternary 2-bit checkpoint is supported. The binary 1-bit checkpoint is detected and rejected
-with an explicit unsupported-runtime message until stock MLX can execute the required 1-bit packed
-affine matmul. The latest published stock MLX checked for the 0.18.7 release was 0.31.2, and it
-still rejected <code>bits=1</code>.</p>
+<p>The ternary 2-bit checkpoint is supported, and from 0.40.4 so is the binary 1-bit checkpoint
+<code>prism-ml/bonsai-image-binary-4B-mlx-1bit</code>: the 1-bit packed affine matmul it needs, which stock
+MLX through 0.31.2 rejected, runs on the MLX versions MLX-Gen requires since 0.40.2 (checked on
+0.32.4 and 0.32.5). On an older MLX the binary checkpoint is rejected with an explicit
+unsupported-runtime message.</p>
 <h2 id="does-ernie-image-turbo-support-image-input-or-prompt-enhancer">Does ERNIE Image Turbo Support Image Input Or Prompt Enhancer?<a class="headerlink" href="#does-ernie-image-turbo-support-image-input-or-prompt-enhancer" title="Permanent link">&para;</a></h2>
 <p>Prompt Enhancer is supported for ERNIE Image Turbo when the full source snapshot is available:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>baidu/ERNIE-Image-Turbo<span class="w"> </span>--all-files
