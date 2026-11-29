@@ -6662,6 +6662,34 @@ def test_download_command_for_a_minimax_h3_package_fetches_the_license_and_names
     assert "mlxgen generate --model minimax-h3-turbo-544p --prompt" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(
+    "repo_id",
+    ["prism-ml/bonsai-image-binary-4B-mlx-1bit", "prism-ml/bonsai-image-ternary-4B-mlx-2bit"],
+)
+def test_download_command_for_bonsai_fetches_the_license_and_card_with_the_weights(repo_id, monkeypatch):
+    calls = []
+
+    def fake_snapshot_download(*, repo_id, allow_patterns):
+        calls.append((repo_id, allow_patterns))
+        return "/tmp/hf-cache/bonsai"
+
+    monkeypatch.setattr("huggingface_hub.snapshot_download", fake_snapshot_download)
+
+    mlx_gen._download_model(["--model", repo_id])
+
+    assert calls[0][0] == repo_id
+    assert {
+        "LICENSE",
+        "NOTICE.md",
+        "README.md",
+        "manifest.json",
+        "tokenizer/**",
+        "text_encoder-mlx-4bit/*.safetensors",
+        "transformer-packed-mflux/*.safetensors",
+        "vae/*.safetensors",
+    }.issubset(set(calls[0][1]))
+
+
 def test_download_required_for_a_published_package_does_not_suggest_preparing_it():
     from mflux.models.common.download_policy import DownloadRequiredError
 

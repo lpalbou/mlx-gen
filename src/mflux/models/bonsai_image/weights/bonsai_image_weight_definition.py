@@ -29,12 +29,13 @@ class BonsaiImageWeightDefinition:
                 max_length=512,
                 use_chat_template=True,
                 chat_template_kwargs={"enable_thinking": False},
-                download_patterns=["tokenizer/**", "added_tokens.json", "chat_template.jinja"],
+                download_patterns=["tokenizer/**"],
             ),
         ]
 
     @staticmethod
     def get_download_patterns() -> List[str]:
+        # Path resolution treats every entry as required.
         return [
             "vae/*.safetensors",
             "vae/*.json",
@@ -44,12 +45,16 @@ class BonsaiImageWeightDefinition:
             "text_encoder-mlx-4bit/*.json",
             "tokenizer/**",
             "scheduler/*.json",
-            "manifest.json",
-            "README.md",
+        ]
+
+    @staticmethod
+    def get_optional_download_patterns() -> List[str]:
+        # Fetched when present, never required: no run reads the license, its notice, the card or the manifest.
+        return [
             "LICENSE",
             "NOTICE.md",
-            "added_tokens.json",
-            "chat_template.jinja",
+            "README.md",
+            "manifest.json",
         ]
 
     @staticmethod

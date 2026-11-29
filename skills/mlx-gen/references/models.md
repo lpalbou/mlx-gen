@@ -112,9 +112,13 @@ Z-Image combinations. Measure a small profile first.
 ### Bonsai Image (`bonsai`)
 
 - Id: `prism-ml/bonsai-image-ternary-4B-mlx-2bit` (alias `bonsai`), an already packed 2-bit
-  checkpoint: `download` it, never `prepare` it, and omit `--quantize`.
+  checkpoint: `download` it, never `prepare` it, and omit `--quantize`. The binary 1-bit
+  checkpoint `prism-ml/bonsai-image-binary-4B-mlx-1bit` (alias `bonsai-image-binary`, 3.2 GiB)
+  runs the same way.
 - Route: `bonsai.text` only. Image input, negative prompts, and LoRA are rejected.
-- Documented settings: 1024x1024, 4 steps, guidance 1. The binary 1-bit checkpoint is not runnable.
+- Documented settings: 1024x1024, 4 steps, guidance 1.
+- Needs 0.40.4 or later: from 0.25.0 to 0.40.3 every Bonsai generation stopped with
+  `'BonsaiImage' object has no attribute 'compiled_predict_cache'`.
 
 ### FIBO (`fibo`)
 
@@ -128,7 +132,7 @@ Z-Image combinations. Measure a small profile first.
 | `flux2-klein-4b`, `flux2-klein-9b` | 4 | `z-image-turbo` | 9 |
 | `flux2-klein-base-4b`, `flux2-klein-base-9b` | 50 | `z-image` | 50 |
 | `qwen-image`, `qwen-image-edit` | 20 | `ernie-image-turbo` | 8 |
-| `qwen-image-edit-2509`, `qwen-image-edit-2511` | 40 | `bonsai-image-ternary` | 4 |
+| `qwen-image-edit-2509`, `qwen-image-edit-2511` | 40 | `bonsai-image-ternary`, `bonsai-image-binary` | 4 |
 | `fibo` | 50 | `wan2.2-ti2v-5b` | 50 |
 
 Pass `--steps` explicitly in scripts so the cost is visible. Video defaults are in

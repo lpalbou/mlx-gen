@@ -24,7 +24,7 @@ class BonsaiImage(Flux2Klein):
             model_path=model_path,
             lora_paths=lora_paths,
             lora_scales=lora_scales,
-            model_config=model_config or ModelConfig.bonsai_image_ternary(),
+            model_config=model_config,
         )
 
     def _configure_generation_scheduler(self, config: Config) -> None:

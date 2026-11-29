@@ -57,6 +57,24 @@ supported backend` error because `mlxgen generate` and `mlxgen capabilities` do 
 `mflux-generate` compatibility entry point. For new work in the unified CLI, use a FLUX.2 Klein
 model such as `flux2-klein-4b`.
 
+## Bonsai Image Stops Before The First Step
+
+From 0.25.0 to 0.40.3, every Bonsai Image generation stopped with
+`'BonsaiImage' object has no attribute 'compiled_predict_cache'`, from the CLI and from Python.
+Upgrade to 0.40.4 or later. Two related refusals are also gone in 0.40.4:
+
+| Up to 0.40.3 | From 0.40.4 |
+| --- | --- |
+| `--model prism-ml/bonsai-image-ternary-4B-mlx-2bit` answered `MLX-Gen will not download model files during generation` with the repository fully downloaded. | The repository id is accepted. Passing the snapshot folder also works, as before. |
+| A Bonsai cache without `README.md`, `LICENSE`, `NOTICE.md` or `manifest.json` was refused with the same message. | Those four files are fetched by `mlxgen download` and not required by a run. |
+
+## Step Previews Stop With `object has no attribute 'lora_paths'`
+
+Up to 0.40.3, `--stepwise-image-output-dir` stopped before the first step on the families that take
+no LoRA, for example `'SeedVR2' object has no attribute 'lora_paths'` on
+`mlxgen upscale --image-path`: the preview writer read LoRA fields these families do not carry
+(SeedVR2, FIBO, FIBO Edit). Upgrade to 0.40.4 or later, or drop the option.
+
 ## A Package Calls `mflux-generate-flux2*` Directly And Fails
 
 If another package shells out to `mflux-generate-flux2` or `mflux-generate-flux2-edit`, treat that

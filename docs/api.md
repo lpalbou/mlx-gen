@@ -334,7 +334,7 @@ of a model share its default.
 | `ernie-image-turbo` | 8 |
 | `fibo` | 50 |
 | `fibo-lite` | 8 |
-| `bonsai-image-ternary` | 4 |
+| `bonsai-image-ternary`, `bonsai-image-binary` | 4 |
 
 Video defaults are listed with each video route below.
 
@@ -746,8 +746,9 @@ routes accept the option and do not act on it.
 
 Use `--config-from-metadata` / `-C` when you want the router to read fields such as `model`, `image_path`, or `image_paths` from an existing metadata file.
 
-Bonsai Image routes through the same text-to-image command surface. The supported ternary
-checkpoint is already low-bit packed, so omit `--quantize`:
+Bonsai Image routes through the same text-to-image command surface. The ternary checkpoint
+(below) and the binary one (`prism-ml/bonsai-image-binary-4B-mlx-1bit`) are already low-bit packed,
+so omit `--quantize`:
 
 ```sh
 mlxgen generate \

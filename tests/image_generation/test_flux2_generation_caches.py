@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import mlx.core as mx
@@ -6,6 +7,8 @@ from mlx import nn
 
 import mflux.models.flux2.variants.txt2img.flux2_klein as flux2_klein_module
 from mflux.callbacks.callback_registry import CallbackRegistry
+from mflux.models.bonsai_image.bonsai_image_initializer import BonsaiImageInitializer
+from mflux.models.bonsai_image.variants.bonsai_image import BonsaiImage
 from mflux.models.common.config import ModelConfig
 from mflux.models.flux2.flux2_initializer import Flux2Initializer
 from mflux.models.flux2.model.flux2_text_encoder.prompt_encoder import Flux2PromptEncoder
@@ -177,6 +180,75 @@ class TestFlux2CompiledPredictReuse:
 
         assert len(model.compiled_predict_cache) == 1
         assert all(second_entries[key] is not first_entries[key] for key in first_entries)
+
+
+class TestBonsaiGeneratesThroughFlux2:
+    # Bonsai has its own initializer and Flux2Klein's generation: only the loading of weights
+    # is replaced here, so the state its initializer really sets up is what generation reads.
+    @staticmethod
+    def _install_fake_bonsai_weights(monkeypatch, tmp_path):
+        def fake_models(model, root_path):
+            model.vae = _FakeVAE()
+            model.text_encoder = _FakeTextEncoder()
+            model.transformer = _ZeroTransformer()
+            model.bits = None  # set with the packed transformer, which is not loaded here
+
+        monkeypatch.setattr(
+            "mflux.models.bonsai_image.bonsai_image_initializer.PathResolution.resolve",
+            staticmethod(lambda path, patterns=None, revision=None: tmp_path),
+        )
+        monkeypatch.setattr(
+            BonsaiImageInitializer,
+            "_init_tokenizers",
+            staticmethod(lambda model, model_path: setattr(model, "tokenizers", {"qwen3": _FakeTokenizer()})),
+        )
+        monkeypatch.setattr(BonsaiImageInitializer, "_init_models", staticmethod(fake_models))
+        for loader in ("_load_packed_transformer", "_apply_vae", "_load_text_encoder"):
+            monkeypatch.setattr(BonsaiImageInitializer, loader, staticmethod(lambda model, path: None))
+        monkeypatch.setattr(flux2_klein_module.ImageUtil, "to_image", staticmethod(lambda **kwargs: kwargs))
+        monkeypatch.setattr(flux2_klein_module.LoRALoader, "extra_metadata_for_model", staticmethod(lambda model: {}))
+
+    def test_bonsai_generates_and_reuses_its_compiled_predict(self, monkeypatch, tmp_path):
+        self._install_fake_bonsai_weights(monkeypatch, tmp_path)
+        model = BonsaiImage(model_path=str(tmp_path), model_config=ModelConfig.bonsai_image_binary())
+
+        _generate(model, seed=1)
+        first_entries = dict(model.compiled_predict_cache._entries)
+        _generate(model, seed=2)
+
+        assert len(model.compiled_predict_cache) == 1
+        assert dict(model.compiled_predict_cache._entries) == first_entries
+
+    @staticmethod
+    def _write_stored_width(checkpoint, bits):
+        packed = checkpoint / "transformer-packed-mflux"
+        packed.mkdir()
+        (packed / "quantization_config.json").write_text(json.dumps({"bits": bits, "group_size": 64}))
+
+    @pytest.mark.parametrize(
+        ("stored_bits", "repository"),
+        [(1, "prism-ml/bonsai-image-binary-4B-mlx-1bit"), (2, "prism-ml/bonsai-image-ternary-4B-mlx-2bit")],
+    )
+    def test_bonsai_checkpoint_loaded_by_path_alone_is_named_by_its_stored_width(
+        self, stored_bits, repository, monkeypatch, tmp_path
+    ):
+        self._install_fake_bonsai_weights(monkeypatch, tmp_path)
+        self._write_stored_width(tmp_path, stored_bits)
+
+        model = BonsaiImage(model_path=str(tmp_path))
+
+        assert model.model_config.model_name == repository
+        assert _generate(model, seed=1)["config"].model_config.model_name == repository
+
+    def test_bonsai_keeps_a_given_config_and_its_default_without_a_path(self, monkeypatch, tmp_path):
+        self._install_fake_bonsai_weights(monkeypatch, tmp_path)
+        self._write_stored_width(tmp_path, 1)
+
+        given = BonsaiImage(model_path=str(tmp_path), model_config=ModelConfig.bonsai_image_ternary())
+        default = BonsaiImage()
+
+        assert given.model_config is ModelConfig.bonsai_image_ternary()
+        assert default.model_config is ModelConfig.bonsai_image_ternary()
 
 
 class TestFlux2LowRamPromptCacheInteraction:

@@ -7,13 +7,13 @@ import mlx.core as mx
 from mlx import nn
 from mlx.utils import tree_unflatten
 
-from mflux.callbacks.callback_registry import CallbackRegistry
 from mflux.models.bonsai_image.weights.bonsai_image_weight_definition import BonsaiImageWeightDefinition
 from mflux.models.common.config import ModelConfig
 from mflux.models.common.resolution.path_resolution import PathResolution
 from mflux.models.common.tokenizer import TokenizerLoader
 from mflux.models.common.weights.loading.weight_applier import WeightApplier
 from mflux.models.common.weights.loading.weight_loader import WeightLoader
+from mflux.models.flux2.flux2_initializer import Flux2Initializer
 from mflux.models.flux2.model.flux2_text_encoder.qwen3_text_encoder import Qwen3TextEncoder
 from mflux.models.flux2.model.flux2_transformer.klein_fast import (
     Flux2KleinFastTransformer,
@@ -29,7 +29,7 @@ class BonsaiImageInitializer:
     @staticmethod
     def init(
         model,
-        model_config: ModelConfig,
+        model_config: ModelConfig | None = None,
         quantize: int | None = None,
         model_path: str | None = None,
         lora_paths: list[str] | None = None,
@@ -42,6 +42,8 @@ class BonsaiImageInitializer:
                 "Omit --quantize/-q when generating from Bonsai."
             )
 
+        if model_config is None and not model_path:
+            model_config = ModelConfig.bonsai_image_ternary()
         path = model_path if model_path else model_config.model_name
         root_path = PathResolution.resolve(
             path=path,
@@ -49,8 +51,11 @@ class BonsaiImageInitializer:
         )
         if root_path is None:
             raise FileNotFoundError(f"Unable to resolve Bonsai model path: {path}")
+        if model_config is None:
+            model_config = BonsaiImageInitializer._model_config_for_checkpoint(root_path)
 
-        BonsaiImageInitializer._init_config(model, model_config)
+        # Bonsai generates through Flux2Klein: it starts from the same state, set in one place.
+        Flux2Initializer._init_config(model, model_config)
         model.model_path = path
         BonsaiImageInitializer._init_tokenizers(model, path)
         BonsaiImageInitializer._init_models(model, root_path)
@@ -59,13 +64,6 @@ class BonsaiImageInitializer:
         BonsaiImageInitializer._load_text_encoder(model, root_path)
         model.lora_paths = None
         model.lora_scales = None
-
-    @staticmethod
-    def _init_config(model, model_config: ModelConfig) -> None:
-        model.prompt_cache = {}
-        model.model_config = model_config
-        model.callbacks = CallbackRegistry()
-        model.tiling_config = None
 
     @staticmethod
     def _init_tokenizers(model, model_path: str) -> None:
@@ -138,13 +136,7 @@ class BonsaiImageInitializer:
 
     @staticmethod
     def _load_packed_transformer(model, root_path: Path) -> None:
-        packed_dir = find_packed_artifact_dir(root_path)
-        if packed_dir is None:
-            raise FileNotFoundError(f"Bonsai model is missing transformer-packed-mflux/: {root_path}")
-
-        quant_config = json.loads((packed_dir / "quantization_config.json").read_text())
-        bits = int(quant_config["bits"])
-        group_size = int(quant_config["group_size"])
+        packed_dir, bits, group_size = BonsaiImageInitializer._packed_quantization(root_path)
         BonsaiImageInitializer._ensure_packed_affine_runtime(bits=bits, group_size=group_size)
 
         config = json.loads((packed_dir / "config.json").read_text())
@@ -194,6 +186,20 @@ class BonsaiImageInitializer:
         ].astype(ModelConfig.precision)
         model.transformer = transformer
         model.bits = bits
+
+    @staticmethod
+    def _model_config_for_checkpoint(root_path: Path) -> ModelConfig:
+        # A checkpoint given by path alone is named by the width it stores, never by its folder.
+        _, bits, _ = BonsaiImageInitializer._packed_quantization(root_path)
+        return ModelConfig.bonsai_image_binary() if bits == 1 else ModelConfig.bonsai_image_ternary()
+
+    @staticmethod
+    def _packed_quantization(root_path: Path) -> tuple[Path, int, int]:
+        packed_dir = find_packed_artifact_dir(root_path)
+        if packed_dir is None:
+            raise FileNotFoundError(f"Bonsai model is missing transformer-packed-mflux/: {root_path}")
+        quant_config = json.loads((packed_dir / "quantization_config.json").read_text())
+        return packed_dir, int(quant_config["bits"]), int(quant_config["group_size"])
 
     @staticmethod
     def _ensure_packed_affine_runtime(bits: int, group_size: int) -> None:

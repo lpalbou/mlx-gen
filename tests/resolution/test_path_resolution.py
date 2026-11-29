@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
+from mflux.models.bonsai_image.weights.bonsai_image_weight_definition import BonsaiImageWeightDefinition
 from mflux.models.common.download_policy import allow_downloads
 from mflux.models.common.resolution.path_resolution import PathResolution
 from mflux.models.flux2.weights.flux2_weight_definition import Flux2KleinWeightDefinition
@@ -261,6 +262,85 @@ class TestPathResolutionHuggingFace:
             )
 
         assert result == repo_cache
+
+    @pytest.mark.fast
+    @pytest.mark.parametrize(
+        "repo_id",
+        ["prism-ml/bonsai-image-binary-4B-mlx-1bit", "prism-ml/bonsai-image-ternary-4B-mlx-2bit"],
+    )
+    def test_bonsai_cache_with_the_published_file_layout_resolves(self, repo_id, tmp_path, monkeypatch):
+        # The published repositories keep added_tokens.json and chat_template.jinja under tokenizer/ only.
+        published_files = [
+            "LICENSE",
+            "NOTICE.md",
+            "README.md",
+            "manifest.json",
+            "model_index.json",
+            "scheduler/scheduler_config.json",
+            "text_encoder-mlx-4bit/added_tokens.json",
+            "text_encoder-mlx-4bit/config.json",
+            "text_encoder-mlx-4bit/model.safetensors",
+            "text_encoder-mlx-4bit/tokenizer.json",
+            "tokenizer/added_tokens.json",
+            "tokenizer/chat_template.jinja",
+            "tokenizer/tokenizer.json",
+            "tokenizer/tokenizer_config.json",
+            "transformer-packed-mflux/config.json",
+            "transformer-packed-mflux/diffusion_pytorch_model.safetensors",
+            "transformer-packed-mflux/quantization_config.json",
+            "vae/config.json",
+            "vae/diffusion_pytorch_model.safetensors",
+        ]
+        repo_cache = tmp_path / "hub" / f"models--{repo_id.replace('/', '--')}" / "snapshots" / "abc123"
+        for name in published_files:
+            (repo_cache / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo_cache / name).touch()
+        (repo_cache / "text_encoder-mlx-4bit" / "model.safetensors.index.json").write_text(
+            json.dumps({"weight_map": {"a": "model.safetensors"}})
+        )
+        # Away from any ./models/<repo-name> or ~/models/<repo-name> folder, which would resolve first.
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("HOME", str(tmp_path))
+
+        with patch("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path / "hub")):
+            result = PathResolution.resolve(path=repo_id, patterns=BonsaiImageWeightDefinition.get_download_patterns())
+
+        assert result == repo_cache
+
+    @pytest.mark.fast
+    @pytest.mark.parametrize(
+        "repo_id",
+        ["prism-ml/bonsai-image-binary-4B-mlx-1bit", "prism-ml/bonsai-image-ternary-4B-mlx-2bit"],
+    )
+    def test_bonsai_cache_with_only_the_files_a_run_needs_resolves(self, repo_id, tmp_path, monkeypatch):
+        # No run reads the license, its notice, the card or the manifest: they are fetched, never required.
+        files_a_run_needs = [
+            "scheduler/scheduler_config.json",
+            "text_encoder-mlx-4bit/config.json",
+            "text_encoder-mlx-4bit/model.safetensors",
+            "tokenizer/tokenizer.json",
+            "tokenizer/tokenizer_config.json",
+            "transformer-packed-mflux/config.json",
+            "transformer-packed-mflux/diffusion_pytorch_model.safetensors",
+            "transformer-packed-mflux/quantization_config.json",
+            "vae/config.json",
+            "vae/diffusion_pytorch_model.safetensors",
+        ]
+        repo_cache = tmp_path / "hub" / f"models--{repo_id.replace('/', '--')}" / "snapshots" / "abc123"
+        for name in files_a_run_needs:
+            (repo_cache / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo_cache / name).touch()
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("HOME", str(tmp_path))
+        required = BonsaiImageWeightDefinition.get_download_patterns()
+
+        with patch("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path / "hub")):
+            result = PathResolution.resolve(path=repo_id, patterns=required)
+
+        assert result == repo_cache
+        optional = BonsaiImageWeightDefinition.get_optional_download_patterns()
+        assert set(optional) == {"LICENSE", "NOTICE.md", "README.md", "manifest.json"}
+        assert not set(optional) & set(required)
 
     @pytest.mark.fast
     @patch("huggingface_hub.snapshot_download")
