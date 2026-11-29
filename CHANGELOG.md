@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.4] - 2026-11-29
+
+### Fixed
+
+- **Bonsai Image generates again, with both published checkpoints.** From 0.25.0 to 0.40.3, `mlxgen generate --model prism-ml/bonsai-image-ternary-4B-mlx-2bit` (and `BonsaiImage(...).generate_image(...)` from Python) stopped before the first denoising step with `'BonsaiImage' object has no attribute 'compiled_predict_cache'`: Bonsai runs the FLUX.2 Klein generation loop and was not given the compiled-function cache that loop reads since 0.25.0. Bonsai now starts from the same state as FLUX.2 Klein. With the same MLX version, the image for a given prompt, seed and size is pixel-identical to 0.24.0's on both checkpoints (512x512, 4 steps). One instance keeps one compiled function and a flat memory use across canvas sizes (2.83 GB of MLX memory for the binary checkpoint and 3.29 GB for the ternary one over 512x512, 768x512, 512x768 and 1024x1024). The binary checkpoint `prism-ml/bonsai-image-binary-4B-mlx-1bit`, documented until now as not runnable, runs on the MLX versions this package requires (checked on MLX 0.32.4 and 0.32.5): 3.06 s and 3.12 GiB peak RSS at 512x512, 6.19 s at 1024x1024, 4 steps, on an M5 Max. See [Quantization](docs/quantization.md#bonsai-image).
+- **A downloaded Bonsai repository is accepted by its repository id.** With the repository complete in the Hugging Face cache, `--model prism-ml/bonsai-image-ternary-4B-mlx-2bit` (or the binary repository) answered `MLX-Gen will not download model files during generation`, because the run required `added_tokens.json` and `chat_template.jinja` at the repository root, where the published repositories keep them under `tokenizer/` only. They are no longer looked for at the root. The snapshot folder passed as `--model` was accepted and still is.
+- **A Bonsai cache without its documentation files runs.** `README.md`, `LICENSE`, `NOTICE.md` and `manifest.json` were required although no run reads them, so a cache holding every weight, config and tokenizer file but missing one of them was refused with the same download message. `mlxgen download` still fetches the four files; generation no longer requires them.
+- **A Bonsai checkpoint loaded from Python by its path alone is named after itself.** `BonsaiImage(model_path=<folder of the binary checkpoint>)` without a `model_config` recorded `prism-ml/bonsai-image-ternary-4B-mlx-2bit` as the `model` of the image metadata. The checkpoint is now named by the width it stores (`bits` in `transformer-packed-mflux/quantization_config.json`): 1 is the binary repository, any other value the ternary one. A `model_config` passed explicitly is used as given, and `BonsaiImage()` with neither argument still loads the ternary repository. The images are unchanged.
+- **`--stepwise-image-output-dir` no longer stops on the families that take no LoRA.** `mlxgen upscale --model <SeedVR2 model> --image-path ... --stepwise-image-output-dir DIR` stopped before the first step with `'SeedVR2' object has no attribute 'lora_paths'`: the step-preview writer read LoRA fields that SeedVR2, FIBO and FIBO Edit do not carry. It now records no adapter for those families, and a SeedVR2 image restoration writes its previews.
+
 ## [0.40.3] - 2026-11-27
 
 ### Fixed

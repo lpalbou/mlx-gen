@@ -17,7 +17,7 @@ The current quantized-model compatibility surface is:
 | Qwen Image Edit | Supported | Supported with mixed q4/q8 | Applies to the original Qwen Image Edit plus the 2509 and 2511 checkpoints. The original checkpoint routes single-image edit-reference only; 2509 and 2511 also route multi-reference. Validation reports record exact pass/fail quality evidence per package. |
 | ERNIE Image Turbo | Supported | Supported with mixed q4/q8 | Text-to-image plus single-image latent image-to-image. Prompt Enhancer is optional and requires a full source snapshot. |
 | FLUX.2 Klein | Supported | Supported | Standard MLX quantization policy. 9B derivatives follow the source gated/non-commercial access requirements. |
-| Bonsai Image | Not an MLX-Gen q8 package | Ternary 2-bit pre-packed checkpoint supported | Bonsai checkpoints are already packed MLX artifacts. Use `mlxgen download` and `mlxgen generate`; do not run `prepare`. Binary 1-bit is detected but blocked until stock MLX supports 1-bit packed affine matmul. |
+| Bonsai Image | Not an MLX-Gen q8 package | Ternary 2-bit and binary 1-bit pre-packed checkpoints supported | Bonsai checkpoints are already packed MLX artifacts. Use `mlxgen download` and `mlxgen generate`; do not run `prepare`. |
 | Z-Image / Z-Image Turbo | Supported | Supported | Standard MLX quantization policy with model-specific generation defaults. |
 | FIBO | Supported with mixed q8/BF16 when source access is available | Supported with mixed q4/BF16 when source access is available | Base FIBO text-to-image only. FIBO Edit is a separate model family and is not exposed as a public unified generation capability in this release. |
 | SeedVR2 3B/7B | Supported | Supported | Image super-resolution through `mlxgen upscale`. Published q8/q4 packages are generated from the official `ByteDance-Seed/SeedVR2-3B` and `ByteDance-Seed/SeedVR2-7B` source models. |
@@ -644,9 +644,12 @@ Bonsai Image support is different from ordinary q4/q8 preparation. Prism publish
 ready-to-run MLX artifacts:
 
 - `prism-ml/bonsai-image-ternary-4B-mlx-2bit`: supported in MLX-Gen.
-- `prism-ml/bonsai-image-binary-4B-mlx-1bit`: detected, but not runnable on stock MLX through
-  0.31.2 because the active runtime cannot execute the required `bits=1, group_size=128` packed
-  affine matmul.
+- `prism-ml/bonsai-image-binary-4B-mlx-1bit`: supported from 0.40.4. It needs MLX's
+  `bits=1, group_size=128` packed affine matmul, which stock MLX through 0.31.2 could not execute
+  and the MLX versions MLX-Gen requires since 0.40.2 can (checked on 0.32.4 and 0.32.5).
+
+From 0.25.0 to 0.40.3 neither checkpoint generated: see
+[Bonsai Image Stops Before The First Step](troubleshooting.md#bonsai-image-stops-before-the-first-step).
 
 Use `mlxgen download` to cache Bonsai, then generate directly:
 
@@ -673,11 +676,13 @@ Local comparison against FLUX.2 Klein 4B q8 on the same prompt, seed 42, guidanc
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Bonsai ternary 2-bit | 3.6 GiB cached snapshot | 2.92 s | 3.57 GiB | 5.69 s | 3.60 GiB | Coherent image quality, same visual family as Klein 4B q8. |
 | FLUX.2 Klein 4B q8 | 22 GiB source cache, q8 applied at runtime | 3.55 s | 9.23 GiB | 6.81 s | 9.39 GiB | Strong baseline with much higher memory footprint. |
-| Bonsai binary 1-bit | 3.2 GiB cached snapshot | Not runnable | Not runnable | Not runnable | Not runnable | Waiting on stock-MLX 1-bit packed affine runtime support; latest checked stock MLX is 0.31.2. |
+| Bonsai binary 1-bit | 3.2 GiB cached snapshot | 3.06 s | 3.12 GiB | 6.19 s | 3.12 GiB | Coherent image at both sizes. Measured with 0.40.4 on MLX 0.32.5. |
 
 The 512px timing values are three cold-process repeats captured with `/usr/bin/time -l`. The Klein
 baseline used on-the-fly q8 from the parent source cache because local disk space was tight during
-validation.
+validation. The binary row was measured later than the other two, on an M5 Max with 0.40.4 and
+MLX 0.32.5; the ternary checkpoint measured alongside it gave 3.15 s and 3.56 GiB at 512px,
+6.69 s and 3.55 GiB at 1024px.
 
 Representative Bonsai ternary versus FLUX.2 Klein 4B q8 benchmark:
 

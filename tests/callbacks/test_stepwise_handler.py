@@ -70,3 +70,39 @@ def test_stepwise_handler_resets_retained_images_between_outputs(monkeypatch, tm
     assert len(handler.step_wise_images) == 1
     with Image.open(tmp_path / "seed_2_composite.png") as composite:
         assert composite.size == (4, 4)
+
+
+def test_stepwise_handler_saves_steps_for_a_model_without_lora_state(monkeypatch, tmp_path):
+    received: dict = {}
+
+    class FakeLatentCreator:
+        @staticmethod
+        def unpack_latents(latents, height, width):
+            del height, width
+            return latents
+
+    class FakeVAE:
+        @staticmethod
+        def decode(latents):
+            return latents
+
+    # What FIBO and SeedVR2 set up: they take no adapters, so they hold no LoRA state.
+    class FakeModel:
+        bits = None
+        vae = FakeVAE()
+
+    def fake_to_image(**kwargs):
+        received.update(kwargs)
+        return _FakeGeneratedImage("red")
+
+    monkeypatch.setattr(ImageUtil, "to_image", fake_to_image)
+
+    handler = StepwiseHandler(model=FakeModel(), output_dir=str(tmp_path), latent_creator=FakeLatentCreator)
+    config = SimpleNamespace(height=4, width=4, num_inference_steps=2, init_time_step=0)
+
+    handler.call_before_loop(seed=5, prompt="a paper boat", latents=mx.zeros((1, 1, 1, 1)), config=config)
+
+    assert received["lora_paths"] is None
+    assert received["lora_scales"] is None
+    with Image.open(tmp_path / "seed_5_step0of2.png") as step:
+        assert step.size == (4, 4)

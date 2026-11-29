@@ -141,10 +141,11 @@ mlxgen generate \
   --output bonsai.png
 ```
 
-The ternary 2-bit checkpoint is supported. The binary 1-bit checkpoint is detected and rejected
-with an explicit unsupported-runtime message until stock MLX can execute the required 1-bit packed
-affine matmul. The latest published stock MLX checked for the 0.18.7 release was 0.31.2, and it
-still rejected `bits=1`.
+The ternary 2-bit checkpoint is supported, and from 0.40.4 so is the binary 1-bit checkpoint
+`prism-ml/bonsai-image-binary-4B-mlx-1bit`: the 1-bit packed affine matmul it needs, which stock
+MLX through 0.31.2 rejected, runs on the MLX versions MLX-Gen requires since 0.40.2 (checked on
+0.32.4 and 0.32.5). On an older MLX the binary checkpoint is rejected with an explicit
+unsupported-runtime message.
 
 ## Does ERNIE Image Turbo Support Image Input Or Prompt Enhancer?
 
