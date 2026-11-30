@@ -148,6 +148,12 @@ Klein weights are step-distilled and have no guidance branch, so `mlxgen generat
 `--negative-prompt` for them before loading weights. Every capability row publishes
 `supports_negative_prompt`, so an application can tell the two apart without trying.
 
+FLUX.3 Image Klein follows the same split. `flux3-image-klein-base` runs classifier-free guidance
+(3.5 by default) and accepts a negative prompt with a guidance other than 1.0. The distilled
+`flux3-image-klein` refuses `--negative-prompt` and any `--guidance` other than 1.0 before loading
+weights, and its capability rows publish `supports_guidance: false` as well as
+`supports_negative_prompt: false`. See [FLUX.3 Image Klein](flux3.md#the-base-checkpoint).
+
 Use `mlxgen validation` when you need exact release evidence for a model/package:
 
 ```sh
@@ -329,6 +335,8 @@ of a model share its default.
 | `qwen-image-edit-2509`, `qwen-image-edit-2511` | 40 |
 | `flux2-klein-4b`, `flux2-klein-9b` | 4 |
 | `flux2-klein-base-4b`, `flux2-klein-base-9b` | 50 |
+| `flux3-image-klein` | 16 |
+| `flux3-image-klein-base` | 50 |
 | `z-image` | 50 |
 | `z-image-turbo` | 9 |
 | `ernie-image-turbo` | 8 |
@@ -723,7 +731,7 @@ For Wan, omitting the option uses the model's official default negative prompt. 
 `--negative ""` or `--negative-prompt ""` to intentionally run without a negative prompt.
 
 `--family` checks the model family; it does not identify a model. `mlxgen generate --family`
-accepts `qwen`, `flux2`, `fibo`, `z-image`, `ernie-image`, `wan`, and `bonsai`. `mlxgen
+accepts `qwen`, `flux2`, `flux3`, `fibo`, `z-image`, `ernie-image`, `wan`, and `bonsai`. `mlxgen
 capabilities --family` accepts those values plus `minimax-h3`, `seedvr2`, and `swiftvr`. A value
 that differs from the family resolved from `--model` is a usage error. For a local folder or custom
 repository name, state the model with `--base-model`:
@@ -744,7 +752,7 @@ MacBook running on battery: when the charge is at or below the limit, the run pr
 5% threshold: <charge>%` before denoising, writes no image, and exits with status `0`. Wan video
 routes accept the option and do not act on it.
 
-Use `--config-from-metadata` / `-C` when you want the router to read fields such as `model`, `image_path`, or `image_paths` from an existing metadata file.
+Use `--config-from-metadata` / `-C` when you want the router to read fields such as `model`, `image_path`, or `image_paths` from an existing metadata file. Options given on the command line win over the record. The recorded negative prompt is restored when the command line gives none, on the FLUX.1, FLUX.2 Klein, FLUX.3, Z-Image, ERNIE and FIBO commands; the Qwen Image commands read it from the command line only. The family commands `mflux-generate-flux2-edit` and `mflux-generate-qwen-edit` still need `--image-paths` on the command line when run directly; `mlxgen generate -C` passes the recorded images to them.
 
 Bonsai Image routes through the same text-to-image command surface. The ternary checkpoint
 (below) and the binary one (`prism-ml/bonsai-image-binary-4B-mlx-1bit`) are already low-bit packed,
@@ -766,6 +774,22 @@ Bonsai is text-to-image only in MLX-Gen. Image input, negative prompts, and `--q
 rejected before model execution. Bonsai LoRA is also rejected today: the packed ternary runtime does
 not expose the ordinary replaceable linear-module boundary that MLX-Gen's current LoRA loader
 requires.
+
+FLUX.3 Image Klein routes through the same command surface, for text-to-image and for editing with
+one reference (`flux3.edit`) or two to ten (`flux3.multi-reference`). It expects a full scene caption,
+so pass it with `--prompt-file`:
+
+```sh
+mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --images first.png second.png \
+  --prompt-file combine_caption.txt --seed 7 --steps 16 --output combined.png
+```
+
+`mlxgen generate` routes FLUX.3 to the family command `mlxgen-generate-flux3`, which takes the
+references as `--image-paths`. Sizes are multiples of 16; an edit with no `--width` / `--height`
+follows the first reference. LoRA adapters, `--image-strength`, masks, reframe, outpaint, a
+`--scheduler` other than the default and `--canvas-policy exact-resize` are refused. A replay with
+`-C` restores the recorded references and negative prompt. See [FLUX.3 Image Klein](flux3.md) for
+prompting, canvas rules, packages and measured costs.
 
 ERNIE Image Turbo routes through the same command surface:
 

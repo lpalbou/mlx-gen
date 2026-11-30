@@ -84,6 +84,8 @@ Generated cards include license metadata for supported families where the source
 
 - MiniMax-H3 derivatives are marked `license: other` with `license_name: minimax-h3-community-license-agreement` and a link to the source `LICENSE`. The card states the territory the license covers (worldwide except the European Union, the United Kingdom, the Republic of Korea and the United States of America), its use restrictions and commercial terms, and that the weight files were modified. It also carries gated-access prompts for the license and the territory.
 
+- FLUX.3 Image Klein derivatives are marked `license: other` with `license_name: flux-kommunity-license`, a link to the source repository's `LICENSE.md`, and a gated-access prompt with a license checkbox. The card names the official repository as `base_model`, summarises the use terms, states that the weight files were modified and that the package is not an official Black Forest Labs release, states that the rights to use the model are granted by Black Forest Labs directly to each recipient and that the text encoder is under the Apache License 2.0, and quotes the license's attribution notice. `mlxgen prepare` also writes `NOTICE.md` (the attribution notice, the modification statement with the mlx-gen version, the rights statement and the text-encoder license statement) and copies `LICENSE.md` and `text_encoder/LICENSE` from the source; keep all three with the package. See [FLUX.3 Image Klein](flux3.md#quantization-and-prepared-packages).
+
 When publishing a gated derivative, also configure the Hugging Face repository settings so the repository itself is gated. Model-card metadata alone does not enforce access control.
 
 ### MiniMax-H3 License Files

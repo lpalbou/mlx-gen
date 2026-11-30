@@ -218,6 +218,9 @@ Use `multi-reference` when you want one image to provide structure and another i
 different cue such as style, material, or lighting.
 
 In MLX-Gen, the first `--image` is the geometry anchor. Later images act as additional references.
+FLUX.3 Image Klein accepts two to ten references, names them `<ref_image_0>`, `<ref_image_1>`, ... in
+the caption, and sizes the canvas from the first one; see
+[FLUX.3 Image Klein](flux3.md#editing-with-reference-images).
 
 This mode is best for:
 

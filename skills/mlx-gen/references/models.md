@@ -8,11 +8,11 @@ settings, and limits. The live source of truth for one model is always
 
 | Task | Families to consider |
 | --- | --- |
-| Text-to-image | FLUX.2 Klein, Z-Image, Qwen Image, ERNIE Image Turbo, Bonsai Image, FIBO |
+| Text-to-image | FLUX.2 Klein, FLUX.3 Image Klein, Z-Image, Qwen Image, ERNIE Image Turbo, Bonsai Image, FIBO |
 | Whole-image restyle from one image (latent img2img) | FLUX.2 Klein, Z-Image, base Qwen Image, ERNIE Image Turbo |
-| Instruction edit that keeps the layout | Qwen Image Edit, FLUX.2 Klein |
+| Instruction edit that keeps the layout | Qwen Image Edit, FLUX.2 Klein, FLUX.3 Image Klein |
 | Local masked edit | Qwen Image Edit, base Qwen Image, Z-Image Turbo, FLUX.2 Klein |
-| Compose from several reference images | Qwen Image Edit 2509/2511, FLUX.2 Klein |
+| Compose from several reference images | Qwen Image Edit 2509/2511, FLUX.2 Klein, FLUX.3 Image Klein (up to 10) |
 | Extend the canvas (reframe, outpaint) | Qwen Image Edit, FLUX.2 Klein |
 | Text- or image-to-video (silent) | Wan2.2 TI2V-5B, Wan2.2 T2V-A14B / I2V-A14B |
 | Prompt-guided video-to-video | Wan2.2 T2V-A14B, Wan2.1 VACE 1.3B, Bernini-R (experimental) |
@@ -29,8 +29,8 @@ more steps, longer videos, and heavier edit modes need more than the measured pr
 | Memory | Images | Edits | Video | Restoration |
 | --- | --- | --- | --- | --- |
 | 18 GB | `prism-ml/bonsai-image-ternary-4B-mlx-2bit`, `AbstractFramework/flux.2-klein-4b-8bit`, `AbstractFramework/ernie-image-turbo-8bit` | ERNIE 8-bit for latent restyle, Klein 4B 8-bit for lighter edits; avoid Qwen edit and control routes | No production recommendation (Bernini-R fits the tested low-RAM shapes but is experimental) | SeedVR2 3B/7B image upscaling |
-| 24 GB | add `AbstractFramework/fibo-8bit`, `AbstractFramework/z-image-turbo-8bit`, `AbstractFramework/qwen-image-2512-8bit` (text only) | Z-Image Turbo 8-bit latent and inpaint; Klein 4B 8-bit stays the lighter edit default | No conservative Wan A14B recommendation; MiniMax-H3 with `AbstractFramework/minimax-h3-8bit` and `--stream-blocks --low-ram` | SeedVR2 image upscaling; video restore needs more headroom |
-| 32 GB | same, with more headroom | same; Klein 4B and Z-Image Turbo are safer than Qwen Edit | Wan A14B is above this tier; MiniMax-H3 with `--stream-blocks --low-ram` (8-bit or 16-bit package) | `AbstractFramework/seedvr2-3b-8bit` five-second video restore is in range |
+| 24 GB | add `AbstractFramework/fibo-8bit`, `AbstractFramework/z-image-turbo-8bit`, `AbstractFramework/qwen-image-2512-8bit` (text only), `black-forest-labs/flux-3-image-klein` with `-q 8 --low-ram` | Z-Image Turbo 8-bit latent and inpaint; Klein 4B 8-bit stays the lighter edit default | No conservative Wan A14B recommendation; MiniMax-H3 with `AbstractFramework/minimax-h3-8bit` and `--stream-blocks --low-ram` | SeedVR2 image upscaling; video restore needs more headroom |
+| 32 GB | same, with more headroom; FLUX.3 Image Klein with `-q 8` and no `--low-ram` | same; Klein 4B and Z-Image Turbo are safer than Qwen Edit | Wan A14B is above this tier; MiniMax-H3 with `--stream-blocks --low-ram` (8-bit or 16-bit package) | `AbstractFramework/seedvr2-3b-8bit` five-second video restore is in range |
 | 64 GB | all image families | add `AbstractFramework/qwen-image-edit-2511-8bit`, `AbstractFramework/qwen-image-8bit` control and control-inpaint | First conservative tier for Wan A14B; MiniMax-H3 with `AbstractFramework/minimax-h3-8bit` and default settings (completes within 48 GB, tested on a 128 GB Mac with the rest of its memory locked), or the 16-bit package with `--low-ram` | SeedVR2 7B image upscaling; keep SeedVR2 3B for video restore |
 | 128 GB or more | everything | everything | add Wan TI2V-5B 8-bit high-resolution profiles and `AbstractFramework/minimax-h3-bf16` with default settings (fits from 96 GB) | add SeedVR2 7B five-second video restore |
 
@@ -40,6 +40,8 @@ Measured peaks behind that table:
 | --- | --- | --- | --- |
 | Text-to-image | `prism-ml/bonsai-image-ternary-4B-mlx-2bit` | 512px, 4 steps | 3.57 GiB RSS |
 | Text-to-image | `AbstractFramework/flux.2-klein-4b-8bit` | 512px, 4 steps | 9.23 GiB RSS |
+| Text-to-image | `black-forest-labs/flux-3-image-klein`, `-q 8` | 1024x1024, 16 steps | 23.3 GB physical (8.9 GB with `--low-ram`, 30.7 GB in bfloat16) |
+| Edit, one reference | `black-forest-labs/flux-3-image-klein`, `-q 8` | 500x380, 16 steps | 20.8 GB physical (8.7 GB with `--low-ram`) |
 | Text-to-image, latent | `AbstractFramework/ernie-image-turbo-8bit` | 512px, 8 steps | 12.9 GiB RSS |
 | Text-to-image | `AbstractFramework/fibo-8bit` / `fibo-4bit` | 512px, 8 steps | 15.89 GB / 11.39 GB RSS |
 | Text-to-image | `AbstractFramework/qwen-image-2512-8bit` | 768x336, 4 steps | 10.73 GiB RSS |
@@ -75,6 +77,18 @@ Z-Image combinations. Measure a small profile first.
 - Documented settings: distilled 4B at 512px and 4 steps for a fast image, 16 steps for reframe
   and outpaint; base models at 20 steps and guidance 4 for outpaint.
 - FLUX.2-dev is not supported, and FLUX.2-dev LoRAs are rejected on Klein routes.
+
+### FLUX.3 Image Klein (`flux3`)
+
+- Ids: `black-forest-labs/flux-3-image-klein` (aliases `flux3-image-klein`, `flux3-klein`,
+  `flux-3-image-klein`; distilled) and `black-forest-labs/flux-3-image-klein-base` (aliases
+  `flux3-image-klein-base`, `flux3-klein-base`, `flux-3-image-klein-base`). Gated, FLUX Kommunity
+  License; about 20 GB each; no published MLX-Gen package (use `-q 8` or `prepare`).
+- Routes: `flux3.text`, `flux3.edit` (one image), `flux3.multi-reference` (2 to 10). No latent,
+  masked, reframe or outpaint route, no LoRA.
+- Distilled: 16 steps, no guidance, no negative prompt. Base: 50 steps, guidance 3.5, negative
+  prompt with guidance other than 1.0.
+- Needs a full scene caption; MLX-Gen runs no prompt upsampler. Details in [flux3.md](flux3.md).
 
 ### Qwen Image and Qwen Image Edit (`qwen`)
 
@@ -134,6 +148,7 @@ Z-Image combinations. Measure a small profile first.
 | `qwen-image`, `qwen-image-edit` | 20 | `ernie-image-turbo` | 8 |
 | `qwen-image-edit-2509`, `qwen-image-edit-2511` | 40 | `bonsai-image-ternary`, `bonsai-image-binary` | 4 |
 | `fibo` | 50 | `wan2.2-ti2v-5b` | 50 |
+| `flux3-image-klein` | 16 | `flux3-image-klein-base` | 50 |
 
 Pass `--steps` explicitly in scripts so the cost is visible. Video defaults are in
 [video.md](video.md) and [minimax-h3.md](minimax-h3.md).

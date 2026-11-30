@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from mflux.models.fibo.weights.fibo_weight_definition import FIBOWeightDefinition
     from mflux.models.fibo_vlm.weights.fibo_vlm_weight_definition import FIBOVLMWeightDefinition
     from mflux.models.flux.weights.flux_weight_definition import FluxWeightDefinition
+    from mflux.models.flux3.weights import Flux3WeightDefinition
     from mflux.models.qwen.weights.qwen_weight_definition import QwenWeightDefinition
     from mflux.models.seedvr2.weights.seedvr2_weight_definition import SeedVR2WeightDefinition
     from mflux.models.wan.weights.wan_weight_definition import WanWeightDefinition
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
 
     WeightDefinitionType: TypeAlias = type[
         FluxWeightDefinition
+        | Flux3WeightDefinition
         | BonsaiImageWeightDefinition
         | FIBOWeightDefinition
         | FIBOVLMWeightDefinition

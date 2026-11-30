@@ -15,6 +15,7 @@ from mflux.models.flux2.model.flux2_text_encoder.prompt_encoder import Flux2Prom
 from mflux.models.flux2.variants.edit.flux2_klein_edit import Flux2KleinEdit
 from mflux.models.flux2.variants.txt2img.flux2_klein import Flux2Klein
 from mflux.utils.compiled_predict_cache import CompiledPredictCache
+from mflux.utils.prompt_cache import PromptCache
 
 
 class _FakeTokenizer:
@@ -130,12 +131,12 @@ class TestFlux2PromptCacheBounds:
         assert cached_ids is first_ids
 
         # Refresh prompt-0, then overflow the bound: prompt-1 (now the oldest) must go.
-        for index in range(1, Flux2PromptEncoder.PROMPT_CACHE_MAX_ENTRIES + 1):
+        for index in range(1, PromptCache.MAX_ENTRIES + 1):
             encode(f"prompt-{index}")
         encode("prompt-0")
-        encode(f"prompt-{Flux2PromptEncoder.PROMPT_CACHE_MAX_ENTRIES + 1}")
+        encode(f"prompt-{PromptCache.MAX_ENTRIES + 1}")
 
-        assert len(cache) == Flux2PromptEncoder.PROMPT_CACHE_MAX_ENTRIES
+        assert len(cache) == PromptCache.MAX_ENTRIES
         keys = list(cache)
         assert any("'prompt-0'" in key for key in keys)
         assert not any("'prompt-1'" in key for key in keys)

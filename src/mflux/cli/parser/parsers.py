@@ -550,6 +550,14 @@ class CommandLineParser(argparse.ArgumentParser):
             if namespace.prompt is None:
                 namespace.prompt = prior_gen_metadata.get("prompt", None)
 
+            negative_prompt_from_metadata = prior_gen_metadata.get("negative_prompt", None)
+            if (
+                hasattr(namespace, "negative_prompt")
+                and negative_prompt_from_metadata
+                and not self._option_was_provided("--negative-prompt", "--negative")
+            ):
+                namespace.negative_prompt = negative_prompt_from_metadata
+
             # all configs from the metadata config defers to any explicitly defined args
             guidance_default = self.get_default("guidance")
             guidance_from_metadata = prior_gen_metadata.get("guidance")
@@ -579,6 +587,12 @@ class CommandLineParser(argparse.ArgumentParser):
 
             if hasattr(namespace, "image_path") and namespace.image_path is None:
                 namespace.image_path = prior_gen_metadata.get("image_path", None)
+
+            image_paths_from_metadata = prior_gen_metadata.get("image_paths", None)
+            if hasattr(namespace, "image_paths") and namespace.image_paths is None and image_paths_from_metadata:
+                if isinstance(image_paths_from_metadata, str):
+                    image_paths_from_metadata = [image_paths_from_metadata]
+                namespace.image_paths = [Path(path) for path in image_paths_from_metadata]
 
             if hasattr(namespace, "mask_path") and namespace.mask_path is None:
                 namespace.mask_path = (

@@ -1,9 +1,29 @@
+from typing import TYPE_CHECKING
+
 import mlx.core as mx
 
 from mflux.models.common.config.model_config import ModelConfig
+from mflux.models.common.vae.tiling_config import TilingConfig
+from mflux.models.common.vae.vae_util import VAEUtil
+
+if TYPE_CHECKING:
+    from mflux.models.flux2.model.flux2_vae.vae import Flux2VAE
 
 
 class Flux2LatentCreator:
+    @staticmethod
+    def encode_packed_latents(vae: "Flux2VAE", image: mx.array, tiling_config: TilingConfig | None = None) -> mx.array:
+        # Image to the latents Flux2VAE.decode_packed_latents takes back: encoded, patchified, then normalised.
+        latents = VAEUtil.encode(vae=vae, image=image, tiling_config=tiling_config)
+        return Flux2LatentCreator.normalize_packed_latents(Flux2LatentCreator.patchify_latents(latents), vae)
+
+    @staticmethod
+    def normalize_packed_latents(packed_latents: mx.array, vae: "Flux2VAE") -> mx.array:
+        # The inverse of the batch-norm step of Flux2VAE.decode_packed_latents, in the dtype of the latents.
+        bn_mean = vae.bn.running_mean.reshape(1, -1, 1, 1).astype(packed_latents.dtype)
+        bn_std = mx.sqrt(vae.bn.running_var.reshape(1, -1, 1, 1) + vae.bn.eps).astype(packed_latents.dtype)
+        return (packed_latents - bn_mean) / bn_std
+
     @staticmethod
     def patchify_latents(latents: mx.array) -> mx.array:
         if latents.ndim == 5 and latents.shape[2] == 1:

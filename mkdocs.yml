@@ -49,6 +49,7 @@ nav:
   - Documentation Index: documentation-index.md
   - Guides:
       - Generation Previews: previews.md
+      - FLUX.3 Image Klein: flux3.md
       - Image Edit Modes: image-edit-modes.md
       - Edit Capabilities: edit-capabilities.md
       - Masked Editing: masked-editing.md

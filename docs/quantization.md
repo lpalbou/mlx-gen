@@ -17,6 +17,7 @@ The current quantized-model compatibility surface is:
 | Qwen Image Edit | Supported | Supported with mixed q4/q8 | Applies to the original Qwen Image Edit plus the 2509 and 2511 checkpoints. The original checkpoint routes single-image edit-reference only; 2509 and 2511 also route multi-reference. Validation reports record exact pass/fail quality evidence per package. |
 | ERNIE Image Turbo | Supported | Supported with mixed q4/q8 | Text-to-image plus single-image latent image-to-image. Prompt Enhancer is optional and requires a full source snapshot. |
 | FLUX.2 Klein | Supported | Supported | Standard MLX quantization policy. 9B derivatives follow the source gated/non-commercial access requirements. |
+| FLUX.3 Image Klein | Supported at load (`-q 8`) and with `mlxgen prepare`; no published package | Supported at load (`-q 4`) and with `mlxgen prepare`; no published package | Standard MLX quantization of every quantizable layer. `-q 8` is 39.1 dB from bfloat16 for the same seed; `-q 4` is 25.3 dB, with visible changes of detail. Packages carry `LICENSE.md` (FLUX Kommunity License), `text_encoder/LICENSE` (Apache-2.0) and `NOTICE.md`. See [FLUX.3 Image Klein](#flux3-image-klein). |
 | Bonsai Image | Not an MLX-Gen q8 package | Ternary 2-bit and binary 1-bit pre-packed checkpoints supported | Bonsai checkpoints are already packed MLX artifacts. Use `mlxgen download` and `mlxgen generate`; do not run `prepare`. |
 | Z-Image / Z-Image Turbo | Supported | Supported | Standard MLX quantization policy with model-specific generation defaults. |
 | FIBO | Supported with mixed q8/BF16 when source access is available | Supported with mixed q4/BF16 when source access is available | Base FIBO text-to-image only. FIBO Edit is a separate model family and is not exposed as a public unified generation capability in this release. |
@@ -687,6 +688,26 @@ MLX 0.32.5; the ternary checkpoint measured alongside it gave 3.15 s and 3.56 Gi
 Representative Bonsai ternary versus FLUX.2 Klein 4B q8 benchmark:
 
 ![Bonsai ternary 2-bit versus FLUX.2 Klein 4B q8 comparison](assets/quantization/bonsai-ternary-vs-klein4b-q8.png)
+
+## FLUX.3 Image Klein
+
+FLUX.3 Image Klein runs from the official bfloat16 repositories, quantized at load with `-q 3`,
+`-q 4`, `-q 5`, `-q 6` or `-q 8`, or from a package written by `mlxgen prepare`. MLX-Gen publishes no
+FLUX.3 package. Measured on an Apple M5 Max with 128 GB and MLX 0.32.5, distilled checkpoint,
+`1024x1024`, 16 steps, peak physical footprint of the whole process:
+
+| Weights | Peak memory | Wall time | PSNR against bfloat16, same seed |
+| --- | ---: | ---: | ---: |
+| bfloat16 | 30.7 GB | 63 s | reference |
+| `-q 8` at load | 23.3 GB | 62 s | 39.1 dB |
+| prepared 8-bit package (9.2 GB on disk) | 24.8 GB | 52 s | identical pixels to `-q 8` at load |
+| `-q 4` at load | 19.7 GB | 56 s | 25.3 dB, visible changes of detail |
+| `-q 8 --low-ram` | 8.9 GB | 75 s, step previews included | identical pixels to `-q 8` |
+
+A package holds the transformer, the 32 text-encoder layers the model reads with the tokenizer
+files, the autoencoder, a model card, `NOTICE.md` and copies of `LICENSE.md` and
+`text_encoder/LICENSE`; `mlxgen prepare -q 8` took 6 s. See [FLUX.3 Image Klein](flux3.md#quantization-and-prepared-packages) for the license
+duties that come with distributing a package and for the full measurement table.
 
 ## Other Quantized Families
 

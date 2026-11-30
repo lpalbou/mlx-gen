@@ -1067,6 +1067,9 @@ def _resolve_model_identity(
             "Use a supported FLUX.2 Klein model, or add a first-class FLUX.2-dev model config and "
             "weight mapping before using FLUX.2-dev LoRAs."
         )
+    refusal = ConfigResolution.unsupported_flux3_name_message(model) if model_config is None and model else None
+    if refusal is not None:
+        raise TaskInferenceError(refusal)
 
     identity_source = "provided"
     if model_config is None and model is not None:
@@ -1111,7 +1114,7 @@ def _resolve_model_identity(
             raise TaskInferenceError(f"Could not infer a supported backend from model {model!r}: {hint}.")
         raise TaskInferenceError(
             f"Could not infer a supported backend from model {model!r}. "
-            "Pass family='qwen', 'flux2', 'fibo', 'z-image', 'ernie-image', 'wan', 'bonsai', "
+            "Pass family='qwen', 'flux2', 'flux3', 'fibo', 'z-image', 'ernie-image', 'wan', 'bonsai', "
             "'minimax-h3', 'seedvr2', or 'swiftvr'."
         )
 
@@ -1217,6 +1220,10 @@ def _supports_negative_prompt(identity: _ModelIdentity) -> bool:
     if family == "bonsai":
         # The backend refuses the option: the model has no guidance branch to steer.
         return False
+    if family == "flux3":
+        # Only the base weights run a guidance branch that the negative prompt steers. Read from the
+        # entry, not the name, so a mirror resolved by substring still answers for its own weights.
+        return _supports_guidance(identity)
     if family == "flux2":
         # Base Klein runs true classifier-free guidance and takes a negative prompt with guidance
         # above 1.0; distilled Klein is step-distilled and has no guidance branch on any route.
@@ -1257,6 +1264,8 @@ def _family_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
         return _qwen_capabilities(identity)
     if family == "flux2":
         return _flux2_capabilities(identity)
+    if family == "flux3":
+        return _flux3_capabilities(identity)
     if family == "fibo":
         return _fibo_capabilities(identity)
     if family == "wan":
@@ -1951,6 +1960,60 @@ def _flux2_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
     )
 
 
+def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
+    # The reference limit and the canvas grid are read from the modules that enforce them. Lazy:
+    # the FLUX.3 package builds the model classes, and `import mflux` must not pay for it.
+    from mflux.models.flux3.latent_creator.flux3_latent_creator import Flux3LatentCreator
+    from mflux.models.flux3.latent_creator.flux3_reference_images import Flux3ReferenceImages
+
+    dimension_multiple = Flux3LatentCreator.DOWNSAMPLING_RATIO
+    # References are separate token streams, so an edit canvas follows the first reference and
+    # there is no strength, mask, outpaint or reframe recipe.
+    return ModelCapabilities(
+        schema_version=CAPABILITIES_SCHEMA_VERSION,
+        family=identity.family,
+        label="FLUX.3",
+        model_name=identity.model_name,
+        capabilities=(
+            GenerationCapability(
+                id="flux3.text",
+                public_task=TEXT_TO_IMAGE,
+                mode=MODE_TEXT_ONLY,
+                handler_id="flux3.generate",
+                default_for_task=True,
+                dimension_multiple=dimension_multiple,
+                **_lora_capability_kwargs(identity=identity, capability_id="flux3.text", supports_lora=False),
+            ),
+            GenerationCapability(
+                id="flux3.edit",
+                public_task=IMAGE_TO_IMAGE,
+                mode=MODE_EDIT_REFERENCE,
+                handler_id="flux3.generate",
+                min_images=1,
+                max_images=1,
+                default_for_task=True,
+                primary_image_index=0,
+                dimension_multiple=dimension_multiple,
+                **_lora_capability_kwargs(identity=identity, capability_id="flux3.edit", supports_lora=False),
+            ),
+            GenerationCapability(
+                id="flux3.multi-reference",
+                public_task=IMAGE_TO_IMAGE,
+                mode=MODE_MULTI_REFERENCE,
+                handler_id="flux3.generate",
+                min_images=2,
+                max_images=Flux3ReferenceImages.MAX_REFERENCES,
+                default_for_task=True,
+                primary_image_index=0,
+                dimension_multiple=dimension_multiple,
+                **_lora_capability_kwargs(
+                    identity=identity, capability_id="flux3.multi-reference", supports_lora=False
+                ),
+            ),
+        ),
+    )
+
+
 def _flux2_canvas_expansion_capabilities(
     *,
     identity: _ModelIdentity,
@@ -2630,6 +2693,15 @@ def _raise_no_capability(
     if public_task == IMAGE_TO_IMAGE and image_count == 0:
         raise TaskInferenceError(f"{label} image-to-image requires --image or --image-path.")
     if public_task == IMAGE_TO_IMAGE and requested_mode == MODE_MULTI_REFERENCE:
+        bounds = [
+            capability.max_images
+            for capability in model_capabilities.capabilities
+            if capability.public_task == public_task and capability.mode == MODE_MULTI_REFERENCE
+        ]
+        if bounds and None not in bounds and image_count > max(bounds):
+            raise TaskInferenceError(
+                f"{label} multi-reference image-to-image accepts at most {max(bounds)} input images, got {image_count}."
+            )
         raise TaskInferenceError(f"{label} does not support multi-reference image-to-image generation.")
     if public_task == IMAGE_TO_IMAGE and requested_mode == MODE_EDIT_REFERENCE:
         raise TaskInferenceError(f"{label} does not support edit-reference image-to-image generation.")
@@ -2659,6 +2731,10 @@ def _raise_no_capability(
 
 
 def _infer_family(aliases: set[str], model_key: str) -> str | None:
+    # Read from the resolved catalog identity, ahead of the name rules below: a FLUX.3 path or repository
+    # name may carry any other family's token, and its "klein" would otherwise make it FLUX.2.
+    if ModelConfig.has_flux3_aliases(aliases):
+        return "flux3"
     if _is_bonsai(aliases, model_key):
         return "bonsai"
     if _is_qwen(aliases, model_key):
@@ -2774,12 +2850,16 @@ def _qwen_label(identity: _ModelIdentity) -> str:
 
 
 def _is_flux2(aliases: set[str], model_key: str) -> bool:
+    if ModelConfig.has_flux3_aliases(aliases):
+        return False
     return any(alias.startswith("flux2") or alias.startswith("klein") for alias in aliases) or any(
         token in model_key for token in ("flux2", "flux.2", "klein")
     )
 
 
 def _is_flux2_klein_base(aliases: set[str], model_key: str) -> bool:
+    if ModelConfig.has_flux3_aliases(aliases):
+        return False
     return any("klein-base" in alias or "flux2-base" in alias or "flux.2-klein-base" in alias for alias in aliases) or (
         "klein-base" in model_key or "flux2-base" in model_key or "flux.2-klein-base" in model_key
     )

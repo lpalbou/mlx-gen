@@ -12,8 +12,8 @@ ecosystem.
 
 The project routes or prepares model families from these upstream communities and model owners:
 
-- Black Forest Labs for FLUX.1 and FLUX.2 Klein model families, including fill, depth, Redux,
-  Kontext, ControlNet, and Klein routes where supported.
+- Black Forest Labs for FLUX.1, FLUX.2 Klein, and FLUX.3 Image Klein model families, including fill,
+  depth, Redux, Kontext, ControlNet, and Klein routes where supported.
 - Qwen / Alibaba Tongyi for Qwen Image, Qwen Image Edit, Qwen Image Edit 2509, and Qwen Image Edit
   2511.
 - Wan-AI / Alibaba Tongyi for Wan2.2 TI2V-5B and Wan2.2 A14B T2V/I2V video models.
@@ -25,6 +25,11 @@ The project routes or prepares model families from these upstream communities an
 - ByteDance/SeedVR2 for the official SeedVR2 image super-resolution model family.
 - InstantX, JasperAI, CatVTON, and Apple Depth Pro for optional control, upscaling, fill, virtual
   try-on, and depth-related model components used by inherited mflux routes.
+
+The FLUX.3 Image Klein reference-image sizing rules (how one reference is kept whole and padded to
+the 16-pixel grid, and how several are fitted and centre-cropped) follow the FLUX.3 image processor
+of [Diffusers](https://github.com/huggingface/diffusers), Copyright Black Forest Labs and The
+HuggingFace Team, licensed under the Apache License 2.0.
 
 Optimized model variants published under the AbstractFramework Hugging Face organization remain
 derivative MLX-Gen/mflux saved-weight layouts of their respective source repositories. Model

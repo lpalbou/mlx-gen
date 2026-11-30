@@ -73,7 +73,8 @@ Current deliberate boundaries:
 - `AbstractFramework/qwen-image-2512-8bit` latent img2img is not validated yet.
 - Distilled FLUX.2 Klein LoRA support is not promoted as a general public surface. The exact
   current FLUX.2 claim is the three rows listed above and nothing broader.
-- SeedVR2, FIBO, and Bonsai are not public LoRA families today.
+- SeedVR2, FIBO, Bonsai, and FLUX.3 Image Klein are not public LoRA families today: FLUX.3 rows
+  report `lora_status: "unsupported"` and LoRA options are refused before loading weights.
 
 ## Published Proof Bundles
 

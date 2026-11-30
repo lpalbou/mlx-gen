@@ -44,6 +44,9 @@ class ConfigResolution:
                 "Use a supported FLUX.2 Klein model, or add a first-class FLUX.2-dev model config and "
                 "weight mapping before using FLUX.2-dev adapters."
             )
+        flux3_refusal = ConfigResolution.unsupported_flux3_name_message(model_name)
+        if flux3_refusal is not None:
+            raise ModelConfigError(flux3_refusal)
 
         base_models = sorted(
             [m for m in AVAILABLE_MODELS.values() if m.base_model is None],
@@ -87,6 +90,24 @@ class ConfigResolution:
             if below[0] == "snapshots" and len(below) >= 2:
                 return "/".join((repo_id, *below[2:]))
         return parts[-1]
+
+    @staticmethod
+    def unsupported_flux3_name_message(model_name: str) -> str | None:
+        # Sibling repositories whose names carry a FLUX.3 alias or the FLUX.1 "dev" alias but hold no
+        # FLUX.3 Image Klein checkpoint: refused by name before substring inference picks a wrong entry.
+        normalized = ConfigResolution.identifying_name(model_name).lower().replace("\\", "/").replace("--", "/")
+        if "klein-pup" in normalized:
+            return (
+                f"{model_name} is the FLUX.3 Image Klein prompt upsampler, a language model that rewrites prompts, "
+                "not an image checkpoint, and MLX-Gen does not run it. Use flux3-image-klein or "
+                "flux3-image-klein-base to generate images."
+            )
+        if any(token in normalized for token in ("flux.3-dev", "flux-3-dev", "flux3-dev", "flux.3/dev")):
+            return (
+                f"{model_name} names FLUX.3 Dev, which is not released and has no MLX-Gen configuration. "
+                "MLX-Gen runs FLUX.3 Image Klein: flux3-image-klein or flux3-image-klein-base."
+            )
+        return None
 
     @staticmethod
     def unidentified_local_path_hint(model_name: str, option: str) -> str | None:

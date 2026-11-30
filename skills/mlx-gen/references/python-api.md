@@ -214,6 +214,12 @@ print(path)
   `effective_chunk_size`, `effective_chunk_overlap` and `enforce_memory_budget` to
   `restore_video_to_path`, and register `MemorySaver(model, keep_transformer=plan.keep_transformer,
   cache_limit_bytes=plan.cache_limit_bytes)` when `plan.low_ram_required`.
+- FLUX.3 Image Klein: `from mflux.models.flux3.variants import Flux3Klein`, then
+  `Flux3Klein(quantize=8, model_config=ModelConfig.flux3_image_klein())` and
+  `model.generate_image(seed=..., prompt=..., num_inference_steps=None, height=None, width=None,
+  guidance=None, image_paths=None, negative_prompt=None)`; one instance serves text-to-image and
+  edits. Through the planner it is runtime `flux3.klein`, handler `flux3.generate`. See
+  [flux3.md](flux3.md).
 - Other families follow the same shape, for example
   `from mlxgen.models.z_image import ZImageTurbo`, then `ZImageTurbo(quantize=8)` and
   `model.generate_image(seed=..., prompt=..., width=..., height=..., num_inference_steps=...)`.

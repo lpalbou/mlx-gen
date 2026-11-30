@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Any
 
+from mflux.models.common.config.model_config import ModelConfig
 from mflux.models.common.resolution.config_resolution import ConfigResolution
 from mflux.utils.version_util import VersionUtil
 
@@ -35,6 +36,29 @@ class ModelCardSaver:
     MINIMAX_H3_EXCLUDED_TERRITORIES = (
         "the European Union, the United Kingdom, the Republic of Korea and the United States of America"
     )
+    FLUX3_LICENSE_NAME = "flux-kommunity-license"
+    FLUX3_LICENSE_DISPLAY_NAME = "FLUX Kommunity License"
+    FLUX3_LICENSE_LINK = "https://huggingface.co/black-forest-labs/flux-3-image-klein/blob/main/LICENSE.md"
+    # Section 3.b of the license: the Attribution Notice every distribution displays, word for word.
+    FLUX3_ATTRIBUTION_NOTICE = (
+        "This FLUX Model is licensed by Black Forest Labs Inc. under the FLUX Kommunity License. "
+        "Copyright Black Forest Labs Inc. IN NO EVENT SHALL BLACK FOREST LABS INC. BE LIABLE FOR ANY CLAIM, "
+        "DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF "
+        "OR IN CONNECTION WITH USE OF THIS MODEL."
+    )
+    # Section 3.c of the license: what a Derivative changes in the released files, quantized or not.
+    FLUX3_CONVERSION = (
+        "converted to the MLX-Gen saved-weight layout, with the Qwen3-VL text encoder cut to the 32 language-model "
+        "layers the image model reads (no vision tower, no output head)"
+    )
+    FLUX3_NOTICE_FILE = "NOTICE.md"
+    # Section 3.a of the license: the rights a recipient holds come from Black Forest Labs, not from the distributor.
+    FLUX3_RIGHTS_GRANT = (
+        "Any rights to use the FLUX Model and its Derivatives, the files in this distribution included, are granted "
+        "directly by Black Forest Labs Inc. to each recipient under the FLUX Kommunity License, a copy of which is "
+        "in `LICENSE.md`."
+    )
+    FLUX3_TEXT_ENCODER_LICENSE_FILE = "text_encoder/LICENSE"
 
     @staticmethod
     def save_model_card(base_path: str, model: Any, bits: int | None) -> None:
@@ -47,6 +71,41 @@ class ModelCardSaver:
                 bits=bits,
             ),
             encoding="utf-8",
+        )
+        if ModelCardSaver._is_flux3(getattr(model, "model_config", None)):
+            (path / ModelCardSaver.FLUX3_NOTICE_FILE).write_text(
+                ModelCardSaver.render_flux3_notice(
+                    ModelCardSaver._source_model(
+                        getattr(model, "model_config", None), ModelCardSaver._model_name(model)
+                    ),
+                    bits,
+                    base_path,
+                ),
+                encoding="utf-8",
+            )
+
+    @staticmethod
+    def render_flux3_notice(source_model: str, bits: int | None, base_path: str | None = None) -> str:
+        version = (
+            VersionUtil.get_mflux_version() if base_path is None else ModelCardSaver._generated_with_version(base_path)
+        )
+        change = ModelCardSaver.FLUX3_CONVERSION
+        if bits is not None:
+            change += f", and quantized ({bits}-bit package)"
+        return "\n".join(
+            [
+                ModelCardSaver.FLUX3_ATTRIBUTION_NOTICE,
+                "",
+                f"Modification notice: the weight files in this distribution are modified from `{source_model}`, "
+                f"the official Black Forest Labs release. They were {change}, with mlx-gen {version} "
+                f"({ModelCardSaver.PROJECT_URL}). This is not an official Black Forest Labs release, and Black "
+                "Forest Labs has not endorsed it.",
+                "",
+                ModelCardSaver.FLUX3_RIGHTS_GRANT,
+                "",
+                ModelCardSaver._flux3_text_encoder_statement(bits),
+                "",
+            ]
         )
 
     @staticmethod
@@ -73,11 +132,18 @@ class ModelCardSaver:
     def render_model_card(base_path: str, model: Any, bits: int | None) -> str:
         model_name = ModelCardSaver._model_name(model)
         terms = ModelCardSaver._model_terms(model)
+        model_config = getattr(model, "model_config", None)
+        # A FLUX.3 package names its catalog source, never the local folder or mirror it was prepared from.
+        source_name = (
+            ModelCardSaver._source_model(model_config, model_name)
+            if ModelCardSaver._is_flux3(model_config)
+            else model_name
+        )
         repo_name = Path(base_path).name or ModelCardSaver._repo_name(model_name)
         repo_id = f"{ModelCardSaver.DEFAULT_NAMESPACE}/{repo_name}"
-        pipeline_tag = ModelCardSaver._pipeline_tag(terms)
-        tags = ModelCardSaver._tags(terms, bits, pipeline_tag)
-        frontmatter = ModelCardSaver._frontmatter(model_name, terms, pipeline_tag, tags, bits)
+        pipeline_tag = ModelCardSaver._pipeline_tag(terms, model_config)
+        tags = ModelCardSaver._tags(terms, bits, pipeline_tag, model_config)
+        frontmatter = ModelCardSaver._frontmatter(source_name, terms, pipeline_tag, tags, bits, model_config)
 
         sections = [
             frontmatter,
@@ -93,24 +159,24 @@ class ModelCardSaver:
             "",
             "## Source Model",
             "",
-            ModelCardSaver._source_model_line(model_name),
+            ModelCardSaver._source_model_line(source_name),
             "",
-            *ModelCardSaver._license_section(model_name, terms, bits),
+            *ModelCardSaver._license_section(model_name, terms, bits, model_config),
             "",
             "## Quantization",
             "",
-            ModelCardSaver._quantization_section(terms, bits),
+            ModelCardSaver._quantization_section(terms, bits, model_config),
             "",
             "## Compatibility",
             "",
-            *ModelCardSaver._compatibility_lines(base_path, model_name, terms),
+            *ModelCardSaver._compatibility_lines(base_path, source_name, terms),
             "",
             ModelCardSaver._command_surface_line(terms),
             "",
             "## Usage",
             "",
-            *ModelCardSaver._usage_note(terms, bits),
-            *ModelCardSaver._usage_block(repo_id, pipeline_tag, terms, bits),
+            *ModelCardSaver._usage_note(terms, bits, model_config),
+            *ModelCardSaver._usage_block(repo_id, pipeline_tag, terms, bits, model_config),
             "",
             "## Attribution",
             "",
@@ -124,11 +190,18 @@ class ModelCardSaver:
         return "\n".join(sections)
 
     @staticmethod
-    def _frontmatter(model_name: str, terms: str, pipeline_tag: str, tags: list[str], bits: int | None = None) -> str:
+    def _frontmatter(
+        model_name: str,
+        terms: str,
+        pipeline_tag: str,
+        tags: list[str],
+        bits: int | None = None,
+        model_config: Any = None,
+    ) -> str:
         lines = [
             "---",
         ]
-        lines.extend(ModelCardSaver._license_frontmatter(model_name, terms, bits))
+        lines.extend(ModelCardSaver._license_frontmatter(model_name, terms, bits, model_config))
         lines.extend(
             [
                 f"base_model: {model_name}",
@@ -142,7 +215,26 @@ class ModelCardSaver:
         return "\n".join(lines)
 
     @staticmethod
-    def _license_frontmatter(model_name: str, terms: str, bits: int | None = None) -> list[str]:
+    def _license_frontmatter(
+        model_name: str, terms: str, bits: int | None = None, model_config: Any = None
+    ) -> list[str]:
+        if ModelCardSaver._is_flux3(model_config):
+            source_model = ModelCardSaver._source_model(model_config, model_name)
+            derivative = "an unquantized derivative" if bits is None else "a quantized derivative"
+            return [
+                "license: other",
+                f"license_name: {ModelCardSaver.FLUX3_LICENSE_NAME}",
+                f"license_link: {ModelCardSaver._flux3_license_link(source_model)}",
+                (
+                    f'extra_gated_prompt: "This repository is {derivative} of the gated Black Forest Labs model '
+                    f"{source_model}, distributed under the {ModelCardSaver.FLUX3_LICENSE_DISPLAY_NAME}. The license "
+                    "allows non-commercial use, and commercial use of outputs by Qualifying Users only. It is not an "
+                    'official Black Forest Labs release."'
+                ),
+                "extra_gated_fields:",
+                "  I have read and agree to the FLUX Kommunity License: checkbox",
+            ]
+
         if ModelCardSaver._is_minimax_h3(model_name, terms):
             derivative = "an unquantized derivative" if bits is None else "a quantized derivative"
             return [
@@ -207,7 +299,10 @@ class ModelCardSaver:
         return sentence + " It is not a Diffusers or Transformers `from_pretrained()` checkpoint."
 
     @staticmethod
-    def _license_section(model_name: str, terms: str, bits: int | None) -> list[str]:
+    def _license_section(model_name: str, terms: str, bits: int | None, model_config: Any = None) -> list[str]:
+        if ModelCardSaver._is_flux3(model_config):
+            return ModelCardSaver._flux3_license_section(ModelCardSaver._source_model(model_config, model_name), bits)
+
         if ModelCardSaver._is_minimax_h3(model_name, terms):
             derivative = "prepared derivative" if bits is None else "quantized derivative"
             return [
@@ -294,6 +389,68 @@ class ModelCardSaver:
             ]
 
         return []
+
+    @staticmethod
+    def _flux3_license_section(source_model: str, bits: int | None) -> list[str]:
+        derivative = "prepared derivative" if bits is None else "quantized derivative"
+        change = ModelCardSaver.FLUX3_CONVERSION + ("" if bits is None else ", and quantized as described below")
+        return [
+            "## License and Access",
+            "",
+            (
+                f"This checkpoint is a {derivative} (a Derivative, in the license's terms) of the official Black "
+                f"Forest Labs release `{source_model}` and is distributed under the "
+                f"[{ModelCardSaver.FLUX3_LICENSE_DISPLAY_NAME}]({ModelCardSaver._flux3_license_link(source_model)}). "
+                "The license governs; the points below are a reading aid, not legal advice."
+            ),
+            "",
+            (
+                "- **Use.** Non-commercial use, and commercial use of outputs by Qualifying Users (gross annualized "
+                "revenue under US$5,000,000, affiliates included). Any other use needs a license from Black Forest "
+                "Labs."
+            ),
+            (
+                "- **Outputs.** A Qualifying User filters generated content, or reviews it before distributing it, "
+                "and discloses it as AI-generated where the law requires."
+            ),
+            f"- **Modified files.** The weight files here are not the original release: they were {change}.",
+            (
+                "- **Not official.** This package is not an official Black Forest Labs release, and Black Forest "
+                "Labs has not endorsed it."
+            ),
+            (
+                f"- **Redistribution.** Pass on the license and the `{ModelCardSaver.FLUX3_NOTICE_FILE}` file, keep "
+                "the Attribution Notice below, and state your own modifications."
+            ),
+            f"- **Rights.** {ModelCardSaver.FLUX3_RIGHTS_GRANT}",
+            f"- **Text encoder.** {ModelCardSaver._flux3_text_encoder_statement(bits)}",
+            "",
+            "Access to this repository is gated: accept the license on its Hugging Face page, then sign in with "
+            "`hf auth login` before `mlxgen download`.",
+            "",
+            "### Attribution Notice",
+            "",
+            f"> {ModelCardSaver.FLUX3_ATTRIBUTION_NOTICE}",
+        ]
+
+    @staticmethod
+    def _flux3_text_encoder_statement(bits: int | None) -> str:
+        quantized = "" if bits is None else f", and quantized with the rest of this {bits}-bit package"
+        return (
+            "The text encoder is the language tower of Qwen3-VL-4B-Instruct, under the Apache License 2.0 "
+            f"(license text in `{ModelCardSaver.FLUX3_TEXT_ENCODER_LICENSE_FILE}`), not the FLUX Kommunity "
+            f"License. It is cut to the 32 layers the image model reads{quantized}."
+        )
+
+    @staticmethod
+    def _flux3_quantization_section(bits: int) -> str:
+        # Flux3WeightDefinition.quantization_predicate takes every module MLX can quantize.
+        return (
+            f"This is an MLX {bits}-bit checkpoint. Every linear layer of the transformer and of the text encoder, "
+            "the text encoder's token embedding, and the eight attention projections in the mid blocks of the "
+            f"autoencoder's encoder and decoder are stored at {bits} bits; the autoencoder's convolutions and the "
+            "normalization layers remain BF16."
+        )
 
     @staticmethod
     def _minimax_h3_quantization_section(bits: int | None) -> str:
@@ -445,7 +602,10 @@ class ModelCardSaver:
         return [required, "", f"Generated with `mlx-gen {generated_with}`."]
 
     @staticmethod
-    def _quantization_section(terms: str, bits: int | None) -> str:
+    def _quantization_section(terms: str, bits: int | None, model_config: Any = None) -> str:
+        if bits is not None and ModelCardSaver._is_flux3(model_config):
+            return ModelCardSaver._flux3_quantization_section(bits)
+
         if "minimax-h3" in terms:
             return ModelCardSaver._minimax_h3_quantization_section(bits)
 
@@ -654,7 +814,28 @@ class ModelCardSaver:
         return f"Original model reference: `{model_name}`."
 
     @staticmethod
-    def _usage_note(terms: str, bits: int | None) -> list[str]:
+    def _usage_note(terms: str, bits: int | None, model_config: Any = None) -> list[str]:
+        if ModelCardSaver._is_flux3(model_config):
+            from mflux.models.flux3.latent_creator.flux3_reference_images import Flux3ReferenceImages
+
+            if getattr(model_config, "supports_guidance", False):
+                guidance = (
+                    "This is the base checkpoint: it runs classifier-free guidance and accepts `--guidance` and "
+                    "`--negative-prompt`."
+                )
+            else:
+                guidance = (
+                    "This is the distilled checkpoint: it runs without classifier-free guidance, so leave "
+                    "`--guidance` and `--negative-prompt` out."
+                )
+            return [
+                "FLUX.3 Image Klein is trained on full scene captions: describe the subject, the setting, the "
+                "composition, the light and the style in whole sentences. Add `--image reference.png` to edit an "
+                f"image, or `--images` with up to {Flux3ReferenceImages.MAX_REFERENCES} images to generate from "
+                "several references. "
+                f"{guidance} The step count defaults to the checkpoint's own.",
+                "",
+            ]
         if "minimax-h3" in terms:
             return [
                 "The package holds the base MiniMax-H3 weights and no adapter. `--base-model` selects the schedule "
@@ -708,7 +889,9 @@ class ModelCardSaver:
         return "Use the `mlxgen` command and Python import path for new MLX-Gen projects."
 
     @staticmethod
-    def _usage_block(repo_id: str, pipeline_tag: str, terms: str, bits: int | None) -> list[str]:
+    def _usage_block(
+        repo_id: str, pipeline_tag: str, terms: str, bits: int | None, model_config: Any = None
+    ) -> list[str]:
         if "minimax-h3" in terms:
             return [
                 "```bash",
@@ -754,12 +937,19 @@ class ModelCardSaver:
             "",
             "mlxgen generate \\",
             f"  --model {repo_id} \\",
-            *ModelCardSaver._usage_lines(pipeline_tag, terms, bits),
+            *ModelCardSaver._usage_lines(pipeline_tag, terms, bits, model_config),
             "```",
         ]
 
     @staticmethod
-    def _usage_lines(pipeline_tag: str, terms: str, bits: int | None) -> list[str]:
+    def _usage_lines(pipeline_tag: str, terms: str, bits: int | None, model_config: Any = None) -> list[str]:
+        if ModelCardSaver._is_flux3(model_config):
+            return [
+                '  --prompt "Your full scene caption here" \\',
+                "  --seed 42 \\",
+                "  --output image.png",
+            ]
+
         if "wan" in terms:
             if ModelCardSaver._wan_is_i2v_only(terms):
                 return [
@@ -866,10 +1056,12 @@ class ModelCardSaver:
         ]
 
     @staticmethod
-    def _tags(terms: str, bits: int | None, pipeline_tag: str) -> list[str]:
+    def _tags(terms: str, bits: int | None, pipeline_tag: str, model_config: Any = None) -> list[str]:
         tags = ["mlx", "mlx-gen", "mflux", "apple-silicon"]
         if bits is not None:
             tags.append(f"{bits}-bit")
+        if ModelCardSaver._is_flux3(model_config):
+            return ModelCardSaver._deduplicate([*tags, "flux", "flux3"])
         if bits == 4 and ("qwen" in terms or "ernie" in terms):
             tags.extend(["mixed-q4", "mixed-q4-q8"])
         if bits == 8 and "wan" in terms:
@@ -920,7 +1112,9 @@ class ModelCardSaver:
         return ModelCardSaver._deduplicate(tags)
 
     @staticmethod
-    def _pipeline_tag(terms: str) -> str:
+    def _pipeline_tag(terms: str, model_config: Any = None) -> str:
+        if ModelCardSaver._is_flux3(model_config):
+            return "text-to-image"
         if "minimax-h3" in terms:
             return "text-to-video"
         if "wan" in terms:
@@ -936,8 +1130,14 @@ class ModelCardSaver:
     @staticmethod
     def _model_terms(model: Any) -> str:
         model_config = getattr(model, "model_config", None)
+        # The name rules of other families read these terms, so a FLUX.3 package leaves its own folder name out.
+        own_name = (
+            ""
+            if ModelCardSaver._is_flux3(model_config)
+            else ConfigResolution.identifying_name(str(getattr(model_config, "model_name", "") or ""))
+        )
         values = [
-            ConfigResolution.identifying_name(str(getattr(model_config, "model_name", "") or "")),
+            own_name,
             getattr(model_config, "base_model", ""),
             model.__class__.__name__,
         ]
@@ -998,6 +1198,21 @@ class ModelCardSaver:
     def _is_flux2_9b(model_name: str, terms: str) -> bool:
         normalized = f"{ConfigResolution.identifying_name(model_name)} {terms}".lower()
         return "flux.2-klein" in normalized and "9b" in normalized
+
+    @staticmethod
+    def _is_flux3(model_config: Any) -> bool:
+        return ModelConfig.has_flux3_aliases(getattr(model_config, "aliases", None) or ())
+
+    @staticmethod
+    def _source_model(model_config: Any, fallback: str = "") -> str:
+        # The catalog model the weights were converted from: a derived config names it as its base model.
+        return str(getattr(model_config, "base_model", None) or getattr(model_config, "model_name", None) or fallback)
+
+    @staticmethod
+    def _flux3_license_link(source_model: str) -> str:
+        if ModelCardSaver._is_huggingface_repo_id(source_model):
+            return f"https://huggingface.co/{source_model}/blob/main/LICENSE.md"
+        return ModelCardSaver.FLUX3_LICENSE_LINK
 
     @staticmethod
     def _is_minimax_h3(model_name: str, terms: str) -> bool:

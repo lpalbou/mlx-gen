@@ -55,6 +55,10 @@ Identifying the model behind a name:
   saving only.
 - Bonsai is already packed (omit `--quantize`, no `prepare`). Bernini-R is BF16 only (rejects
   `--quantize` and `prepare`). SwiftVR is BF16 only.
+- FLUX.3 Image Klein has no published package: run `black-forest-labs/flux-3-image-klein` (or
+  `-base`) with `-q 8`, or `mlxgen prepare` it. A FLUX.3 package carries `LICENSE.md`,
+  `text_encoder/LICENSE` and `NOTICE.md`; `prepare` checks for both license files before any weight
+  is downloaded or loaded and refuses a folder without them; see [flux3.md](flux3.md).
 - MiniMax-H3 accepts only `--quantize 8` or `--quantize 4` on its source snapshot, and runs the
   released 16-bit weights without it; see [minimax-h3.md](minimax-h3.md).
 - Packages are MLX-Gen specific: they do not load with Diffusers or Transformers
@@ -103,7 +107,7 @@ Notes:
   24 GB). The packages need mlx-gen 0.40.0 or newer for these
   figures; see [minimax-h3.md](minimax-h3.md).
 - Model weights keep their original licenses and access terms. FLUX.2 Klein 9B packages are gated
-  and non-commercial; MiniMax-H3 packages carry a territory-restricted license.
+  and non-commercial; FLUX.3 Image Klein sources are gated under the FLUX Kommunity License; MiniMax-H3 packages carry a territory-restricted license.
 
 ## Download details
 

@@ -132,9 +132,7 @@ class _Flux2KleinEditHelpers:
 
     @staticmethod
     def bn_normalize_vae_encoded_latents(encoded: mx.array, *, vae: Flux2VAE) -> mx.array:
-        bn_mean = vae.bn.running_mean.reshape(1, -1, 1, 1).astype(encoded.dtype)
-        bn_std = mx.sqrt(vae.bn.running_var.reshape(1, -1, 1, 1) + vae.bn.eps).astype(encoded.dtype)
-        return (encoded - bn_mean) / bn_std
+        return Flux2LatentCreator.normalize_packed_latents(encoded, vae)
 
     @staticmethod
     def encode_reference_image_to_packed_latents(

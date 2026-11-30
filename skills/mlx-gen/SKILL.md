@@ -1,10 +1,10 @@
 ---
 name: mlx-gen
-description: Run local image and video generation on Apple Silicon with MLX through the `mlxgen` CLI (PyPI `mlx-gen`, Python imports `mlxgen` and `mflux`). Covers text-to-image, image editing (latent img2img, instruction edit, masked edit, multi-reference, reframe, outpaint), text-, image- and video-to-video (Wan2.2, Bernini-R, MiniMax-H3 with a generated soundtrack), SeedVR2 and SwiftVR image/video restoration and upscaling, explicit model download, quantized package preparation, and progress events for host applications. Use when a task mentions mlx-gen, mlxgen, mflux, MLX image or video generation on a Mac, `AbstractFramework/*-8bit` or `-4bit` Hugging Face packages, FLUX.2 Klein, Qwen Image, Z-Image, ERNIE Image, Bonsai, FIBO, Wan2.2, MiniMax-H3, SeedVR2, `mlxgen capabilities`, `DownloadRequiredError`, or `.metadata.json` generation sidecars.
+description: Run local image and video generation on Apple Silicon with MLX through the `mlxgen` CLI (PyPI `mlx-gen`, Python imports `mlxgen` and `mflux`). Covers text-to-image, image editing (latent img2img, instruction edit, masked edit, multi-reference, reframe, outpaint), text-, image- and video-to-video (Wan2.2, Bernini-R, MiniMax-H3 with a generated soundtrack), SeedVR2 and SwiftVR image/video restoration and upscaling, explicit model download, quantized package preparation, and progress events for host applications. Use when a task mentions mlx-gen, mlxgen, mflux, MLX image or video generation on a Mac, `AbstractFramework/*-8bit` or `-4bit` Hugging Face packages, FLUX.2 Klein, FLUX.3 Image Klein, Qwen Image, Z-Image, ERNIE Image, Bonsai, FIBO, Wan2.2, MiniMax-H3, SeedVR2, `mlxgen capabilities`, `DownloadRequiredError`, or `.metadata.json` generation sidecars.
 license: MIT
 compatibility: macOS on Apple Silicon with MLX 0.32.4 or newer (`mlx>=0.32.4,<0.33.0`, installed with the package); Python 3.10 or newer. Runs locally from model files on disk. Network access is needed only for `mlxgen download` (and for `mlxgen prepare` when the source model is not cached). Models need from a few GiB to more than 100 GiB of disk and of unified memory.
 metadata:
-  package-version: "0.40.4"
+  package-version: "0.41.0"
 ---
 
 # mlx-gen
@@ -25,7 +25,8 @@ Limits to know before promising a result:
   not inputs, and MLX-Gen packages do not load in Diffusers or Transformers.
 - A route that dispatches is not a route that passed visual review. `mlxgen capabilities` says what
   can run; `mlxgen validation` says what was reviewed. Bernini-R is experimental; FIBO Edit has no
-  unified route; Bonsai is text-to-image only; only MiniMax-H3 generates sound.
+  unified route; Bonsai is text-to-image only; only MiniMax-H3 generates sound. FLUX.3 Image Klein
+  needs a full scene caption, which you write: MLX-Gen runs no prompt upsampler.
 - Heavy runs take minutes to an hour and tens of GiB of memory: read "Rules and sharp edges" first.
 
 ## Install and verify
@@ -53,7 +54,7 @@ fi
 
 Compare the printed version with `metadata.package-version` above. When they differ, the docs of
 the installed version win over this skill (`mlxgen <command> --help` is always current). Gated
-source repositories (FLUX.2 Klein 9B, FIBO) need the user's own Hugging Face access: ask the user
+source repositories (FLUX.2 Klein 9B, FLUX.3 Image Klein, FIBO) need the user's own Hugging Face access: ask the user
 to sign in on that machine or export `HF_TOKEN` themselves, never to paste a token into the
 conversation, and stop at the first authentication failure.
 
@@ -99,6 +100,7 @@ conversation, and stop at the first authentication failure.
 | Download a model or LoRA repository | `mlxgen download --model <id>` | Recipes, [packages](references/packages.md) |
 | Build a quantized local package | `mlxgen prepare --model <src> --path <dir> --quantize 8` | [packages](references/packages.md) |
 | Text-to-image | `mlxgen generate --prompt` | Recipes, [models](references/models.md) |
+| FLUX.3 Image Klein: text-to-image and editing with 1 to 10 references from a scene caption | `mlxgen generate --model black-forest-labs/flux-3-image-klein --prompt-file` | Recipes, [flux3](references/flux3.md) |
 | Image editing: latent, edit, masked, multi-reference, reframe, outpaint, structured control | `mlxgen generate --image` plus mode options | Recipes, [image-editing](references/image-editing.md) |
 | Text-, image-, video-to-video (Wan2.2, VACE, Bernini-R) | `mlxgen generate --frames`, `--image`, `--video-path`, `--reference-image` | Recipes, [video](references/video.md) |
 | Video with a generated stereo soundtrack (MiniMax-H3) | `mlxgen generate --model minimax-h3-turbo-544p` | [minimax-h3](references/minimax-h3.md) |
@@ -151,6 +153,20 @@ selects the mode: `--image-strength 0.4` for a whole-image restyle (latent img2i
 for a local edit (white is repainted), a second `--image` for multi-reference, `--reframe-padding`
 or `--outpaint-padding` to extend the canvas. Each needs the matching `supports_*` capability
 flag. See [references/image-editing.md](references/image-editing.md).
+
+### Generate or edit with FLUX.3 Image Klein
+
+Gated (the user accepts the license and signs in). Write a full scene caption into a file; name
+references `<ref_image_0>`, `<ref_image_1>`, ... in it.
+
+```sh
+mlxgen download --model "black-forest-labs/flux-3-image-klein"   # about 20 GB
+mlxgen generate --model "black-forest-labs/flux-3-image-klein" -q 8 --low-ram \
+  --prompt-file "<caption.txt>" --seed 7 --steps 16 --width 1024 --height 1024 --output "<OUT.png>"
+```
+
+`--image` edits (output keeps the input's size); `--images` takes 2 to 10 (canvas follows the
+first). Refusals, the base checkpoint and costs: [references/flux3.md](references/flux3.md).
 
 ### Upscale or restore an image
 
@@ -222,7 +238,8 @@ outpaint from Python: [references/python-api.md](references/python-api.md).
   reference points: FLUX.2 Klein 4B 8-bit at 512px, 9.2 GiB peak; Qwen Image Edit 2511 8-bit at
   768x432, 30.9 GiB peak; Wan A14B, about 33 GiB peak even at a small 384x224 profile, and about
   30 minutes for a five-second 480x240 clip on an Apple M5 Max; Wan TI2V-5B 8-bit at 1280x704 and
-  17 frames, 103.7 GiB peak; MiniMax-H3 at `960x544` and 124 frames, 37.0 GiB peak with the 8-bit
+  17 frames, 103.7 GiB peak; FLUX.3 Image Klein at 1024x1024, 30.7 GB peak in bfloat16, 23.3 GB with
+  `-q 8`, 8.9 GB with `-q 8 --low-ram`; MiniMax-H3 at `960x544` and 124 frames, 37.0 GiB peak with the 8-bit
   package (26.3 GiB with `--low-ram`, 11.1 GiB with `--stream-blocks --low-ram`) and 15 to 18
   minutes per clip (16 to 21 from the 16-bit weights; 45 to 48 minutes at `1344x768`). Downloads run from 3.6 GiB (Bonsai) to 134 GiB (MiniMax-H3 source).
 - A run that does not fit can be killed by the OS mid-denoise with no output, and other
@@ -239,7 +256,8 @@ Mistakes to avoid:
 - `--image-strength` means latent img2img only. Edit, multi-reference, and masked routes reject
   it. Latent-only models (Z-Image, ERNIE, base Qwen) require it for an unmasked image input, and
   the run executes `floor(steps x image_strength)` steps.
-- `--negative-prompt` is rejected by distilled FLUX.2 Klein, Bonsai, and MiniMax-H3; check
+- `--negative-prompt` is rejected by distilled FLUX.2 Klein, distilled FLUX.3 Image Klein, Bonsai,
+  and MiniMax-H3; check
   `supports_negative_prompt`. Wan applies its official negative prompt unless you pass `""`.
 - SeedVR2 and SwiftVR run only through `mlxgen upscale` and take no prompt; prompt-guided video
   edits belong to `mlxgen generate`.
@@ -254,6 +272,10 @@ Mistakes to avoid:
 - LoRA: download the adapter repository first (`mlxgen download --model <repo> --all-files`), pass
   it as `--lora-paths "<owner/repo>:<file.safetensors>"` with exactly one `--lora-scales` value per
   path, and treat only rows with `lora_status: "validated"` as production-supported.
+- FLUX.3 Image Klein weights are under the FLUX Kommunity License (non-commercial; commercial use
+  of outputs only for organisations under US$5M revenue, with output filtering or review). Confirm
+  the use with the user before downloading. A FLUX.3 package must keep `LICENSE.md`,
+  `text_encoder/LICENSE` (Apache-2.0, the text encoder's) and `NOTICE.md`.
 - MiniMax-H3 weights are under the MiniMax H3 Community License, whose grant excludes the EU, the
   UK, the Republic of Korea, and the USA. Confirm with the user before downloading or using them.
 
@@ -266,7 +288,11 @@ Mistakes to avoid:
 | "--path prepares a local model folder and is not a generation option" | `--path` given to `generate` | Use `mlxgen prepare` for packages, `--output` for results |
 | LoRA missing, mismatched scales, or "not compatible" | Adapter not downloaded, not one scale per path, or trained for another base model | Download with `--all-files`, match the counts, use an adapter for that exact family |
 | Process killed, or far slower than documented | Memory pressure | Smaller canvas, fewer frames, `--low-ram`, a 4-bit or smaller model, close other apps |
-| Output size or step count differs from the request | Source-aspect canvas, model multiples, or `--image-strength` | Read the `.metadata.json` sidecar; `--canvas-policy exact-resize` forces the canvas |
+| "The distilled FLUX.3 Image Klein samples without classifier-free guidance" | `--guidance` or `--negative-prompt` on the distilled checkpoint | Drop them, or use `black-forest-labs/flux-3-image-klein-base` |
+| FLUX.3 reported as `flux2`, or prepared as FLUX.1 | mlx-gen older than 0.41.0, or a name written with a dot (`FLUX.3-image-klein`) | Upgrade; use `black-forest-labs/flux-3-image-klein` or add `--base-model flux3-image-klein` |
+| "... lacks LICENSE.md and text_encoder/LICENSE ..." from `mlxgen prepare` | FLUX.3 source folder without its license files | `mlxgen download --model flux3-image-klein` (or `-base`), then prepare again |
+| "FLUX.3 Image Klein samples with one schedule" or "... drop --canvas-policy." | `--scheduler` or `--canvas-policy exact-resize` on FLUX.3 | Drop the option |
+| Output size or step count differs from the request | Source-aspect canvas, model multiples, or `--image-strength` | Read the `.metadata.json` sidecar; `--canvas-policy exact-resize` forces the canvas (not on FLUX.3, which refuses it) |
 
 More symptoms and fixes: <https://raw.githubusercontent.com/lpalbou/mlx-gen/main/docs/troubleshooting.md>
 
@@ -279,6 +305,7 @@ Skill references, each opened only when the task needs it:
 - [references/capabilities-schema.md](references/capabilities-schema.md): JSON fields of `capabilities` and `validation`.
 - [references/image-editing.md](references/image-editing.md): edit modes, masks, reframe/outpaint, control images, previews.
 - [references/video.md](references/video.md): Wan2.2, VACE, and Bernini-R options, sizes, and costs.
+- [references/flux3.md](references/flux3.md): FLUX.3 Image Klein checkpoints, captions, editing canvas, packages, costs, refusals.
 - [references/minimax-h3.md](references/minimax-h3.md): video with sound, packages, schedules, prompting.
 - [references/restoration.md](references/restoration.md): SeedVR2 and SwiftVR image and video restoration.
 - [references/lora.md](references/lora.md): adapter forms, validated rows, per-family rules.

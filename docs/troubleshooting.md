@@ -75,6 +75,52 @@ no LoRA, for example `'SeedVR2' object has no attribute 'lora_paths'` on
 `mlxgen upscale --image-path`: the preview writer read LoRA fields these families do not carry
 (SeedVR2, FIBO, FIBO Edit). Upgrade to 0.40.4 or later, or drop the option.
 
+## FLUX.3 Image Klein Download Is Refused
+
+The official repositories `black-forest-labs/flux-3-image-klein` and
+`black-forest-labs/flux-3-image-klein-base` are gated. When `mlxgen download` reports an
+authorization or gated-repository error, open the model page on Hugging Face with the account you
+use on this Mac, accept the FLUX Kommunity License, sign in with `hf auth login` (or set `HF_TOKEN`),
+and run the download again. Each checkpoint is about 20 GB.
+
+## A FLUX.3 Name Is Treated As FLUX.2 Or FLUX.1
+
+Before 0.41.0, MLX-Gen did not know FLUX.3: `mlxgen capabilities` read a FLUX.3 name as FLUX.2
+(the name contains `klein`) and `mlxgen prepare` loaded it as FLUX.1. Check `mlxgen --help` for the
+installed version and upgrade to 0.41.0 or later. From 0.41.0, `mlxgen capabilities --model
+black-forest-labs/flux-3-image-klein` reports `"family": "flux3"`.
+
+A name written with a dot, such as `black-forest-labs/FLUX.3-image-klein`, is not recognised as
+FLUX.3: `mlxgen generate` sends it to the FLUX.2 command, which stops with
+`Cannot infer base_model from black-forest-labs/FLUX.3-image-klein`. Use the repository id as
+published (`black-forest-labs/flux-3-image-klein`) or an alias, or add
+`--base-model flux3-image-klein`.
+
+## `mlxgen prepare` Stops With "lacks LICENSE.md" On FLUX.3
+
+A FLUX.3 Image Klein package must carry the FLUX Kommunity License of the model (`LICENSE.md`) and
+the Apache-2.0 license of its text encoder (`text_encoder/LICENSE`). `mlxgen prepare` checks for
+both before it downloads or loads any weight, and stops with a message such as
+`'<folder>' lacks LICENSE.md and text_encoder/LICENSE, and a FLUX.3 Image Klein package must carry
+...` when the source folder misses either. Run
+`mlxgen download --model black-forest-labs/flux-3-image-klein` (or `-base`) to fetch them, or copy
+them from the links the message gives into the same place in that folder, then prepare again.
+
+## FLUX.3 Stops With "The weights at ... are the FLUX.3 Image Klein distilled checkpoint"
+
+The distilled and base checkpoints share one architecture, and MLX-Gen checks which one the weights
+are at load. The message names the alias to use: pass `--model` with that alias, or, for a local
+folder, `--base-model flux3-image-klein` (distilled) or `--base-model flux3-image-klein-base`
+(base).
+
+## FLUX.3 Stops With "The FLUX.3 Image Klein ... weights at ... do not match the model"
+
+MLX-Gen checks every tensor of the transformer, the text encoder and the autoencoder at load. A
+snapshot or package with missing tensors (an interrupted download, a file removed by hand) or with
+tensors the model does not have (another model's files in the folder) is refused, and the message
+names the component and the first tensors concerned. Download the checkpoint again with
+`mlxgen download`, or prepare the package again from the official repository.
+
 ## A Package Calls `mflux-generate-flux2*` Directly And Fails
 
 If another package shells out to `mflux-generate-flux2` or `mflux-generate-flux2-edit`, treat that

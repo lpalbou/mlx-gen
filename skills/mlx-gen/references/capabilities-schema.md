@@ -10,7 +10,7 @@ Top level (`schema_version` 17):
 | Field | Meaning |
 | --- | --- |
 | `schema_version` | Integer. Fields are added over time; ignore fields you do not know. |
-| `family` | `qwen`, `flux2`, `fibo`, `z-image`, `ernie-image`, `wan`, `minimax-h3`, `bonsai`, `seedvr2`, or `swiftvr`. |
+| `family` | `qwen`, `flux2`, `flux3`, `fibo`, `z-image`, `ernie-image`, `wan`, `minimax-h3`, `bonsai`, `seedvr2`, or `swiftvr`. |
 | `label` | Human name of the resolved entry, for example `MiniMax-H3 Turbo 544p`. |
 | `model_name` | The repository or path that will be loaded. |
 | `capabilities` | Array of `mlxgen generate` routes. Empty: not routable through `generate`. |
@@ -61,7 +61,8 @@ Option support (send an option only when its flag is `true`):
 | `supports_text_encoder_release` | Whether releasing the text encoder lowers the peak. `false` on MiniMax-H3 rows: the conditioner is never held in memory, and `--release-text-encoder` is accepted with no effect |
 
 `supports_guidance` and `supports_negative_prompt` are independent: distilled FLUX.2 Klein has
-guidance without a negative prompt, Z-Image Turbo the reverse.
+guidance without a negative prompt, Z-Image Turbo the reverse. Distilled FLUX.3 Image Klein has
+neither; its base checkpoint has both.
 
 Geometry and length:
 

@@ -41,8 +41,12 @@ long-running local jobs.
 
 The main capabilities are:
 
-- text-to-image generation with Qwen Image, FLUX.2 Klein, Z-Image, ERNIE Image Turbo, Bonsai Image,
-  FIBO, and their optimized quantized variants where available;
+- text-to-image generation with Qwen Image, FLUX.2 Klein, FLUX.3 Image Klein, Z-Image, ERNIE Image
+  Turbo, Bonsai Image, FIBO, and their optimized quantized variants where available;
+- FLUX.3 Image Klein from Black Forest Labs, distilled and base: text-to-image and editing with one
+  to ten reference images in one model, driven by full scene captions, with load-time quantization,
+  prepared packages that carry the FLUX Kommunity License files, and a `1024x1024` run at 8.9 GB
+  peak with `-q 8 --low-ram` on an Apple M5 Max (see [FLUX.3 Image Klein](docs/flux3.md));
 - image-to-image modes, including latent img2img, instruction/reference edits, multi-reference
   edits, masked edit/inpaint where the selected model supports `--mask-path` (Qwen edit models,
   base Qwen models natively with a tunable `--mask-strength` warm start or through the validated
@@ -173,6 +177,17 @@ mlxgen generate \
   --guidance 1.0 \
   --seed 6107 \
   --output spaceship.png
+```
+
+Generate an image with FLUX.3 Image Klein (gated: accept the license on its Hugging Face page and
+sign in first). The model expects a full scene caption, so write one into `caption.txt`; see
+[FLUX.3 Image Klein](docs/flux3.md#prompting):
+
+```sh
+mlxgen download --model black-forest-labs/flux-3-image-klein
+
+mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --prompt-file caption.txt \
+  --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
 ```
 
 Generate several output images or videos in one run by passing more than one seed:
@@ -391,6 +406,10 @@ MiniMax-H3 video with audio (gated, MiniMax H3 Community License, mlx-gen 0.40.0
 - `AbstractFramework/minimax-h3-8bit`
 - `AbstractFramework/minimax-h3-4bit`
 
+FLUX.3 Image Klein has no published MLX-Gen package: run the official gated repositories
+`black-forest-labs/flux-3-image-klein` and `black-forest-labs/flux-3-image-klein-base` with `-q 8`,
+or prepare a local package with `mlxgen prepare`; see [FLUX.3 Image Klein](docs/flux3.md).
+
 Bernini-R runs from a pinned revision of the official `ByteDance/Bernini-R-1.3B-Diffusers`
 repository (`bernini-r-1.3b`) or of its BF16 package `AbstractFramework/bernini-r-1.3B-diffusers-bf16`
 (`bernini-r-1.3b-bf16`). It has no published MLX-Gen quantized package: download one of the two
@@ -454,7 +473,9 @@ progress callbacks make long runs observable.
 
 ## Documentation
 
-Release notes are in the [changelog](CHANGELOG.md); the 0.40 releases lower MiniMax-H3's peak
+Release notes are in the [changelog](CHANGELOG.md). 0.41.0 adds FLUX.3 Image Klein, distilled and
+base, for text-to-image and editing with up to ten reference images (see
+[FLUX.3 Image Klein](docs/flux3.md)). The 0.40 releases lower MiniMax-H3's peak
 memory to 37.0 GiB with the 8-bit package (11.1 GiB with `--stream-blocks --low-ram`), runs the released
 16-bit weights, and publishes them as `AbstractFramework/minimax-h3-bf16`. 0.40.2 requires MLX
 0.32.4 or later on macOS, encodes a new Wan prompt in seconds in float32 (for a given prompt and
@@ -464,6 +485,7 @@ and runs the SeedVR2 video VAE in a fraction of the memory with identical output
 
 - [Getting started](docs/getting-started.md): installation, first runs, SeedVR2 upscaling, and Wan video.
 - [API and CLI](docs/api.md): command surface, router behavior, image-to-image modes, generative reframe, backend-specific outpaint, SeedVR2 sizing, Wan video sizes, capabilities, and Python entry points.
+- [FLUX.3 Image Klein](docs/flux3.md): access and license, scene-caption prompting, text-to-image, editing with one to ten references, quantization and prepared packages, measured memory and speed, and current limits.
 - [Image edit modes](docs/image-edit-modes.md): what latent img2img, edit-reference, multi-reference, generative reframe, and outpaint mean in practice, with examples.
 - [Wan video](docs/wan-video.md): practical Wan2.2 T2V/I2V sizing, plain and masked prompt-guided A14B video-to-video with included proof artifacts, the natively ported Wan2.1-VACE-1.3B route (reference-image object injection and learned mask conditioning), a measured motion-fidelity ladder (strength vs gesture preservation), broader A14B target size families, and 5-second M5 Max comparison clips.
 - [MiniMax-H3 video with audio](docs/minimax-h3.md): text-to-video and first-frame image-to-video with a generated stereo soundtrack, the three published packages, memory by machine size, prompting, sizing, and measured runtime.

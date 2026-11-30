@@ -11,7 +11,7 @@ flowchart TD
     R --> TI[Task inference and capability planner]
     P --> TI
     TI -->|generation plan: task, mode, capability, handler| B[Backend command and runtime selection]
-    B --> M[Model runtime variants<br/>FLUX.2 Klein, Qwen, Z-Image, ERNIE, FIBO, Bonsai, Wan, MiniMax-H3, SeedVR2]
+    B --> M[Model runtime variants<br/>FLUX.2 Klein, FLUX.3 Image Klein, Qwen, Z-Image, ERNIE, FIBO, Bonsai, Wan, MiniMax-H3, SeedVR2]
     M --> W[Weight loading<br/>single or factored pinned sources / local packages]
     M --> CB[Progress callbacks and runtime memory telemetry]
     M --> O[Saved images and videos with metadata]
@@ -25,6 +25,39 @@ helpers, so embedded applications make identical routing decisions before loadin
 Reference images remain a distinct role: they are never silently reinterpreted as first-frame
 image-to-video inputs. This durable boundary is recorded in
 [ADR 0007](adr/0007_role_aware_reference_conditioning_and_factored_model_sources.md).
+
+## Model Families
+
+The router knows each family by a family id, the value `mlxgen capabilities` reports as `family`:
+
+| Family id | Models | Public tasks |
+| --- | --- | --- |
+| `flux2` | FLUX.2 Klein 4B/9B, distilled and base | text-to-image, image-to-image |
+| `flux3` | FLUX.3 Image Klein, distilled and base | text-to-image, image-to-image (one reference or 2 to 10) |
+| `qwen` | Qwen Image, Qwen Image 2512, Qwen Image Edit (original, 2509, 2511) | text-to-image, image-to-image |
+| `z-image` | Z-Image, Z-Image Turbo | text-to-image, image-to-image |
+| `ernie-image` | ERNIE Image Turbo | text-to-image, image-to-image |
+| `fibo` | FIBO | text-to-image |
+| `bonsai` | Bonsai Image ternary and binary | text-to-image |
+| `wan` | Wan2.2 TI2V-5B, T2V-A14B, I2V-A14B, Wan2.1 VACE 1.3B, Bernini-R 1.3B | text-, image- and video-to-video |
+| `minimax-h3` | MiniMax-H3 | text-to-video, image-to-video, with audio |
+| `seedvr2`, `swiftvr` | SeedVR2 3B/7B, SwiftVR | restoration through `mlxgen upscale` |
+
+Families share modules rather than copying them. FLUX.3 Image Klein is the clearest case: its
+transformer adds two classes (`Flux3Block`, `Flux3Transformer`) and takes its rotary position
+embedding, timestep embedder, modulation, attention, feed-forward and output norm from FLUX.2; it
+uses the FLUX.2 autoencoder, the shared Qwen3 text tower and the shared flow-match scheduler. See
+[FLUX.3 Image Klein](flux3.md#how-it-is-built).
+
+```mermaid
+flowchart LR
+    TXT[Qwen3 text tower<br/>shared with FLUX.2] --> T3[Flux3Transformer<br/>Flux3Block + FLUX.2 attention,<br/>feed-forward, modulation, RoPE]
+    REF[Reference images] --> VAE[FLUX.2 autoencoder]
+    VAE -->|reference tokens| T3
+    SCH[Shared flow-match scheduler] --> T3
+    T3 -->|latents| VAE
+    VAE --> IMG[Image]
+```
 
 ## Package Shape
 

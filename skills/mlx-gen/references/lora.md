@@ -41,7 +41,7 @@ the repository holds more than one.
 - The sidecar records what was applied: `lora_application_reports`, `lora_applied_file_count`,
   `lora_applied_target_count`. Check them instead of assuming the adapter took effect.
 - To judge an adapter, compare same-seed runs with and without it.
-- Bonsai, FIBO, SeedVR2, and Bernini-R accept no LoRA.
+- Bonsai, FIBO, FLUX.3 Image Klein, SeedVR2, and Bernini-R accept no LoRA.
 - Use the published `AbstractFramework/*-8bit` packages for Lightning adapters; do not assume the
   same result on third-party FP8 checkpoints.
 
