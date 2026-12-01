@@ -19,10 +19,6 @@ class Flux3WeightDefinition:
     # A package redistributes the weights, so it carries their licenses: the FLUX Kommunity License of the model and
     # the Apache-2.0 license of the Qwen3-VL text encoder.
     LICENSE_FILES = ("LICENSE.md", "text_encoder/LICENSE")
-    # The single source of the 4-bit recipe: the width each family named here takes when 4 bits are requested; every
-    # other family takes 4. Besides family names, "te" sets the whole text encoder and "edgeN" the first and last N
-    # single-stream blocks (a family named here still wins inside them). Widths 3, 5, 6 and 8 stay uniform.
-    WIDE_AT_4: dict[str, int] = {}
     # Families that keep their released precision at every requested width unless a table names them: quantizing the
     # eight attention projections of the autoencoder saves 2 MB and costs fidelity.
     KEPT_FAMILIES = frozenset({"vae"})
@@ -50,6 +46,11 @@ class Flux3WeightDefinition:
         ),
         "vae": (("vae", r"(encoder|decoder)\.mid_block\.attentions\.\d+\.to_(q|k|v|out)"),),
     }
+    # The single source of the 4-bit recipe: the width each family named here takes when 4 bits are requested; every
+    # other family takes 4. Besides family names, "te" sets the whole text encoder and "edgeN" the first and last N
+    # single-stream blocks (a family named here still wins inside them). Widths 3, 5, 6 and 8 stay uniform.
+    # The recipe: the transformer at 6 bits, the text encoder at 4.
+    WIDE_AT_4: dict[str, int] = {family: 6 for family, _ in FAMILIES["transformer"]}
 
     @staticmethod
     def get_components() -> List[ComponentDefinition]:

@@ -381,3 +381,31 @@ def test_a_package_keeps_the_autoencoder_unquantized_and_one_that_holds_it_quant
         for name in ("q", "k", "v", "out")
     }
     assert package.bits == earlier.bits == bits
+
+
+@pytest.mark.fast
+def test_the_shipped_four_bit_recipe_keeps_the_transformer_at_six_bits():
+    transformer = [
+        "single_transformer_blocks.0.attn.to_q",
+        "single_transformer_blocks.27.attn.to_v",
+        "single_transformer_blocks.5.attn.to_out",
+        "single_transformer_blocks.5.ff.linear_in",
+        "single_transformer_blocks.5.ff.linear_out",
+        "mode_blocks.image.0.attn.to_q",
+        "mode_blocks.image_cond.4.ff.linear_out",
+        "txt_mode_blocks.2.attn.to_k",
+        "context_embedder",
+        "single_stream_modulations.txt.linear",
+        "norm_out.linear",
+        "proj_out",
+        "timestep_embedder.linear_1",
+        "x_embedders.image",
+    ]
+    text_encoder = ["embed_tokens", "layers.0.self_attn.q_proj", "layers.31.mlp.down_proj"]
+    autoencoder = ["decoder.mid_block.attentions.0.to_q", "encoder.mid_block.attentions.0.to_out"]
+    assert {Flux3WeightDefinition.module_bits(path, 4) for path in transformer} == {6}
+    assert {Flux3WeightDefinition.module_bits(path, 4) for path in text_encoder} == {4}
+    assert {Flux3WeightDefinition.module_bits(path, 4) for path in autoencoder} == {None}
+    for bits in (3, 5, 6, 8):
+        assert {Flux3WeightDefinition.module_bits(path, bits) for path in transformer + text_encoder} == {bits}
+        assert {Flux3WeightDefinition.module_bits(path, bits) for path in autoencoder} == {None}
