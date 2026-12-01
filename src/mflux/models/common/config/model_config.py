@@ -1,3 +1,5 @@
+import math
+from collections.abc import Iterable
 from functools import lru_cache
 
 import mlx.core as mx
@@ -98,6 +100,17 @@ BERNINI_R_1_3B_TEXT_ENCODER_OVERRIDES = {
     "num_heads": 64,
     "vocab_size": 256384,
 }
+
+# The Qwen3-VL-4B language tower FLUX.3 reads its prompt from, truncated to the 32 layers whose
+# hidden states it uses.
+FLUX3_TEXT_ENCODER_OVERRIDES = {
+    "hidden_size": 2560,
+    "intermediate_size": 9728,
+    "num_hidden_layers": 32,
+    "rope_theta": 5000000.0,
+}
+FLUX3_SIGMA_SHIFT = math.log(6.93)
+FLUX3_CATALOG_KEYS = ("flux3-image-klein", "flux3-image-klein-base")
 
 
 class ModelConfig:
@@ -230,6 +243,16 @@ class ModelConfig:
 
     @staticmethod
     @lru_cache
+    def flux3_image_klein() -> "ModelConfig":
+        return AVAILABLE_MODELS["flux3-image-klein"]
+
+    @staticmethod
+    @lru_cache
+    def flux3_image_klein_base() -> "ModelConfig":
+        return AVAILABLE_MODELS["flux3-image-klein-base"]
+
+    @staticmethod
+    @lru_cache
     def qwen_image() -> "ModelConfig":
         return AVAILABLE_MODELS["qwen-image"]
 
@@ -345,12 +368,27 @@ class ModelConfig:
     def is_canny(self) -> bool:
         return self.controlnet_model is not None and "Canny" in self.controlnet_model
 
+    def source_model_name(self) -> str:
+        # The catalog model the weights were converted from: a derived config names it as its base model.
+        return self.base_model or self.model_name
+
     @staticmethod
     def from_name(
         model_name: str,
         base_model: str | None = None,
     ) -> "ModelConfig":
         return ConfigResolution.resolve(model_name=model_name, base_model=base_model)
+
+    @staticmethod
+    def has_flux3_aliases(aliases: Iterable[str]) -> bool:
+        # A resolved config carries the aliases of its catalog entry (or of its --base-model entry), so
+        # this answers from the resolved identity and never from the text of a path or repository name.
+        return not ModelConfig._flux3_aliases().isdisjoint(aliases)
+
+    @staticmethod
+    @lru_cache(maxsize=1)
+    def _flux3_aliases() -> frozenset[str]:
+        return frozenset(alias for key in FLUX3_CATALOG_KEYS for alias in AVAILABLE_MODELS[key].aliases)
 
 
 AVAILABLE_MODELS = {
@@ -645,6 +683,44 @@ AVAILABLE_MODELS = {
             "hidden_size": 2560,
             "intermediate_size": 9728,
         },
+    ),
+    # FLUX.3 Image Klein. Distilled and base share one architecture; only the target-timestep
+    # embedder (flow_map) and classifier-free guidance tell them apart, and both are read from
+    # here rather than from a name. Equal base and max shifts make the linear-mu rule a constant
+    # shift of 6.93 at every canvas size.
+    "flux3-image-klein": ModelConfig(
+        priority=33,
+        aliases=["flux3-image-klein", "flux3-klein", "flux-3-image-klein"],
+        model_name="black-forest-labs/flux-3-image-klein",
+        base_model=None,
+        controlnet_model=None,
+        custom_transformer_model=None,
+        num_train_steps=None,
+        max_sequence_length=8192,
+        supports_guidance=False,
+        requires_sigma_shift=True,
+        transformer_overrides={"flow_map": True},
+        text_encoder_overrides=dict(FLUX3_TEXT_ENCODER_OVERRIDES),
+        sigma_base_shift=FLUX3_SIGMA_SHIFT,
+        sigma_max_shift=FLUX3_SIGMA_SHIFT,
+        sigma_shift_terminal=None,
+    ),
+    "flux3-image-klein-base": ModelConfig(
+        priority=34,
+        aliases=["flux3-image-klein-base", "flux3-klein-base", "flux-3-image-klein-base"],
+        model_name="black-forest-labs/flux-3-image-klein-base",
+        base_model=None,
+        controlnet_model=None,
+        custom_transformer_model=None,
+        num_train_steps=None,
+        max_sequence_length=8192,
+        supports_guidance=True,
+        requires_sigma_shift=True,
+        transformer_overrides={"flow_map": False},
+        text_encoder_overrides=dict(FLUX3_TEXT_ENCODER_OVERRIDES),
+        sigma_base_shift=FLUX3_SIGMA_SHIFT,
+        sigma_max_shift=FLUX3_SIGMA_SHIFT,
+        sigma_shift_terminal=None,
     ),
     "qwen-image": ModelConfig(
         priority=17,

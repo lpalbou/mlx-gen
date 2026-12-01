@@ -347,6 +347,36 @@ def test_prompt_file_arg(mflux_generate_parser, mflux_generate_minimal_argv, tem
 
 
 @pytest.mark.fast
+def test_negative_prompt_arg(mflux_generate_parser, mflux_generate_minimal_argv, base_metadata_dict, temp_dir):
+    metadata_file = temp_dir / "negative_prompt.json"
+    with metadata_file.open("wt") as m:
+        base_metadata_dict["negative_prompt"] = "fog, glare"
+        json.dump(base_metadata_dict, m, indent=4)
+    with patch('sys.argv', mflux_generate_minimal_argv + ['--config-from-metadata', metadata_file.as_posix()]):  # fmt: off
+        args = mflux_generate_parser.parse_args()
+        assert args.negative_prompt == "fog, glare"
+    for flag in ("--negative-prompt", "--negative"):
+        with patch('sys.argv', mflux_generate_minimal_argv + [flag, 'rain', '--config-from-metadata', metadata_file.as_posix()]):  # fmt: off
+            args = mflux_generate_parser.parse_args()
+            assert args.negative_prompt == "rain"
+    # an explicit empty negative prompt clears the recorded one
+    with patch('sys.argv', mflux_generate_minimal_argv + ['--negative-prompt=', '--config-from-metadata', metadata_file.as_posix()]):  # fmt: off
+        args = mflux_generate_parser.parse_args()
+        assert args.negative_prompt == ""
+
+
+@pytest.mark.fast
+def test_negative_prompt_absent_from_metadata_keeps_the_default(mflux_generate_parser, mflux_generate_minimal_argv, base_metadata_dict, temp_dir):  # fmt: off
+    metadata_file = temp_dir / "no_negative_prompt.json"
+    with metadata_file.open("wt") as m:
+        base_metadata_dict["negative_prompt"] = None
+        json.dump(base_metadata_dict, m, indent=4)
+    with patch('sys.argv', mflux_generate_minimal_argv + ['--config-from-metadata', metadata_file.as_posix()]):  # fmt: off
+        args = mflux_generate_parser.parse_args()
+        assert args.negative_prompt == ""
+
+
+@pytest.mark.fast
 def test_prompt_and_prompt_file_mutually_exclusive(mflux_generate_parser, temp_dir):
     # Create a prompt file
     prompt_file = temp_dir / "prompt.txt"

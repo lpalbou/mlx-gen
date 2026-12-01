@@ -1,5 +1,7 @@
 import mlx.core as mx
 
+from mflux.models.common.lora.mapping.lora_loader import LoRAApplicationError
+
 
 class LoraTransforms:
     @staticmethod
@@ -57,6 +59,16 @@ class LoraTransforms:
     @staticmethod
     def split_single_mlp_down(tensor: mx.array) -> mx.array:
         return LoraTransforms._split_qkv_mlp_down(tensor, 3)
+
+    @staticmethod
+    def swap_row_halves(matrix: mx.array) -> mx.array:
+        rows = matrix.shape[0]
+        if rows % 2:
+            raise LoRAApplicationError(
+                f"Swapping the two halves of a LoRA up matrix needs an even row count, got {rows}."
+            )
+        half = rows // 2
+        return mx.concatenate([matrix[half:], matrix[:half]], axis=0)
 
     @staticmethod
     def _transpose(tensor: mx.array) -> mx.array:

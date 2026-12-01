@@ -7,6 +7,142 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-02
+
+MLX-Gen runs FLUX.3 Image Klein from Black Forest Labs, distilled and base, for text-to-image and
+for editing with one to ten reference images, with LoRA adapters at run time. Other model families
+generate as before; replay from metadata also restores a recorded negative prompt (see Changed).
+The distilled checkpoint is published as three gated packages: `AbstractFramework/flux-3-image-klein-8bit`,
+`AbstractFramework/flux-3-image-klein-4bit` and `AbstractFramework/flux-3-image-klein-bf16`.
+Usage, prompting, adapters, packages and measurements are in [FLUX.3 Image Klein](docs/flux3.md);
+what each package stores, its memory and speed, and quality by width are in
+[FLUX.3 Image Klein Quantization](docs/flux3-quantization.md).
+
+### Added
+
+- **FLUX.3 Image Klein** (family `flux3`). `mlxgen generate --model black-forest-labs/flux-3-image-klein`
+  (aliases `flux3-image-klein`, `flux3-klein`, `flux-3-image-klein`) runs the step-distilled
+  checkpoint: 16 steps by default, no classifier-free guidance, no negative prompt.
+  `black-forest-labs/flux-3-image-klein-base` (aliases `flux3-image-klein-base`, `flux3-klein-base`,
+  `flux-3-image-klein-base`) runs the undistilled checkpoint: 50 steps, guidance 3.5 by default (at
+  least 1.0; 1.0 runs without classifier-free guidance), and a negative prompt with a guidance other
+  than 1.0. Both repositories are gated under the FLUX Kommunity License v1.0. Sizes are multiples
+  of 16 pixels, `1024x1024` by default.
+- **Which names run as FLUX.3.** A model is FLUX.3 when its name resolves to one of the two catalog
+  entries: an alias, a repository id, a repository or folder named after one (such as
+  `flux-3-image-klein-8bit`), or any name given with `--base-model flux3-image-klein` or
+  `--base-model flux3-image-klein-base`. Text such as `flux-3` elsewhere in a folder, repository or
+  LoRA name does not select FLUX.3, so such names keep their own family.
+  `black-forest-labs/flux-3-image-klein-pup` (the prompt upsampler, a language model) and FLUX.3
+  Dev names are refused with a message that says what they are.
+- **Editing with reference images.** One `--image` edits on the reference's own canvas (kept whole,
+  downscaled only above 4 megapixels or 4096 pixels a side), so the result comes back at the input's
+  size unless `--width` and `--height` are given; the size an edit is cropped back to, which its
+  metadata records, is accepted as a size. Two to ten `--images` are each fitted under 1 megapixel
+  and the canvas follows the first one. Captions name the references `<ref_image_0>`,
+  `<ref_image_1>`, ...
+- **Capability rows** `flux3.text`, `flux3.edit` (exactly one image) and `flux3.multi-reference`
+  (2 to 10), all served by handler `flux3.generate` and, in Python, by the runtime `flux3.klein`
+  (`mflux.models.flux3.variants.Flux3Klein`). The distilled rows publish `supports_guidance` and
+  `supports_negative_prompt` as `false`; every row publishes `supports_lora: true`, with
+  `lora_status: "validated"` on the `flux3.text` and `flux3.edit` rows of
+  `AbstractFramework/flux-3-image-klein-8bit` and `"mapped-unvalidated"` on the others. The
+  `flux3.text` and `flux3.edit` rows of the distilled checkpoint, and of a package of it, publish
+  `measured_runs`: the whole-process peak memory of the published packages (one `mlxgen generate`
+  process, 16 steps, Apple M5 Max with 128 GB, median of three runs), text-to-image at `1024x1024`
+  with and without `--low-ram` and an edit of one `1024x768` reference. `flux3.multi-reference` and the base checkpoint's rows publish none, and no
+  FLUX.3 row publishes `weight_precision`, `recommended_quantize` or `validated_quantization_bits`.
+- **LoRA adapters for FLUX.3.** Both checkpoints take plain LoRA adapters at run time with
+  `--lora-paths` and `--lora-scales` (`lora_paths` and `lora_scales` in Python), in bfloat16, with
+  `-q` at load and on a prepared package; several files stack. Two key layouts are read: Diffusers /
+  PEFT names (`transformer.single_transformer_blocks.0.attn.to_q.lora_A.weight`) and Black Forest
+  Labs / ai-toolkit / ComfyUI names (`diffusion_model.single_blocks.0.q_proj.lora_down.weight`). A
+  file is applied at `scale x alpha / rank`, with alpha from its per-layer `.alpha` tensors or,
+  without them, from the PEFT `lora_alpha` in its metadata. Each file is checked strictly, and a
+  refused file changes nothing: a key that matches no layer, a few-step adapter with its own output
+  heads and schedule, a distillation extract, LoKr and DoRA adapters, the flat kohya layout, an
+  adapter for the target-timestep embedder on the base checkpoint, and PEFT files with
+  `alpha_pattern`, `rank_pattern`, rsLoRA or DoRA are refused with a message that says why.
+  Adapters trained on the base checkpoint run on the distilled one. `mlxgen prepare --lora-paths`
+  is refused, and a model with adapters loaded cannot be saved. `--metadata` records the adapters,
+  their scales and what each file applied, and `-C` applies them again. Run on
+  `AbstractFramework/flux-3-image-klein-8bit`, `pandacooming/FLUX-3-Image-Klein-TrueRelight-LoRA`
+  and `akhaliq/flux-3-image-klein-angles-lora` (edits) and `jejunepixels/Hammershoi-Flux3-LoRA`
+  (text-to-image) are validated; on the bfloat16 weights with the same initial noise, the
+  TrueRelight edit is 50.6 dB from Diffusers with PEFT and the same adapter.
+  `ausboss/FLUX-3-Image-Klein-Outpaint-LoRA` is not validated: on the scene tested it fills the
+  padded canvas but does not keep the picture in place, as with Diffusers and PEFT. The few-step
+  adapter of `NoiseToNova/Flux-3-Klein-turbo-pdd-4_8-steps` is refused; there is no Lightning or
+  Hyper adapter for FLUX.3 Image Klein, whose distilled checkpoint is the few-step model (4 to 16
+  steps). See
+  [FLUX.3 Image Klein: Adapters](docs/flux3.md#adapters-lora).
+- **Quantization and packages.** `-q 3|4|5|6|8` quantizes at load: the linear layers of the
+  transformer, and the linear layers and the token embedding of the text encoder. `-q 3`, `5`, `6`
+  and `8` quantize both at that width; `-q 4` quantizes the transformer at 6 bits and the text
+  encoder at 4 bits. The autoencoder, released in float32, is converted to bfloat16 and kept at
+  bfloat16 at every `-q` setting. A quantized package loads at the widths stored in its own
+  tensors, so it runs without `-q`, and a different `-q` is ignored with a warning; the bfloat16
+  package takes `-q` at load, as the official repository does. `mlxgen prepare` writes a package
+  with the transformer, the 32 text-encoder layers the model reads with its tokenizer files, the
+  autoencoder, a model card that names the official repository as its base model, `NOTICE.md` (the
+  license's attribution notice, a modification statement, a statement that Black Forest Labs grants
+  the rights to use the model directly to each recipient, and a statement that the text encoder is
+  under the Apache License 2.0), and copies of `LICENSE.md` and `text_encoder/LICENSE`. It checks
+  for both license files before any weight is downloaded or loaded, fetches them when the Hugging
+  Face cache does not hold them, and refuses a source folder that lacks either. `mlxgen download`
+  fetches both license files.
+- **Published packages of the distilled checkpoint** (gated, FLUX Kommunity License, mlx-gen 0.41.0
+  or later; weight files in GB of 10^9 bytes): `AbstractFramework/flux-3-image-klein-8bit` (9.9 GB),
+  `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB: 6-bit transformer, 4-bit text encoder)
+  and `AbstractFramework/flux-3-image-klein-bf16` (18.5 GB). The autoencoder is bfloat16 in all
+  three. On an Apple M5 Max with 128 GB, a `1024x1024` image at 16 steps peaks at 23.7 GB with
+  the 8-bit package and 8.1 GB with `--low-ram`, at 21.7 GB with the 4-bit package and
+  8.0 GB with `--low-ram`, and at 32.6 GB with the bfloat16 package and 12.6 GB
+  with `--low-ram` (whole-process peak footprint, median of three runs). The 8-bit and the 4-bit
+  package give pixels identical to the same `-q` at load. See
+  [FLUX.3 Image Klein Quantization](docs/flux3-quantization.md).
+- **Weight checks at load.** A checkpoint of the other kind (distilled loaded as base, or the
+  reverse) and a snapshot or package with missing or foreign tensors are refused with a message that
+  names the component. Such an error ends the command with an error message and exit status 1, and
+  with a `failed` event under `--json-events`.
+- **`--low-ram`** releases the text encoder before the denoising loop and the transformer before
+  decoding. A text-to-image run gives the pixels of the default mode; an edit encodes its reference
+  in tiles and can differ slightly. **Step previews** use the FLUX.2 preview decoder.
+- **`mlxgen-generate-flux3`**, the family command that `mlxgen generate` routes to; it takes
+  references as `--image-paths` (at least one path) and refuses a model that is not FLUX.3. A replay
+  with `-C` restores the recorded reference images and negative prompt with the other recorded
+  settings; an option given on the command line wins. `--family flux3` is accepted by
+  `mlxgen generate` and `mlxgen capabilities`.
+- Requests the model cannot serve are refused before any weight loads: a guidance other than 1.0 or
+  a negative prompt on the distilled checkpoint, a guidance below 1.0 on the base checkpoint, more
+  than 10 references, a size that is not a multiple of 16, fewer than 2 steps, a scale-factor size
+  without a reference, a `--scheduler` other than the default, `--canvas-policy exact-resize`,
+  `--lora-style`, `--image-strength`, masks, reframe and outpaint.
+
+### Changed
+
+- **Replay from metadata restores the negative prompt.** `--config-from-metadata` / `-C` restores a
+  recorded negative prompt when the command line gives none, on the FLUX.1, FLUX.2 Klein, Z-Image,
+  ERNIE and FIBO commands as on FLUX.3. A `--negative-prompt` on the command line, including an
+  empty one, still wins. The Qwen Image commands read the negative prompt from the command line
+  only.
+- The bounded prompt cache of FLUX.2 Klein (the eight most recent prompts of a loaded model) is
+  shared code, `mflux.utils.prompt_cache.PromptCache`, and serves FLUX.3 as well. Its size is
+  `PromptCache.MAX_ENTRIES`, which replaces `Flux2PromptEncoder.PROMPT_CACHE_MAX_ENTRIES`.
+- `Flux2LatentCreator.normalize_packed_latents` normalises packed latents the way the FLUX.2
+  autoencoder expects, and `Flux2LatentCreator.encode_packed_latents` encodes an image into such
+  latents. FLUX.2 Klein edits normalise through the first, with unchanged output; FLUX.3 encodes its
+  references through the second.
+- `Qwen3TextEncoder` accepts explicit `position_ids`, and `Flux2Attention` accepts `eps`. The
+  defaults are unchanged, so the families that already use them produce the same output.
+
+### Fixed
+
+- **FLUX.3 names are no longer read as another FLUX family.** Before 0.41.0, `mlxgen capabilities`
+  classed a FLUX.3 name as FLUX.2 (the family test matched `klein`) and `mlxgen prepare` loaded it
+  as FLUX.1. Both now resolve FLUX.3 names to the `flux3` family from the resolved catalog entry,
+  ahead of the name rules of the other families.
+
 ## [0.40.4] - 2026-11-29
 
 ### Fixed

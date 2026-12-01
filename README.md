@@ -41,8 +41,14 @@ long-running local jobs.
 
 The main capabilities are:
 
-- text-to-image generation with Qwen Image, FLUX.2 Klein, Z-Image, ERNIE Image Turbo, Bonsai Image,
-  FIBO, and their optimized quantized variants where available;
+- text-to-image generation with Qwen Image, FLUX.2 Klein, FLUX.3 Image Klein, Z-Image, ERNIE Image
+  Turbo, Bonsai Image, FIBO, and their optimized quantized variants where available;
+- FLUX.3 Image Klein from Black Forest Labs, distilled and base: text-to-image and editing with one
+  to ten reference images in one model, driven by full scene captions, with load-time quantization,
+  published 8-bit, 4-bit and bfloat16 packages of the distilled checkpoint that carry the FLUX
+  Kommunity License files, LoRA adapters at run time, and a `1024x1024` run at 8.1 GB peak with
+  the 8-bit package and `--low-ram` on an Apple M5 Max (see [FLUX.3 Image Klein](docs/flux3.md) and
+  [FLUX.3 Image Klein Quantization](docs/flux3-quantization.md));
 - image-to-image modes, including latent img2img, instruction/reference edits, multi-reference
   edits, masked edit/inpaint where the selected model supports `--mask-path` (Qwen edit models,
   base Qwen models natively with a tunable `--mask-strength` warm start or through the validated
@@ -115,7 +121,9 @@ The main capabilities are:
   `owner/repo:subdir/file` adapter forms, and the validation evidence behind each proof row
   (same-seed A/B sheets for the image and T2V/I2V rows, a bounded multi-seed matrix for the
   video-to-video row). Those Lightning examples are documented against MLX-Gen q8 packages, not
-  arbitrary external FP8 checkpoints. Bonsai LoRA stays fail-closed;
+  arbitrary external FP8 checkpoints. FLUX.3 Image Klein loads plain LoRA adapters on every route
+  (validated on the text-to-image and edit rows of `AbstractFramework/flux-3-image-klein-8bit`,
+  mapped elsewhere). Bonsai LoRA stays fail-closed;
 - shared progress events for applications embedding MLX-Gen;
 - step-wise generation previews with published tiny autoencoders for the FLUX.1 and FLUX.2 latent
   spaces, making continuous live preview practical for interactive applications
@@ -173,6 +181,18 @@ mlxgen generate \
   --guidance 1.0 \
   --seed 6107 \
   --output spaceship.png
+```
+
+Generate an image with FLUX.3 Image Klein from its 8-bit package (9.9 GB; gated: accept the license
+on its Hugging Face page and sign in first). The package loads at its stored widths, so the command
+takes no `-q`. The model expects a full scene caption, so write one into `caption.txt`; see
+[FLUX.3 Image Klein](docs/flux3.md#prompting):
+
+```sh
+mlxgen download --model AbstractFramework/flux-3-image-klein-8bit
+
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --prompt-file caption.txt \
+  --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
 ```
 
 Generate several output images or videos in one run by passing more than one seed:
@@ -278,7 +298,11 @@ examples, a `240p`-versus-`480p` T2V sweep, and copy-paste download and T2V/I2V 
 `lightx2v/Wan2.2-Lightning`, including the stable `repo:subdir/file.safetensors` form and
 equivalent absolute local-file usage after download.
 For example, a FLUX.2-dev LoRA is not accepted for FLUX.2 Klein. See [docs/lora.md](docs/lora.md)
-for the A/B validation method.
+for the A/B validation method. FLUX.3 Image Klein loads plain LoRA adapters at run time on both
+checkpoints; the `flux3.text` and `flux3.edit` rows of `AbstractFramework/flux-3-image-klein-8bit`
+report `lora_status: "validated"` and the other rows `"mapped-unvalidated"`. The adapters run on
+real weights, the key layouts and refused file kinds are in
+[FLUX.3 Image Klein](docs/flux3.md#adapters-lora).
 
 Create a local MLX-Gen model package, for example an 8-bit Qwen Image package:
 
@@ -391,6 +415,17 @@ MiniMax-H3 video with audio (gated, MiniMax H3 Community License, mlx-gen 0.40.0
 - `AbstractFramework/minimax-h3-8bit`
 - `AbstractFramework/minimax-h3-4bit`
 
+FLUX.3 Image Klein, distilled checkpoint (gated, FLUX Kommunity License, mlx-gen 0.41.0 or later):
+
+- `AbstractFramework/flux-3-image-klein-8bit` (9.9 GB)
+- `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB, mixed: 6-bit transformer, 4-bit text encoder)
+- `AbstractFramework/flux-3-image-klein-bf16` (18.5 GB, bfloat16)
+
+Sizes are the weight files in GB (10^9 bytes). The base checkpoint has no published package: run the
+official gated repository `black-forest-labs/flux-3-image-klein-base` with `-q 8`, or prepare a local
+package with `mlxgen prepare`; see [FLUX.3 Image Klein](docs/flux3.md) and
+[FLUX.3 Image Klein Quantization](docs/flux3-quantization.md).
+
 Bernini-R runs from a pinned revision of the official `ByteDance/Bernini-R-1.3B-Diffusers`
 repository (`bernini-r-1.3b`) or of its BF16 package `AbstractFramework/bernini-r-1.3B-diffusers-bf16`
 (`bernini-r-1.3b-bf16`). It has no published MLX-Gen quantized package: download one of the two
@@ -454,7 +489,11 @@ progress callbacks make long runs observable.
 
 ## Documentation
 
-Release notes are in the [changelog](CHANGELOG.md); the 0.40 releases lower MiniMax-H3's peak
+Release notes are in the [changelog](CHANGELOG.md). 0.41.0 adds FLUX.3 Image Klein, distilled and
+base, for text-to-image and editing with up to ten reference images, and the distilled checkpoint's
+8-bit, 4-bit and bfloat16 packages, `AbstractFramework/flux-3-image-klein-8bit`, `-4bit` and `-bf16`
+(see [FLUX.3 Image Klein](docs/flux3.md) and
+[FLUX.3 Image Klein Quantization](docs/flux3-quantization.md)). The 0.40 releases lower MiniMax-H3's peak
 memory to 37.0 GiB with the 8-bit package (11.1 GiB with `--stream-blocks --low-ram`), runs the released
 16-bit weights, and publishes them as `AbstractFramework/minimax-h3-bf16`. 0.40.2 requires MLX
 0.32.4 or later on macOS, encodes a new Wan prompt in seconds in float32 (for a given prompt and
@@ -464,6 +503,8 @@ and runs the SeedVR2 video VAE in a fraction of the memory with identical output
 
 - [Getting started](docs/getting-started.md): installation, first runs, SeedVR2 upscaling, and Wan video.
 - [API and CLI](docs/api.md): command surface, router behavior, image-to-image modes, generative reframe, backend-specific outpaint, SeedVR2 sizing, Wan video sizes, capabilities, and Python entry points.
+- [FLUX.3 Image Klein](docs/flux3.md): access and license, scene-caption prompting, text-to-image, editing with one to ten references, quantization and prepared packages, LoRA adapters, measured memory and speed, and current limits.
+- [FLUX.3 Image Klein Quantization](docs/flux3-quantization.md): what the 8-bit, 4-bit and bfloat16 packages store, the width each layer takes for each `-q` (`-q 4` is a 6-bit transformer with a 4-bit text encoder; the autoencoder stays bfloat16), peak memory and speed per package with and without `--low-ram`, velocity error and same-seed image comparisons by width, a blind rating, the tests behind each figure, and limits.
 - [Image edit modes](docs/image-edit-modes.md): what latent img2img, edit-reference, multi-reference, generative reframe, and outpaint mean in practice, with examples.
 - [Wan video](docs/wan-video.md): practical Wan2.2 T2V/I2V sizing, plain and masked prompt-guided A14B video-to-video with included proof artifacts, the natively ported Wan2.1-VACE-1.3B route (reference-image object injection and learned mask conditioning), a measured motion-fidelity ladder (strength vs gesture preservation), broader A14B target size families, and 5-second M5 Max comparison clips.
 - [MiniMax-H3 video with audio](docs/minimax-h3.md): text-to-video and first-frame image-to-video with a generated stereo soundtrack, the three published packages, memory by machine size, prompting, sizing, and measured runtime.

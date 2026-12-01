@@ -668,6 +668,12 @@ def _runtime_definition_for_plan(plan: GenerationPlan, model_config: ModelConfig
             runtime_id="flux2.klein",
             import_path="mflux.models.flux2.variants.txt2img.flux2_klein.Flux2Klein",
         )
+    if plan.handler_id == "flux3.generate":
+        # One class serves text-to-image and every reference count.
+        return _RuntimeDefinition(
+            runtime_id="flux3.klein",
+            import_path="mflux.models.flux3.variants.flux3_klein.Flux3Klein",
+        )
     if plan.handler_id == "flux2.edit":
         if plan.capability_id == "flux2.outpaint":
             return _RuntimeDefinition(

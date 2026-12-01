@@ -163,6 +163,7 @@ def _route_accepts_base_model(route: _Route) -> bool:
         "mflux-generate-qwen-edit",
         "mflux-generate-z-image",
         "mflux-generate-z-image-turbo",
+        "mlxgen-generate-flux3",
         "mlxgen-generate-minimax-h3",
     }
 
@@ -530,6 +531,7 @@ def _show_capabilities(argv: list[str]) -> None:
         choices=[
             "qwen",
             "flux2",
+            "flux3",
             "fibo",
             "z-image",
             "ernie-image",
@@ -875,6 +877,11 @@ def _download_patterns(model_config: ModelConfig | None, repo_id: str) -> list[s
 
 
 def _weight_definition_for(aliases: set[str], model_key: str, model_config: ModelConfig | None = None):
+    # The resolved catalog identity first: the name rules below read the user's own path text.
+    if ModelConfig.has_flux3_aliases(aliases):
+        from mflux.models.flux3.weights import Flux3WeightDefinition
+
+        return Flux3WeightDefinition
     if _is_qwen(aliases, model_key):
         from mflux.models.qwen.weights.qwen_weight_definition import QwenWeightDefinition
 
@@ -1126,6 +1133,11 @@ def _validate_negative_prompt_option(args: argparse.Namespace, *, capability) ->
             " FLUX.2 Klein distilled weights are step-distilled and run no classifier-free guidance branch to "
             "steer; FLUX.2 Klein base models accept it with --guidance above 1.0."
         )
+    if capability.id.startswith("flux3."):
+        detail = (
+            " FLUX.3 Image Klein distilled weights run no classifier-free guidance branch to steer; "
+            "flux3-image-klein-base accepts it."
+        )
     _parser().error(
         f"--negative-prompt is not supported on {capability.id} for {args.model}.{detail} Drop --negative-prompt."
     )
@@ -1253,6 +1265,7 @@ def _validate_family_override(
     handlers_requiring_model_config = {
         "flux2.generate",
         "flux2.edit",
+        "flux3.generate",
         "ernie-image.generate",
         "fibo.generate",
         "z-image.generate",
@@ -1284,6 +1297,8 @@ def _route_for_plan(
         return _flux2_route()
     if handler_id == "flux2.edit":
         return _flux2_edit_route()
+    if handler_id == "flux3.generate":
+        return _flux3_route(has_image=has_image)
     if handler_id == "fibo.generate":
         return _fibo_route()
     if handler_id == "fibo.edit":
@@ -1343,6 +1358,9 @@ def _is_qwen_edit(aliases: set[str], model_key: str) -> bool:
 
 
 def _is_flux2(aliases: set[str], model_key: str) -> bool:
+    # FLUX.3 Klein names carry the bare "klein" token too.
+    if ModelConfig.has_flux3_aliases(aliases):
+        return False
     return any(alias.startswith("flux2") or alias.startswith("klein") for alias in aliases) or any(
         token in model_key for token in ("flux2", "flux.2", "klein")
     )
@@ -1426,6 +1444,18 @@ def _flux2_edit_route() -> _Route:
     from mflux.models.flux2.cli.flux2_edit_generate import main as target_main
 
     return _Route("mflux-generate-flux2-edit", target_main, "--image-paths", None, requires_image=True)
+
+
+def _flux3_route(has_image: bool) -> _Route:
+    from mflux.models.flux3.cli.flux3_generate import main as target_main
+
+    return _Route(
+        "mlxgen-generate-flux3",
+        target_main,
+        image_argument="--image-paths" if has_image else None,
+        video_argument=None,
+        requires_image=False,
+    )
 
 
 def _fibo_route() -> _Route:

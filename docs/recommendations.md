@@ -17,14 +17,15 @@ Use the linked topic pages for the full command surface and benchmark details:
 - [Wan video](wan-video.md)
 - [MiniMax-H3 video with audio](minimax-h3.md) and its [memory page](minimax-h3-memory.md)
 - [Bernini-R 1.3B](bernini.md)
+- [FLUX.3 Image Klein](flux3.md) and its [quantization page](flux3-quantization.md)
 
 ## Recommended By Memory Tier
 
 | Memory tier | Text-to-image | Image-to-image and edit | Video generation | Upscaling and video restore |
 | --- | --- | --- | --- | --- |
 | `18 GB` | Start with `prism-ml/bonsai-image-ternary-4B-mlx-2bit`, `AbstractFramework/flux.2-klein-4b-8bit`, or `AbstractFramework/ernie-image-turbo-8bit`. | Use `ernie-image-turbo-8bit` for latent restyle and `flux.2-klein-4b-8bit` for lighter edit/reference work. Avoid Qwen edit and control routes here. | No production recommendation. Bernini-R 1.3B fits the tested low-RAM memory shapes but remains experimental despite accepted official-example proof at full profile. | `seedvr2-3b` and `seedvr2-7b` image upscaling packages fit comfortably. Treat published SeedVR2 video restore as a higher-memory workflow. |
-| `24 GB` | Add `AbstractFramework/fibo-8bit`, `AbstractFramework/z-image-turbo-8bit`, and `AbstractFramework/qwen-image-2512-8bit` text-only runs. | `z-image-turbo-8bit` latent and native inpaint become practical. `flux.2-klein-4b-8bit` remains the lighter edit default. | No conservative Wan A14B recommendation since the 2026-06-12 q8 runtime-precision fix (A14B now needs BF16-class memory, ~33 GiB physical peak). Video with a synchronized stereo soundtrack runs here with `AbstractFramework/minimax-h3-8bit` and `--stream-blocks --low-ram` (11.1 GiB peak at `960x544`, 124 frames, completed within 24 GB, tested on a 128 GB Mac with the rest of its memory locked; each transformer block is read from disk at every step, and the package needs 64.3 GiB of disk, see [MiniMax-H3](minimax-h3.md#memory-by-machine)). | SeedVR2 image upscaling remains easy. The published five-second video-restore profile still needs more headroom than this tier. |
-| `32 GB` | The 24 GB image recommendations remain good with more headroom. | `qwen-image-2512-8bit` text-only runs are comfortable. For edit-heavy work, `z-image-turbo-8bit` and `flux.2-klein-4b-8bit` are still the safer defaults than Qwen Edit. | Wan A14B runs at BF16-class memory since 2026-06-12 (~33 GiB physical peak at the small low-RAM profile), above this tier's conservative envelope. MiniMax-H3 runs with `--stream-blocks --low-ram` from the 8-bit package (11.1 GiB peak) or from the released 16-bit weights, `AbstractFramework/minimax-h3-bf16` (11.7 GiB peak, 115 GiB of disk). | `seedvr2-3b-8bit` published `29/8` five-second video restore is in range; `seedvr2-7b` video restore is still above this tier in the published profile. |
+| `24 GB` | Add `AbstractFramework/fibo-8bit`, `AbstractFramework/z-image-turbo-8bit`, and `AbstractFramework/qwen-image-2512-8bit` text-only runs, and `AbstractFramework/flux-3-image-klein-8bit` or `AbstractFramework/flux-3-image-klein-4bit` with `--low-ram` (8.1 GB and 8.0 GB peak at `1024x1024`). | `z-image-turbo-8bit` latent and native inpaint become practical. `flux.2-klein-4b-8bit` remains the lighter edit default. | No conservative Wan A14B recommendation since the 2026-06-12 q8 runtime-precision fix (A14B now needs BF16-class memory, ~33 GiB physical peak). Video with a synchronized stereo soundtrack runs here with `AbstractFramework/minimax-h3-8bit` and `--stream-blocks --low-ram` (11.1 GiB peak at `960x544`, 124 frames, completed within 24 GB, tested on a 128 GB Mac with the rest of its memory locked; each transformer block is read from disk at every step, and the package needs 64.3 GiB of disk, see [MiniMax-H3](minimax-h3.md#memory-by-machine)). | SeedVR2 image upscaling remains easy. The published five-second video-restore profile still needs more headroom than this tier. |
+| `32 GB` | The 24 GB image recommendations remain good with more headroom; FLUX.3 Image Klein runs from `AbstractFramework/flux-3-image-klein-8bit` with no `--low-ram` (23.7 GB peak at `1024x1024`). | `qwen-image-2512-8bit` text-only runs are comfortable. FLUX.3 Image Klein edits from `AbstractFramework/flux-3-image-klein-8bit` (23.1 GB peak for one `1024x768` reference). For edit-heavy work, `z-image-turbo-8bit` and `flux.2-klein-4b-8bit` are still the safer defaults than Qwen Edit. | Wan A14B runs at BF16-class memory since 2026-06-12 (~33 GiB physical peak at the small low-RAM profile), above this tier's conservative envelope. MiniMax-H3 runs with `--stream-blocks --low-ram` from the 8-bit package (11.1 GiB peak) or from the released 16-bit weights, `AbstractFramework/minimax-h3-bf16` (11.7 GiB peak, 115 GiB of disk). | `seedvr2-3b-8bit` published `29/8` five-second video restore is in range; `seedvr2-7b` video restore is still above this tier in the published profile. |
 | `64 GB` | All image families above are practical. | Add `AbstractFramework/qwen-image-edit-2511-8bit` for strong layout-preserving edit/reference work, plus `AbstractFramework/qwen-image-8bit` control and control-inpaint. | Wan A14B (q8 storage or BF16; both run at BF16-class memory, ~33 GiB physical peak in the small low-RAM profile) is the first conservative tier for A14B video. MiniMax-H3 runs here with `AbstractFramework/minimax-h3-8bit` and default settings (37.0 GiB peak at `960x544`, 124 frames; default settings fit from 48 GB and `--low-ram` from 36 GB), and the released 16-bit weights with `--low-ram` (44.0 GiB peak). | `seedvr2-7b` image upscaling is easy. For published video-restore proofs, keep using `seedvr2-3b` unless you have more than 64 GB free. |
 | `128+ GB` | Everything above. | Everything above, plus room for larger or more exploratory runs. | Add native `AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` high-resolution video profiles such as `1280x704, 17 frames, 20 steps`, and the released 16-bit MiniMax-H3 weights, `AbstractFramework/minimax-h3-bf16`, with default settings (54.4 GiB peak at `960x544`, 124 frames; they fit from 96 GB, see [MiniMax-H3](minimax-h3.md#memory-by-machine)). | Add published `seedvr2-7b` five-second `29/8` video restore and larger Wan experimentation with real headroom. |
 
@@ -56,6 +57,15 @@ Use the linked topic pages for the full command surface and benchmark details:
 | RV2V | `ByteDance/Bernini-R-1.3B-Diffusers` factored BF16 | `176x320`, `17` frames, `20` steps, source + reference, low-RAM | `9.22 GB` sampled physical peak |
 | V2V control | `ByteDance/Bernini-R-1.3B-Diffusers` factored BF16 | `176x320`, `17` frames, `20` steps, source only, low-RAM | `9.45 GB` sampled physical peak |
 
+FLUX.3 Image Klein, in GB of 10^9 bytes:
+
+| Route | Model | Published profile | Peak memory used for recommendations |
+| --- | --- | --- | --- |
+| T2I | `AbstractFramework/flux-3-image-klein-8bit` | `1024x1024`, `16` steps | `23.7 GB` physical peak (median of three runs); `8.1 GB` with `--low-ram`; `32.6 GB` from `black-forest-labs/flux-3-image-klein` in bfloat16 |
+| T2I | `AbstractFramework/flux-3-image-klein-4bit` | `1024x1024`, `16` steps | `21.7 GB` physical peak (median of three runs); `8.0 GB` with `--low-ram` |
+| Edit/reference I2I | `AbstractFramework/flux-3-image-klein-8bit` | one `1024x768` reference, `16` steps | `23.1 GB` physical peak (median of three runs) |
+| Edit/reference I2I | `AbstractFramework/flux-3-image-klein-4bit` | one `1024x768` reference, `16` steps | `20.4 GB` physical peak (median of three runs) |
+
 ## Practical Reading
 
 - `18 GB` is enough for compact image families and SeedVR2 image upscaling. Bernini BF16 low-RAM
@@ -71,6 +81,11 @@ Use the linked topic pages for the full command surface and benchmark details:
   with the difference in RAM locked; the three modes write the same clip, and
   `--stream-blocks` reads the transformer blocks from disk at every step. See
   [Tested Machine Sizes](minimax-h3-memory.md#tested-machine-sizes).
+- FLUX.3 Image Klein runs from its published packages. With `--low-ram` a `1024x1024` image peaks
+  at 8.1 GB from the 8-bit package and 8.0 GB from the 4-bit package, which places it in
+  the `24 GB` tier; without `--low-ram` the 8-bit package peaks at 23.7 GB, so plan `32 GB`. The
+  8-bit package needs 9.9 GB of disk and the 4-bit package 6.7 GB. See
+  [FLUX.3 Image Klein Quantization](flux3-quantization.md#memory-and-speed).
 - `64 GB` is the first conservative tier for Wan A14B video: since the 2026-06-12 q8
   runtime-precision fix, A14B runs at BF16-class memory (~33 GiB physical peak even at the small
   low-RAM benchmark profile).

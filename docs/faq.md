@@ -237,6 +237,36 @@ mlxgen generate --model minimax-h3-turbo-544p --prompt "<prompt>" \
 The scale rule, the one refused layout (DiffSynth-Studio) and the included with/without evidence
 clips are in [MiniMax-H3: Adapters](minimax-h3.md#adapters).
 
+## Does FLUX.3 Image Klein Support LoRA?
+
+Yes, plain LoRA adapters, at run time, on both checkpoints and every route, in bfloat16, with `-q`
+and on a prepared package. Pass them with `--lora-paths` and `--lora-scales`; several files stack.
+The `flux3.text` and `flux3.edit` rows of `AbstractFramework/flux-3-image-klein-8bit` report
+`lora_status: "validated"`, from published adapters run on that package; the other packages, the
+official repositories and the `flux3.multi-reference` rows report `"mapped-unvalidated"`: the files
+load through a strict key mapping, so compare the same seed with and without the adapter. Run an
+adapter trained on the base checkpoint on the distilled one.
+
+Few-step adapters with their own output heads and schedule, distillation extracts, LoKr and DoRA
+adapters, and the flat kohya layout are refused with a message that says why, and adapters cannot
+be merged into a prepared package. The key layouts, the strength rule and the refusals are in
+[FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
+
+## How Should I Prompt FLUX.3 Image Klein?
+
+With a full scene caption: medium and style, the scene, lighting and camera, and each subject with
+its colours, materials and position. A short prompt gives generic output. MLX-Gen encodes the text
+as given and does not run the prompt upsampler Black Forest Labs publishes for the model, so write
+the caption yourself or with a language model of your choice, and pass it with `--prompt-file`.
+For edits, describe the whole result and name the references `<ref_image_0>`, `<ref_image_1>`, ...
+Layout boxes are part of the caption text. See [Prompting](flux3.md#prompting).
+
+## Can MLX-Gen Run FLUX.3 Video Or The Full FLUX.3 Image Model?
+
+No. FLUX.3 Video and FLUX.3 Image (full) are available through Black Forest Labs' API only, not as
+open weights. MLX-Gen runs the open FLUX.3 Image Klein checkpoints, which produce images and no
+audio.
+
 ## Can I Treat MLX-Gen q8 Packages Like Third-Party FP8 Checkpoints For Lightning LoRAs?
 
 No.
@@ -459,6 +489,10 @@ classifier-free guidance against it (pass `--guidance` above 1.0, or omit it and
 of 4.0 applies); distilled models are step-distilled and reject `--negative` /
 `--negative-prompt` before loading weights. The `supports_negative_prompt` capability field says
 which you have.
+
+FLUX.3 Image Klein splits the same way: `flux3-image-klein-base` accepts a negative prompt with a
+guidance other than 1.0 (3.5 by default), and the distilled `flux3-image-klein` refuses both a
+negative prompt and a guidance other than 1.0 before loading weights.
 
 ## Should Integrations Call `mflux-generate-*` Commands Directly?
 

@@ -111,6 +111,7 @@ real latents. Families that share a VAE share a decoder.
 | z-image, z-image-turbo | `flux.1` | `madebyollin/taef1` |
 | flux2 (Klein 4B/9B and base) | `flux.2` | `madebyollin/taef2` |
 | ernie-image, bonsai image | `flux.2` | `madebyollin/taef2` |
+| flux3 (FLUX.3 Image Klein, distilled and base) | `flux.2` | `madebyollin/taef2` |
 | qwen, wan, bernini, fibo | — | full-VAE previews |
 | seedvr2 | — | full-VAE previews |
 

@@ -55,6 +55,15 @@ Identifying the model behind a name:
   saving only.
 - Bonsai is already packed (omit `--quantize`, no `prepare`). Bernini-R is BF16 only (rejects
   `--quantize` and `prepare`). SwiftVR is BF16 only.
+- FLUX.3 Image Klein's distilled checkpoint is published as `AbstractFramework/flux-3-image-klein-8bit`
+  (9.9 GB), `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB: 6-bit transformer, 4-bit text
+  encoder) and `AbstractFramework/flux-3-image-klein-bf16` (18.5 GB), each gated on its own page
+  (mlx-gen 0.41.0 or later); run the 8-bit and 4-bit packages without `-q` (the bfloat16 package
+  takes `-q` at load, as the official repository does). The base checkpoint has no package: run
+  `black-forest-labs/flux-3-image-klein-base` with `-q 8`, or `mlxgen prepare` it (`-q 4` gives the
+  4-bit package's widths). A FLUX.3 package carries `LICENSE.md`,
+  `text_encoder/LICENSE` and `NOTICE.md`; `prepare` checks for both license files before any weight
+  is downloaded or loaded and refuses a folder without them; see [flux3.md](flux3.md).
 - MiniMax-H3 accepts only `--quantize 8` or `--quantize 4` on its source snapshot, and runs the
   released 16-bit weights without it; see [minimax-h3.md](minimax-h3.md).
 - Packages are MLX-Gen specific: they do not load with Diffusers or Transformers
@@ -103,7 +112,7 @@ Notes:
   24 GB). The packages need mlx-gen 0.40.0 or newer for these
   figures; see [minimax-h3.md](minimax-h3.md).
 - Model weights keep their original licenses and access terms. FLUX.2 Klein 9B packages are gated
-  and non-commercial; MiniMax-H3 packages carry a territory-restricted license.
+  and non-commercial; FLUX.3 Image Klein sources are gated under the FLUX Kommunity License; MiniMax-H3 packages carry a territory-restricted license.
 
 ## Download details
 

@@ -25,6 +25,8 @@ MODEL_INFERENCE_STEPS = {
     "flux2-klein-9b": 4,
     "flux2-klein-base-4b": 50,
     "flux2-klein-base-9b": 50,
+    "flux3-image-klein": 16,
+    "flux3-image-klein-base": 50,
 }
 
 

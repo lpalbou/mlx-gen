@@ -45,3 +45,8 @@ identity label that can disagree with the running code inverts its purpose.
 
 - 0.30.0 release audit (2026-08-19): `.venv/bin/python` label `0.30.0 (2026-08-18)` vs
   `importlib.metadata.version('mlx-gen')` returning `0.29.0` in the same interpreter.
+- `VersionUtil._scan_pyproject` (`src/mflux/utils/version_util.py`) returns the `[project].version`
+  of the first `pyproject.toml` above the module without checking the project name, so an installed
+  package in a virtual environment under any other project's folder reports that project's version
+  (read from the code on 2026-12-01; a clean install for a release check needs a folder with no
+  `pyproject.toml` above it).

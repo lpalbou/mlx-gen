@@ -117,6 +117,21 @@ mlxgen generate \
   --output bonsai.png
 ```
 
+Run FLUX.3 Image Klein, which takes a full scene caption (write it into `caption.txt`; see
+[Prompting](flux3.md#prompting)), from its 8-bit package (9.9 GB). Its repository is gated: accept
+the license on the package's Hugging Face page and sign in before the download.
+
+```sh
+mlxgen download --model AbstractFramework/flux-3-image-klein-8bit
+
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --prompt-file caption.txt \
+  --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
+```
+
+Add `--low-ram` to bring that run's peak from 23.7 GB to 8.1 GB. See
+[FLUX.3 Image Klein](flux3.md) for the base checkpoint, editing, packages and measured costs, and
+[FLUX.3 Image Klein Quantization](flux3-quantization.md) for the 4-bit and bfloat16 packages.
+
 ## Generate Several Outputs
 
 Every public generative command accepts one or more explicit seeds through `--seed`. `mlxgen
@@ -213,6 +228,17 @@ are preserved. `--image-strength` cannot be combined with a mask. See
 
 If you are choosing between latent restyle, instruction edit, masked edit, multi-reference
 composition, generative reframe, and outpaint, see [Image Edit Modes](image-edit-modes.md).
+
+FLUX.3 Image Klein edits with one reference (`--image`) or combines two to ten (`--images`), from a
+caption that names them `<ref_image_0>`, `<ref_image_1>`, and so on:
+
+```sh
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --image reference.png \
+  --prompt-file edit_caption.txt --seed 7 --steps 16 --output edit.png
+```
+
+With one reference the result keeps the input's size; with several, the canvas follows the first
+image. See [Editing With Reference Images](flux3.md#editing-with-reference-images).
 
 LoRA support is route-specific. Use the same capabilities command before LoRA runs. LoRA adapters
 must match the selected model family and route, and a visible source/no-LoRA/with-LoRA comparison
@@ -629,6 +655,7 @@ weights out of memory.
 - See [Model Management](model-management.md) for the full download, prepare, and runtime failure contract.
 - See [API And CLI](api.md) for the supported command surface and Python integration notes.
 - See [Spaceship Snow Workflow](examples/spaceship-snow.md) for a reproducible image and Wan A14B video example with included assets.
+- See [FLUX.3 Image Klein](flux3.md) for scene-caption prompting, editing with up to ten references, and measured memory and speed.
 - See [Wan Video](wan-video.md) for practical Wan2.2 sizing and 5-second comparison assets.
 - See [Bernini-R 1.3B](bernini.md) for reference-guided video generation/editing and its proof bundle.
 - See [Quantization](quantization.md) for q4/q8 behavior, Bonsai low-bit packed support, Qwen/ERNIE mixed q4/q8 policies, and Wan mixed q8/BF16 packages.

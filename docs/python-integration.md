@@ -248,6 +248,34 @@ image = model.generate_image(
 image.save("sketch.png")
 ```
 
+FLUX.3 Image Klein resolves through the same planner. One runtime class (`flux3.klein`, handler
+`flux3.generate`) serves text-to-image and every reference count; the image count picks the
+capability:
+
+```python
+from mlxgen import resolve_generation_plan, resolve_generation_runtime
+
+for count in (0, 1, 2):
+    plan = resolve_generation_plan(model="flux3-image-klein", image_count=count)
+    print(count, plan.mode, plan.capability_id)
+# 0 text-only flux3.text
+# 1 edit-reference flux3.edit
+# 2 multi-reference flux3.multi-reference
+
+runtime = resolve_generation_runtime(model="black-forest-labs/flux-3-image-klein", image_count=2)
+print(runtime.runtime_id)
+# flux3.klein
+```
+
+More than ten images raise `TaskInferenceError` (`FLUX.3 multi-reference image-to-image accepts at
+most 10 input images, got 11.`), and so do the prompt upsampler
+(`black-forest-labs/flux-3-image-klein-pup`) and FLUX.3 Dev names, each with a message that says
+what the name is. The direct class is `Flux3Klein` in `mflux.models.flux3.variants`;
+its `generate_image(...)` takes `image_paths=[...]` for references and `negative_prompt=...` on the
+base checkpoint only. LoRA adapters are loading arguments: `lora_paths=[...]` and `lora_scales=[...]`
+on `Flux3Klein(...)` or on `load_generation_model(...)`. See
+[FLUX.3 Image Klein](flux3.md#python) and [its adapter rules](flux3.md#adapters-lora).
+
 Contradictions fail early:
 
 ```python

@@ -29,6 +29,11 @@ def _model_class_for_config(model_config: ModelConfig):
     def has(value: str) -> bool:
         return any(value in token for token in family_tokens)
 
+    # The resolved catalog identity first: the name rules below read the user's own path text.
+    if ModelConfig.has_flux3_aliases(model_config.aliases):
+        from mflux.models.flux3.variants.flux3_klein import Flux3Klein
+
+        return Flux3Klein
     if has("bonsai"):
         return None
     if has("qwen-image-edit") or has("qwen-edit"):
@@ -61,7 +66,8 @@ def _model_class_for_config(model_config: ModelConfig):
         "Cannot infer prepare backend for "
         f"{model_config.model_name!r}. Add --base-model with a supported family such as "
         "dev, schnell, krea-dev, qwen-image, qwen-image-edit, fibo, fibo-edit, "
-        "z-image, z-image-turbo, ernie-image-turbo, seedvr2, wan2.2-ti2v-5b, or flux2-klein-4b."
+        "z-image, z-image-turbo, ernie-image-turbo, seedvr2, wan2.2-ti2v-5b, flux2-klein-4b, "
+        "or flux3-image-klein."
     )
 
 

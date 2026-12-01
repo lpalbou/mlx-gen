@@ -72,7 +72,7 @@ ROUTER_OPTIONS: tuple[RouterOption, ...] = (
         dest="family",
         policy=ForwardPolicy.ROUTER_ONLY,
         kwargs={
-            "choices": ["qwen", "flux2", "fibo", "z-image", "ernie-image", "wan", "bonsai"],
+            "choices": ["qwen", "flux2", "flux3", "fibo", "z-image", "ernie-image", "wan", "bonsai"],
             "default": None,
             "help": "Override model-family detection for local paths or custom repo names.",
         },

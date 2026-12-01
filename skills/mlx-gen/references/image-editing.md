@@ -9,7 +9,7 @@ All of them run through `mlxgen generate`; `image-to-image` is one public task w
 | Goal | Mode | Inputs | How it is selected | `--image-strength` |
 | --- | --- | --- | --- | --- |
 | Change mood, style, or lighting of the whole image | `latent-img2img` | one image | pass `--image-strength`, or `--i2i-mode latent` | required |
-| Follow an instruction and keep the layout | `edit-reference` | one image | default on FLUX.2 Klein and Qwen edit models; or `--i2i-mode edit` | rejected |
+| Follow an instruction and keep the layout | `edit-reference` | one image | default on FLUX.2 Klein, FLUX.3 Image Klein and Qwen edit models; or `--i2i-mode edit` | rejected |
 | Change one region only | masked edit | one image + mask | `--mask-path` | rejected |
 | Structure from one image, style or material from others | `multi-reference` | two or more images | repeat `--image`; the first anchors geometry | rejected |
 | Reveal more of the scene (may redraw the source) | generative reframe | one image | `--reframe-padding` | rejected |
@@ -52,13 +52,17 @@ mlxgen generate \
 ```
 
 - One `--image` is an instruction edit; two or more select multi-reference where the model has
-  that row (Qwen Image Edit 2509/2511, FLUX.2 Klein; the original `qwen-image-edit` is
-  single-reference).
+  that row (Qwen Image Edit 2509/2511, FLUX.2 Klein, FLUX.3 Image Klein with up to 10; the original
+  `qwen-image-edit` is single-reference).
+- FLUX.3 Image Klein reads references as `<ref_image_0>`, `<ref_image_1>`, ... in a full scene
+  caption; one reference keeps its own size, several put the canvas on the first. See
+  [flux3.md](flux3.md).
 - Instruction edits regenerate the whole image, so a change can spill into nearby content. Name
   what must stay ("keeping the suit exactly the same blue and everything else unchanged"), or use
   a mask for a hard guarantee.
 - Negative prompts: Qwen and base FLUX.2 Klein accept them (Klein needs `--guidance` above 1.0);
-  distilled Klein rejects them.
+  distilled Klein rejects them. FLUX.3 follows the same split: base accepts one with guidance other
+  than 1.0, distilled refuses it.
 
 ## Masked edit (inpaint)
 
@@ -90,7 +94,8 @@ mlxgen generate \
 
 - Default `--canvas-policy source-aspect`: the first image sets the aspect ratio, and `--width` /
   `--height` are a size target. The saved size can differ from the request.
-- `--canvas-policy exact-resize` forces the requested canvas and may reshape the source. With it,
+- `--canvas-policy exact-resize` forces the requested canvas and may reshape the source (FLUX.3
+  Image Klein refuses it: its canvas follows the first reference or `--width` / `--height`). With it,
   `--resize-mode crop` center-crops and `--resize-mode pad` letterboxes instead of stretching
   (`resize`, the default). `--resize-mode` exists on latent routes only; edit, control, and
   outpaint routes reject it.

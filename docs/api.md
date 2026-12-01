@@ -125,6 +125,11 @@ supports FLUX.2 Klein 4B/9B, so that adapter is rejected for Klein routes. The n
 `--lora-scales` values must match the number of `--lora-paths` values exactly. See
 [LoRA](lora.md) for the source/no-LoRA/with-LoRA validation method.
 
+FLUX.3 Image Klein loads plain LoRA adapters on every route and checks each file strictly
+(`lora_status: "validated"` on the `flux3.text` and `flux3.edit` rows of
+`AbstractFramework/flux-3-image-klein-8bit`, `"mapped-unvalidated"` elsewhere); its key layouts, strength rule and refused file kinds are in
+[FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
+
 Wan video LoRA is route-specific. Exact validated q8 rows exist
 for TI2V-5B text-to-video, TI2V-5B first-frame image-to-video, T2V-A14B text-to-video, and
 I2V-A14B first-frame image-to-video. A14B requests still require explicit
@@ -147,6 +152,12 @@ above 1.0; omit `--guidance` with a negative prompt and the base default of 4.0 
 Klein weights are step-distilled and have no guidance branch, so `mlxgen generate` rejects
 `--negative-prompt` for them before loading weights. Every capability row publishes
 `supports_negative_prompt`, so an application can tell the two apart without trying.
+
+FLUX.3 Image Klein follows the same split. `flux3-image-klein-base` runs classifier-free guidance
+(3.5 by default) and accepts a negative prompt with a guidance other than 1.0. The distilled
+`flux3-image-klein` refuses `--negative-prompt` and any `--guidance` other than 1.0 before loading
+weights, and its capability rows publish `supports_guidance: false` as well as
+`supports_negative_prompt: false`. See [FLUX.3 Image Klein](flux3.md#the-base-checkpoint).
 
 Use `mlxgen validation` when you need exact release evidence for a model/package:
 
@@ -329,6 +340,8 @@ of a model share its default.
 | `qwen-image-edit-2509`, `qwen-image-edit-2511` | 40 |
 | `flux2-klein-4b`, `flux2-klein-9b` | 4 |
 | `flux2-klein-base-4b`, `flux2-klein-base-9b` | 50 |
+| `flux3-image-klein` | 16 |
+| `flux3-image-klein-base` | 50 |
 | `z-image` | 50 |
 | `z-image-turbo` | 9 |
 | `ernie-image-turbo` | 8 |
@@ -640,7 +653,7 @@ Applications can read the same contract as JSON without running a job. Capabilit
 | `unquantized_weights_bytes` | What stands in memory when the route runs its weights unquantized, in bytes. On MiniMax-H3 that is the transformer without its AdaLN projections, and the VAEs (43 GiB); the conditioner and the AdaLN projections are read from disk when they are needed. Read `measured_runs` for the peak of a whole run. |
 | `recommended_quantize` | The quantization the route is validated at, and what a control should default to. `null` where a route has no recommendation. |
 | `validated_quantization_bits` | The bit widths with recorded evidence for this route, which is narrower than what `--quantize` accepts. |
-| `measured_runs` | Measured runs, each with `outcome` (`completed` or `killed`), `footprint_bytes` (the highest process footprint observed: a peak for a completed run, a lower bound for a killed one), `mlx_peak_bytes`, `terminated_at`, and the conditions that make the number reproducible: `quantize` (`null` for the unquantized weights), `width`, `height`, `frames`, `steps`, `cache_limit_bytes`, `low_ram`, `stream_blocks`, `machine_total_ram_bytes`. `release_text_encoder` is also present on each run and carries the same value as `low_ram`. Killed runs are published too, because a run that did not fit is what a host most needs to know. |
+| `measured_runs` | Measured runs, each with `outcome` (`completed` or `killed`), `footprint_bytes` (the highest process footprint observed: a peak for a completed run, a lower bound for a killed one), `mlx_peak_bytes`, `terminated_at`, and the conditions that make the number reproducible: `quantize` (`null` for the unquantized weights), `width`, `height`, `frames`, `steps`, `cache_limit_bytes`, `low_ram`, `stream_blocks`, `machine_total_ram_bytes`. `release_text_encoder` is also present on each run and carries the same value as `low_ram`. Killed runs are published too, because a run that did not fit is what a host most needs to know. The MiniMax-H3 rows publish runs per mode. FLUX.3 Image Klein's `flux3.text` and `flux3.edit` rows, for the distilled checkpoint and for any package of it, publish the runs of the published packages (`quantize` is the package's `-q`: 8, 4, or `null` for the bfloat16 package; 16 steps; median of three runs); `flux3.multi-reference` and the base checkpoint's rows publish none, and no FLUX.3 row publishes `weight_precision`, `recommended_quantize` or `validated_quantization_bits`. |
 | `max_validated_frames` | The largest frame count with a completed measurement. `max_frames` is the decode grid's bound and holds on any machine; this says how far the evidence goes. |
 | `peak_bytes_fixed`, `peak_bytes_per_packed_row` | A line through the runs above: expected footprint is at most roughly `peak_bytes_fixed + peak_bytes_per_packed_row x packed_rows`. On MiniMax-H3 it is an upper line through the default 8-bit `960x544` run (`peak_bytes_fixed` 34,390,000,000), 3.6 GB above the measured `1344x768` run. Measured bytes, not a feasibility guarantee - whether a run survives also depends on what else is resident. |
 | `outpaint_auto_split_corner_ratio` | With `outpaint_default_passes` `auto`: the depth past which a request that pads both axes runs as two single-axis passes, measured as the shallower of the deepest vertical padding over the source height and the deepest horizontal padding over the source width. `0.3` on the FLUX.2 Klein and Qwen edit routes; `null` on a route that never splits. Lets a host predict a second pass before starting the job. |
@@ -723,7 +736,7 @@ For Wan, omitting the option uses the model's official default negative prompt. 
 `--negative ""` or `--negative-prompt ""` to intentionally run without a negative prompt.
 
 `--family` checks the model family; it does not identify a model. `mlxgen generate --family`
-accepts `qwen`, `flux2`, `fibo`, `z-image`, `ernie-image`, `wan`, and `bonsai`. `mlxgen
+accepts `qwen`, `flux2`, `flux3`, `fibo`, `z-image`, `ernie-image`, `wan`, and `bonsai`. `mlxgen
 capabilities --family` accepts those values plus `minimax-h3`, `seedvr2`, and `swiftvr`. A value
 that differs from the family resolved from `--model` is a usage error. For a local folder or custom
 repository name, state the model with `--base-model`:
@@ -744,7 +757,7 @@ MacBook running on battery: when the charge is at or below the limit, the run pr
 5% threshold: <charge>%` before denoising, writes no image, and exits with status `0`. Wan video
 routes accept the option and do not act on it.
 
-Use `--config-from-metadata` / `-C` when you want the router to read fields such as `model`, `image_path`, or `image_paths` from an existing metadata file.
+Use `--config-from-metadata` / `-C` when you want the router to read fields such as `model`, `image_path`, or `image_paths` from an existing metadata file. Options given on the command line win over the record. The recorded negative prompt is restored when the command line gives none, on the FLUX.1, FLUX.2 Klein, FLUX.3, Z-Image, ERNIE and FIBO commands; the Qwen Image commands read it from the command line only. The family commands `mflux-generate-flux2-edit` and `mflux-generate-qwen-edit` still need `--image-paths` on the command line when run directly; `mlxgen generate -C` passes the recorded images to them.
 
 Bonsai Image routes through the same text-to-image command surface. The ternary checkpoint
 (below) and the binary one (`prism-ml/bonsai-image-binary-4B-mlx-1bit`) are already low-bit packed,
@@ -766,6 +779,24 @@ Bonsai is text-to-image only in MLX-Gen. Image input, negative prompts, and `--q
 rejected before model execution. Bonsai LoRA is also rejected today: the packed ternary runtime does
 not expose the ordinary replaceable linear-module boundary that MLX-Gen's current LoRA loader
 requires.
+
+FLUX.3 Image Klein routes through the same command surface, for text-to-image and for editing with
+one reference (`flux3.edit`) or two to ten (`flux3.multi-reference`). It expects a full scene caption,
+so pass it with `--prompt-file`:
+
+```sh
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --images first.png second.png \
+  --prompt-file combine_caption.txt --seed 7 --steps 16 --output combined.png
+```
+
+`mlxgen generate` routes FLUX.3 to the family command `mlxgen-generate-flux3`, which takes the
+references as `--image-paths`. Sizes are multiples of 16; an edit with no `--width` / `--height`
+follows the first reference. A published package (`AbstractFramework/flux-3-image-klein-8bit`,
+`-4bit`, `-bf16`) runs without `-q`. `--image-strength`, masks, reframe, outpaint, a
+`--scheduler` other than the default and `--canvas-policy exact-resize` are refused. A replay with
+`-C` restores the recorded references and negative prompt. See [FLUX.3 Image Klein](flux3.md) for
+prompting, canvas rules, packages and measured costs, and
+[FLUX.3 Image Klein Quantization](flux3-quantization.md) for what each package stores.
 
 ERNIE Image Turbo routes through the same command surface:
 

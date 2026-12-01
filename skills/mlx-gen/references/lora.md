@@ -41,7 +41,8 @@ the repository holds more than one.
 - The sidecar records what was applied: `lora_application_reports`, `lora_applied_file_count`,
   `lora_applied_target_count`. Check them instead of assuming the adapter took effect.
 - To judge an adapter, compare same-seed runs with and without it.
-- Bonsai, FIBO, SeedVR2, and Bernini-R accept no LoRA.
+- Bonsai, FIBO, SeedVR2, and Bernini-R accept no LoRA. FLUX.3 Image Klein accepts plain LoRA on
+  every route (`mapped-unvalidated`, no validated row).
 - Use the published `AbstractFramework/*-8bit` packages for Lightning adapters; do not assume the
   same result on third-party FP8 checkpoints.
 
@@ -93,5 +94,11 @@ mlxgen validation --model "AbstractFramework/qwen-image-edit-8bit" \
   next to a style or character adapter. See [minimax-h3.md](minimax-h3.md).
 - **FLUX.2 Klein**: only the three rows above are validated; distilled Klein LoRA is not a general
   supported surface.
+- **FLUX.3 Image Klein**: plain LoRA in the Diffusers / PEFT or Black Forest Labs / ai-toolkit /
+  ComfyUI layout, on both checkpoints, at bfloat16, `-q` or a prepared package; files stack. Run a
+  base-trained adapter on the distilled checkpoint. Few-step adapters with their own heads,
+  distillation extracts, LoKr / DoRA, the flat kohya layout and PEFT `alpha_pattern` /
+  `rank_pattern` / rsLoRA / DoRA files are refused with the reason. No adapter can be baked into a
+  package. See [flux3.md](flux3.md).
 
 Source docs: <https://raw.githubusercontent.com/lpalbou/mlx-gen/main/docs/lora.md>.

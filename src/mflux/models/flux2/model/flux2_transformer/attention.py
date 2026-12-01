@@ -5,7 +5,14 @@ from mflux.models.flux.model.flux_transformer.common.attention_utils import Atte
 
 
 class Flux2Attention(nn.Module):
-    def __init__(self, dim: int, heads: int, dim_head: int, added_kv_proj_dim: int | None = None):
+    def __init__(
+        self,
+        dim: int,
+        heads: int,
+        dim_head: int,
+        added_kv_proj_dim: int | None = None,
+        eps: float = 1e-5,
+    ):
         super().__init__()
         self.heads = heads
         self.dim_head = dim_head
@@ -14,13 +21,13 @@ class Flux2Attention(nn.Module):
         self.to_q = nn.Linear(dim, self.inner_dim, bias=False)
         self.to_k = nn.Linear(dim, self.inner_dim, bias=False)
         self.to_v = nn.Linear(dim, self.inner_dim, bias=False)
-        self.norm_q = nn.RMSNorm(dim_head, eps=1e-5)
-        self.norm_k = nn.RMSNorm(dim_head, eps=1e-5)
+        self.norm_q = nn.RMSNorm(dim_head, eps=eps)
+        self.norm_k = nn.RMSNorm(dim_head, eps=eps)
         self.to_out = nn.Linear(self.inner_dim, dim, bias=False)
 
         if added_kv_proj_dim is not None:
-            self.norm_added_q = nn.RMSNorm(dim_head, eps=1e-5)
-            self.norm_added_k = nn.RMSNorm(dim_head, eps=1e-5)
+            self.norm_added_q = nn.RMSNorm(dim_head, eps=eps)
+            self.norm_added_k = nn.RMSNorm(dim_head, eps=eps)
             self.add_q_proj = nn.Linear(added_kv_proj_dim, self.inner_dim, bias=False)
             self.add_k_proj = nn.Linear(added_kv_proj_dim, self.inner_dim, bias=False)
             self.add_v_proj = nn.Linear(added_kv_proj_dim, self.inner_dim, bias=False)

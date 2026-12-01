@@ -12,6 +12,7 @@ class CompletionGenerator:
             "mflux-generate",
             "mflux-generate-flux2",
             "mflux-generate-flux2-edit",
+            "mlxgen-generate-flux3",
             "mflux-generate-controlnet",
             "mflux-generate-kontext",
             "mflux-generate-in-context",
@@ -286,6 +287,11 @@ class CompletionGenerator:
             from mflux.models.wan.cli.wan_generate import _parser as wan_parser
 
             return wan_parser()
+
+        elif command == "mlxgen-generate-flux3":
+            from mflux.models.flux3.cli.flux3_generate import Flux3GenerateCommand
+
+            return Flux3GenerateCommand.parser()
 
         elif command == "mlxgen-generate-minimax-h3":
             from mflux.models.minimax_h3.cli.minimax_h3_generate import _parser as minimax_h3_parser
