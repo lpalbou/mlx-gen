@@ -1,0 +1,1351 @@
+{
+ "about": "Shared between mlx-gen and AbstractVision, byte for byte. Each case describes a synthetic FLUX.3 adapter file: build it for a tiny transformer, then check the outcome.",
+ "how_to_build": "For each module name and each of the two suffixes write a tensor under prefix + module + '.' + suffix: the first suffix is the down matrix (rank x in_features), the second the up matrix (out_features x rank). 'alpha' maps the index of a module to the values of its per-layer alpha tensor (key: prefix + module + '.alpha'; the string 'nan' means not-a-number). 'metadata' is the safetensors metadata; a dict under 'lora_adapter_metadata' is stored as its JSON text, a string is stored as given. 'also_with_prefix' writes every tensor a second time under that prefix; 'also_with_suffix' writes every module a second time with those two suffixes; 'drop_keys_ending' removes the keys ending with the given text. 'ranks' gives one rank per module instead of 'rank'. 'alpha_dtype' and 'matrix_dtype' are safetensors type names for the alpha tensors and the matrices (default F32).",
+ "expect": "outcome 'read': the file loads and the weight of module i changes by scale * factors[i] * up @ down. outcome 'refused': the file is refused before any weight changes and the message contains the text of 'about' (case-insensitive).",
+ "rules": [
+  "A per-layer alpha tensor holds one finite positive number, of type F16, BF16, F32 or an integer type; the factor of that layer is alpha / rank.",
+  "In a file that has any per-layer alpha tensor, a layer without one has factor 1 and the file metadata is not read.",
+  "Otherwise the PEFT configuration in the metadata key lora_adapter_metadata decides. An absent or empty value declares nothing. Inside the configuration a null value counts as absent. The configuration is taken whole from the keys that start with 'transformer.' when at least one exists, otherwise from the keys with no component prefix; the two are never mixed and no other component is read.",
+  "factor = lora_alpha / rank of the tensors. r and lora_alpha are JSON numbers (text is refused). A declared r that differs from the rank of the tensors is refused. lora_alpha must be finite and positive, and with lora_alpha declared every layer has the same rank. Without lora_alpha the factor is 1.",
+  "A non-empty alpha_pattern or rank_pattern is refused by name; use_rslora and use_dora are refused by name unless false or absent.",
+  "Nothing else in the metadata is a source of alpha.",
+  "Matrices are of type F16, BF16 or F32; a file holding an F64 tensor is refused.",
+  "Prefixes: at most one of base_model.model.model., base_model.model., lora_unet., lora_transformer. is removed first, then at most one of transformer., diffusion_model.; nothing else is removed. One adapter name may sit between lora_A / lora_B and .weight.",
+  "Every key maps to exactly one slot of one layer; two keys for the same slot, a down matrix without its up matrix, and a key that matches no layer are refused.",
+  "A matrix of rank 0 fits no layer and is refused.",
+  "A refusal happens before any weight changes."
+ ],
+ "cases": [
+  {
+   "name": "plain_diffusers",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "plain_bfl_down_up",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "no_prefix",
+   "prefix": "",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "raw_peft_prefix",
+   "prefix": "base_model.model.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "adapter_name_infix",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.default.weight",
+    "lora_B.default.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "peft_metadata_component_prefix",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "transformer.r": 4,
+     "transformer.lora_alpha": 8
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     2.0,
+     2.0
+    ]
+   }
+  },
+  {
+   "name": "peft_metadata_bare",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 2
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "name": "peft_alpha_without_r_uses_tensor_rank",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "lora_alpha": 8
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     2.0,
+     2.0
+    ]
+   }
+  },
+  {
+   "name": "peft_r_without_alpha_means_alpha_equals_rank",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "peft_r_differs_from_tensor_rank",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 8,
+     "lora_alpha": 8
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "rank"
+   }
+  },
+  {
+   "name": "peft_alpha_zero",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 0
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "alpha"
+   }
+  },
+  {
+   "name": "peft_alpha_negative",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": -4
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "alpha"
+   }
+  },
+  {
+   "name": "peft_alpha_pattern",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 4,
+     "alpha_pattern": {
+      "to_q": 8
+     }
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "alpha_pattern"
+   }
+  },
+  {
+   "name": "peft_rank_pattern",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 4,
+     "rank_pattern": {
+      "to_q": 8
+     }
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "rank_pattern"
+   }
+  },
+  {
+   "name": "peft_rslora",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 4,
+     "use_rslora": true
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "use_rslora"
+   }
+  },
+  {
+   "name": "peft_dora",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 4,
+     "use_dora": true
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "use_dora"
+   }
+  },
+  {
+   "name": "peft_metadata_not_json",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": "{not json"
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "lora_adapter_metadata"
+   }
+  },
+  {
+   "name": "flat_alpha_metadata_is_not_a_source",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "alpha": "2"
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "metadata_of_another_component_is_not_a_source",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "unet.r": 4,
+     "unet.lora_alpha": 2,
+     "text_encoder.r": 4,
+     "text_encoder.lora_alpha": 2
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "per_layer_alpha",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "0": [
+     2.0
+    ],
+    "1": [
+     8.0
+    ]
+   },
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     0.5,
+     2.0
+    ]
+   }
+  },
+  {
+   "name": "per_layer_alpha_on_one_layer_wins_over_metadata",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 2
+    }
+   },
+   "alpha": {
+    "0": [
+     8.0
+    ]
+   },
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     2.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "per_layer_alpha_two_elements",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "0": [
+     2.0,
+     2.0
+    ]
+   },
+   "expect": {
+    "outcome": "refused",
+    "about": "alpha"
+   }
+  },
+  {
+   "name": "per_layer_alpha_zero",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "0": [
+     0.0
+    ]
+   },
+   "expect": {
+    "outcome": "refused",
+    "about": "alpha"
+   }
+  },
+  {
+   "name": "per_layer_alpha_nan",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "0": [
+     "nan"
+    ]
+   },
+   "expect": {
+    "outcome": "refused",
+    "about": "alpha"
+   }
+  },
+  {
+   "name": "same_slot_twice_after_prefix_removal",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "also_with_prefix": "base_model.model.",
+   "expect": {
+    "outcome": "refused",
+    "about": "same layer"
+   }
+  },
+  {
+   "name": "two_adapter_names_in_one_file",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.default.weight",
+    "lora_B.default.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "also_with_suffix": [
+    "lora_A.other.weight",
+    "lora_B.other.weight"
+   ],
+   "expect": {
+    "outcome": "refused",
+    "about": "same layer"
+   }
+  },
+  {
+   "name": "down_without_up",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "drop_keys_ending": [
+    "single_transformer_blocks.0.attn.to_k.lora_B.weight"
+   ],
+   "expect": {
+    "outcome": "refused",
+    "about": "pair"
+   }
+  },
+  {
+   "name": "unknown_module",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_x"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "match"
+   }
+  },
+  {
+   "name": "raw_peft_double_model_prefix",
+   "prefix": "base_model.model.model.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "dotted_lora_unet_prefix",
+   "prefix": "lora_unet.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "dotted_lora_transformer_prefix",
+   "prefix": "lora_transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "wrapper_then_component_prefix",
+   "prefix": "base_model.model.transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "double_model_wrapper_then_component_prefix",
+   "prefix": "base_model.model.model.transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "lora_unet_wrapper_then_bfl_component_prefix",
+   "prefix": "lora_unet.diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "component_then_wrapper_prefix",
+   "prefix": "transformer.base_model.model.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "match"
+   }
+  },
+  {
+   "name": "two_component_prefixes",
+   "prefix": "transformer.diffusion_model.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "match"
+   }
+  },
+  {
+   "name": "peft_component_configuration_is_taken_whole",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "transformer.r": 4,
+     "lora_alpha": 8
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "peft_bare_flag_not_read_beside_a_component_configuration",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "transformer.r": 4,
+     "transformer.lora_alpha": 8,
+     "use_dora": true
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     2.0,
+     2.0
+    ]
+   }
+  },
+  {
+   "name": "peft_alpha_over_layers_of_different_rank",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "lora_alpha": 8
+    }
+   },
+   "alpha": {},
+   "ranks": [
+    4,
+    2
+   ],
+   "expect": {
+    "outcome": "refused",
+    "about": "rank"
+   }
+  },
+  {
+   "name": "layers_of_different_rank_without_alpha",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "ranks": [
+    4,
+    2
+   ],
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "peft_r_as_text",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": "4",
+     "lora_alpha": 8
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "number"
+   }
+  },
+  {
+   "name": "peft_alpha_as_text",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": "8"
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "number"
+   }
+  },
+  {
+   "name": "peft_rslora_as_number",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 4,
+     "use_rslora": 1
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "use_rslora"
+   }
+  },
+  {
+   "name": "peft_dora_as_text",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 4,
+     "use_dora": "true"
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "use_dora"
+   }
+  },
+  {
+   "name": "peft_flags_false_are_read",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": 4,
+     "lora_alpha": 8,
+     "use_rslora": false,
+     "use_dora": false,
+     "alpha_pattern": {},
+     "rank_pattern": {}
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     2.0,
+     2.0
+    ]
+   }
+  },
+  {
+   "name": "peft_metadata_empty_text_is_absent",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": ""
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "per_layer_alpha_integer_type",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "0": [
+     8
+    ]
+   },
+   "alpha_dtype": "I64",
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     2.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "per_layer_alpha_boolean_type",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "0": [
+     1
+    ]
+   },
+   "alpha_dtype": "BOOL",
+   "expect": {
+    "outcome": "refused",
+    "about": "alpha"
+   }
+  },
+  {
+   "name": "per_layer_alpha_float64",
+   "prefix": "diffusion_model.",
+   "modules": [
+    "single_blocks.0.q_proj",
+    "single_blocks.0.k_proj"
+   ],
+   "suffix": [
+    "lora_down.weight",
+    "lora_up.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "0": [
+     8.0
+    ]
+   },
+   "alpha_dtype": "F64",
+   "expect": {
+    "outcome": "refused",
+    "about": "F64"
+   }
+  },
+  {
+   "name": "matrices_float64",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "matrix_dtype": "F64",
+   "expect": {
+    "outcome": "refused",
+    "about": "F64"
+   }
+  },
+  {
+   "name": "matrices_float16",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "matrix_dtype": "F16",
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "peft_null_values_are_absent",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "r": null,
+     "lora_alpha": 8,
+     "use_rslora": null,
+     "use_dora": null
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "read",
+    "factors": [
+     2.0,
+     2.0
+    ]
+   }
+  },
+  {
+   "name": "rank_zero_without_alpha",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {},
+   "ranks": [
+    4,
+    0
+   ],
+   "expect": {
+    "outcome": "refused",
+    "about": "fit"
+   }
+  },
+  {
+   "name": "rank_zero_with_peft_alpha",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 0,
+   "metadata": {
+    "lora_adapter_metadata": {
+     "lora_alpha": 8
+    }
+   },
+   "alpha": {},
+   "expect": {
+    "outcome": "refused",
+    "about": "fit"
+   }
+  },
+  {
+   "name": "rank_zero_with_alpha_tensor",
+   "prefix": "transformer.",
+   "modules": [
+    "single_transformer_blocks.0.attn.to_q",
+    "single_transformer_blocks.0.attn.to_k"
+   ],
+   "suffix": [
+    "lora_A.weight",
+    "lora_B.weight"
+   ],
+   "rank": 4,
+   "metadata": {},
+   "alpha": {
+    "1": [
+     8
+    ]
+   },
+   "ranks": [
+    4,
+    0
+   ],
+   "expect": {
+    "outcome": "refused",
+    "about": "fit"
+   }
+  }
+ ]
+}

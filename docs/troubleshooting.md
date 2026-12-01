@@ -552,6 +552,30 @@ On a Turbo entry, `--lora-paths` replaces the automatic Turbo adapter. A charact
 passed alone therefore runs the 50-step base schedule under an 8-step configuration and produces a
 noisy clip; pass the Turbo file with it (see [MiniMax-H3: Adapters](minimax-h3.md#adapters)).
 
+## FLUX.3 Image Klein Adapter Is Refused
+
+FLUX.3 checks each adapter file strictly and ends the command with exit status 1 and a message that
+starts `LoRA file <path>`. The file changes nothing. The messages and their fixes:
+
+- "key(s) match no layer of this model", followed by the two layouts read: the file is not a
+  FLUX.3 transformer adapter in either layout (for example one for another model or for the text
+  encoder). Check its model card.
+- "it is a few-step adapter with its own output heads and schedule": not a plain LoRA, and not
+  loadable with `--lora-paths`. Use the distilled checkpoint for few-step generation.
+- "it is a distillation extract": the file holds the difference between the distilled and base
+  weights. Run the distilled model `flux3-image-klein` instead.
+- "LoKr / DoRA adapters are not supported", or a PEFT file that "sets a different alpha for some
+  layers", "sets a different rank for some layers", "uses rank-stabilized scaling (rsLoRA)" or "is
+  a DoRA adapter": these forms are not read. Use a plain LoRA export of the adapter.
+- "the flat kohya layout is not supported for FLUX.3": re-export with dotted names (Diffusers /
+  PEFT or Black Forest Labs / ComfyUI).
+- "it adapts the target-time embedder of the distilled model": the file was trained on the
+  distilled checkpoint; run it on `flux3-image-klein`.
+- "mlxgen prepare --lora-paths/--lora-scales is gated": adapters are applied at run time; prepare
+  the package without them and pass them to `mlxgen generate`.
+
+See [FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
+
 ## hf_transfer Error
 
 `HF_HUB_ENABLE_HF_TRANSFER=1` is optional. It can make explicit Hugging Face downloads faster, but it is not required to authorize downloads.

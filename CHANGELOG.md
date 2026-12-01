@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.41.0] - 2026-11-30
 
 MLX-Gen runs FLUX.3 Image Klein from Black Forest Labs, distilled and base, for text-to-image and
-for editing with one to ten reference images. Other model families generate as before; replay from
-metadata also restores a recorded negative prompt (see Changed). Usage, prompting, packages and
-measurements are in [FLUX.3 Image Klein](docs/flux3.md).
+for editing with one to ten reference images, with LoRA adapters at run time. Other model families
+generate as before; replay from metadata also restores a recorded negative prompt (see Changed).
+Usage, prompting, adapters, packages and measurements are in [FLUX.3 Image Klein](docs/flux3.md).
 
 ### Added
 
@@ -40,8 +40,27 @@ measurements are in [FLUX.3 Image Klein](docs/flux3.md).
 - **Capability rows** `flux3.text`, `flux3.edit` (exactly one image) and `flux3.multi-reference`
   (2 to 10), all served by handler `flux3.generate` and, in Python, by the runtime `flux3.klein`
   (`mflux.models.flux3.variants.Flux3Klein`). The distilled rows publish `supports_guidance` and
-  `supports_negative_prompt` as `false`; every row publishes `lora_status: "unsupported"`.
-- **Quantization and packages.** `-q 3|4|5|6|8` quantizes at load. `mlxgen prepare` writes a package
+  `supports_negative_prompt` as `false`; every row publishes `supports_lora: true` and
+  `lora_status: "mapped-unvalidated"`.
+- **LoRA adapters for FLUX.3.** Both checkpoints take plain LoRA adapters at run time with
+  `--lora-paths` and `--lora-scales` (`lora_paths` and `lora_scales` in Python), in bfloat16, with
+  `-q` at load and on a prepared package; several files stack. Two key layouts are read: Diffusers /
+  PEFT names (`transformer.single_transformer_blocks.0.attn.to_q.lora_A.weight`) and Black Forest
+  Labs / ai-toolkit / ComfyUI names (`diffusion_model.single_blocks.0.q_proj.lora_down.weight`). A
+  file is applied at `scale x alpha / rank`, with alpha from its per-layer `.alpha` tensors or,
+  without them, from the PEFT `lora_alpha` in its metadata. Each file is checked strictly, and a
+  refused file changes nothing: a key that matches no layer, a few-step adapter with its own output
+  heads and schedule, a distillation extract, LoKr and DoRA adapters, the flat kohya layout, an
+  adapter for the target-timestep embedder on the base checkpoint, and PEFT files with
+  `alpha_pattern`, `rank_pattern`, rsLoRA or DoRA are refused with a message that says why.
+  Adapters trained on the base checkpoint run on the distilled one. `mlxgen prepare --lora-paths`
+  is refused, and a model with adapters loaded cannot be saved. `--metadata` records the adapters,
+  their scales and what each file applied, and `-C` applies them again.
+- **Quantization and packages.** `-q 3|4|5|6|8` quantizes at load: the linear layers of the
+  transformer, and the linear layers and the token embedding of the text encoder. The autoencoder,
+  released in float32, is converted to bfloat16 and kept at bfloat16 at every `-q` setting. A
+  prepared package loads at the widths stored in its own tensors, so it runs without `-q`.
+  `mlxgen prepare` writes a package
   with the transformer, the 32 text-encoder layers the model reads with its tokenizer files, the
   autoencoder, a model card that names the official repository as its base model, `NOTICE.md` (the
   license's attribution notice, a modification statement, a statement that Black Forest Labs grants
@@ -66,8 +85,8 @@ measurements are in [FLUX.3 Image Klein](docs/flux3.md).
 - Requests the model cannot serve are refused before any weight loads: a guidance other than 1.0 or
   a negative prompt on the distilled checkpoint, a guidance below 1.0 on the base checkpoint, more
   than 10 references, a size that is not a multiple of 16, fewer than 2 steps, a scale-factor size
-  without a reference, a `--scheduler` other than the default, `--canvas-policy exact-resize`, LoRA
-  adapters, `--image-strength`, masks, reframe and outpaint.
+  without a reference, a `--scheduler` other than the default, `--canvas-policy exact-resize`,
+  `--lora-style`, `--image-strength`, masks, reframe and outpaint.
 
 ### Changed
 

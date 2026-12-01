@@ -8,6 +8,7 @@ from mflux.cli.output_paths import resolve_output_path
 from mflux.cli.parser.parsers import CommandLineParser
 from mflux.cli.runtime_events import CliRuntimeEventStream, cli_print, emit_cli_failure_event_for_argv
 from mflux.models.common.config import ModelConfig
+from mflux.models.common.lora.mapping.lora_loader import LoRAApplicationError
 from mflux.models.flux2.latent_creator.flux2_latent_creator import Flux2LatentCreator
 from mflux.models.flux3.latent_creator.flux3_reference_images import Flux3ReferenceImages
 from mflux.models.flux3.variants.flux3_klein import Flux3Klein
@@ -36,6 +37,7 @@ class Flux3GenerateCommand:
             default=None,
             help=f"Reference images (1 to {limit}). One image is edited on its own canvas; several are combined.",
         )
+        parser.add_lora_arguments()
         parser.add_image_generator_arguments(supports_metadata_config=True, supports_dimension_scale_factor=True)
         parser.add_output_arguments()
         # Set before parsing so the --steps default follows the model the command runs.
@@ -66,6 +68,11 @@ class Flux3GenerateCommand:
         if args.scheduler not in (parser.get_default("scheduler"), Flux3Klein.SCHEDULER):
             raise ValueError(
                 f"FLUX.3 Image Klein samples with one schedule ({Flux3Klein.SCHEDULER}); drop --scheduler."
+            )
+        if args.lora_style:
+            raise ValueError(
+                "--lora-style selects a FLUX.1 in-context adapter and does not apply to FLUX.3 Image Klein; "
+                "give the adapter file with --lora-paths."
             )
         # Only a value typed on the command line counts: a metadata replay restores the recorded policy as well.
         if args.canvas_policy != parser.get_default("canvas_policy") and CommandLineParser._option_was_provided(
@@ -120,8 +127,10 @@ def main() -> None:
             model_config=model_config,
             quantize=args.quantize,
             model_path=args.model_path,
+            lora_paths=args.lora_paths,
+            lora_scales=args.lora_scales,
         )
-    except ModelConfigError as exc:
+    except (ModelConfigError, LoRAApplicationError) as exc:
         Flux3GenerateCommand.fail(parser, args, exc)
 
     memory_saver = CallbackManager.register_callbacks(

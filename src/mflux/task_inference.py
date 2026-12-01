@@ -1960,6 +1960,10 @@ def _flux2_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
     )
 
 
+# FLUX.3 runs measured on real weights, for the model card, under the source repository id they were measured on.
+FLUX3_MEASURED_RUNS: dict[str, tuple[MemoryMeasurement, ...]] = {}
+
+
 def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
     # The reference limit and the canvas grid are read from the modules that enforce them. Lazy:
     # the FLUX.3 package builds the model classes, and `import mflux` must not pay for it.
@@ -1982,7 +1986,7 @@ def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
                 handler_id="flux3.generate",
                 default_for_task=True,
                 dimension_multiple=dimension_multiple,
-                **_lora_capability_kwargs(identity=identity, capability_id="flux3.text", supports_lora=False),
+                **_lora_capability_kwargs(identity=identity, capability_id="flux3.text", supports_lora=True),
             ),
             GenerationCapability(
                 id="flux3.edit",
@@ -1994,7 +1998,7 @@ def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
                 default_for_task=True,
                 primary_image_index=0,
                 dimension_multiple=dimension_multiple,
-                **_lora_capability_kwargs(identity=identity, capability_id="flux3.edit", supports_lora=False),
+                **_lora_capability_kwargs(identity=identity, capability_id="flux3.edit", supports_lora=True),
             ),
             GenerationCapability(
                 id="flux3.multi-reference",
@@ -2006,9 +2010,7 @@ def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
                 default_for_task=True,
                 primary_image_index=0,
                 dimension_multiple=dimension_multiple,
-                **_lora_capability_kwargs(
-                    identity=identity, capability_id="flux3.multi-reference", supports_lora=False
-                ),
+                **_lora_capability_kwargs(identity=identity, capability_id="flux3.multi-reference", supports_lora=True),
             ),
         ),
     )

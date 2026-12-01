@@ -272,7 +272,9 @@ most 10 input images, got 11.`), and so do the prompt upsampler
 (`black-forest-labs/flux-3-image-klein-pup`) and FLUX.3 Dev names, each with a message that says
 what the name is. The direct class is `Flux3Klein` in `mflux.models.flux3.variants`;
 its `generate_image(...)` takes `image_paths=[...]` for references and `negative_prompt=...` on the
-base checkpoint only. See [FLUX.3 Image Klein](flux3.md#python).
+base checkpoint only. LoRA adapters are loading arguments: `lora_paths=[...]` and `lora_scales=[...]`
+on `Flux3Klein(...)` or on `load_generation_model(...)`. See
+[FLUX.3 Image Klein](flux3.md#python) and [its adapter rules](flux3.md#adapters-lora).
 
 Contradictions fail early:
 

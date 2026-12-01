@@ -33,6 +33,8 @@ FLUX3_IDS = [
     ("AbstractFramework/flux-3-image-klein-base-8bit", "flux3-image-klein-base", "official_prepared"),
     ("AbstractFramework/flux-3-image-klein-4bit", "flux3-image-klein", "official_prepared"),
     ("AbstractFramework/flux-3-image-klein-base-4bit", "flux3-image-klein-base", "official_prepared"),
+    ("AbstractFramework/flux-3-image-klein-bf16", "flux3-image-klein", "official_prepared"),
+    ("AbstractFramework/flux-3-image-klein-base-bf16", "flux3-image-klein-base", "official_prepared"),
     ("unsloth/flux-3-image-klein", "flux3-image-klein", "infer_substring"),
     ("/opt/neutral-store/checkpoints/flux-3-image-klein-8bit", "flux3-image-klein", "infer_substring"),
     ("/opt/neutral-store/checkpoints/flux-3-image-klein-base-8bit", "flux3-image-klein-base", "infer_substring"),
@@ -215,6 +217,8 @@ def test_sigma_grid_is_the_constant_6_93_shift_at_every_canvas(entry_key: str, s
         BASE_ID,
         "AbstractFramework/flux-3-image-klein-8bit",
         "AbstractFramework/flux-3-image-klein-base-8bit",
+        "AbstractFramework/flux-3-image-klein-bf16",
+        "AbstractFramework/flux-3-image-klein-base-bf16",
         "unsloth/flux-3-image-klein",
     ],
 )
@@ -233,7 +237,12 @@ def test_capabilities_name_flux3_and_its_three_rows(model: str):
         assert row.handler_id == "flux3.generate"
         assert row.default_for_task is True
         assert row.dimension_multiple == 16
-        assert (row.supports_lora, row.lora_status, row.lora_target_roles) == (False, "unsupported", ())
+        assert (row.supports_lora, row.lora_status, row.lora_target_roles) == (
+            True,
+            "mapped-unvalidated",
+            ("transformer",),
+        )
+        assert row.lora_validation_profile is None
         assert not (row.supports_mask or row.supports_image_strength or row.supports_outpaint or row.supports_reframe)
         assert (row.canvas_policies, row.default_canvas_policy, row.resize_modes) == ((), None, ())
         assert (row.min_reference_images, row.max_reference_images) == (0, 0)
@@ -345,18 +354,16 @@ def test_plan_picks_the_row_by_image_count(model: str, image_count: int, capabil
     plan = resolve_generation_plan(model=model, image_count=image_count)
 
     assert (plan.family, plan.capability_id, plan.handler_id) == ("flux3", capability_id, "flux3.generate")
-    assert plan.supports_lora is False
+    assert plan.supports_lora is True
     assert plan.dimension_multiple == 16
+    with_lora = resolve_generation_plan(model=model, image_count=image_count, has_lora=True)
+    assert (with_lora.capability_id, with_lora.supports_lora) == (capability_id, True)
 
 
 @pytest.mark.fast
-def test_plan_refuses_eleven_images_lora_mask_and_strength():
+def test_plan_refuses_eleven_images_mask_and_strength():
     with pytest.raises(TaskInferenceError, match="at most 10 input images, got 11"):
         resolve_generation_plan(model=DISTILLED_ID, image_count=11)
-    with pytest.raises(TaskInferenceError, match="lora"):
-        resolve_generation_plan(model=DISTILLED_ID, has_lora=True)
-    with pytest.raises(TaskInferenceError, match="lora"):
-        resolve_generation_plan(model=BASE_ID, image_count=1, has_lora=True)
     with pytest.raises(TaskInferenceError, match="mask"):
         resolve_generation_plan(model=DISTILLED_ID, image_count=1, has_mask=True)
     with pytest.raises(TaskInferenceError, match="image-strength"):

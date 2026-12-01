@@ -271,7 +271,9 @@ Mistakes to avoid:
   trust the sidecar, not the command line.
 - LoRA: download the adapter repository first (`mlxgen download --model <repo> --all-files`), pass
   it as `--lora-paths "<owner/repo>:<file.safetensors>"` with exactly one `--lora-scales` value per
-  path, and treat only rows with `lora_status: "validated"` as production-supported.
+  path, and treat only rows with `lora_status: "validated"` as production-supported. FLUX.3 Image
+  Klein takes plain LoRA on both checkpoints (`mapped-unvalidated`); its strict file rules are in
+  [references/flux3.md](references/flux3.md). Adapters are never baked into a FLUX.3 package.
 - FLUX.3 Image Klein weights are under the FLUX Kommunity License (non-commercial; commercial use
   of outputs only for organisations under US$5M revenue, with output filtering or review). Confirm
   the use with the user before downloading. A FLUX.3 package must keep `LICENSE.md`,
@@ -291,6 +293,7 @@ Mistakes to avoid:
 | "The distilled FLUX.3 Image Klein samples without classifier-free guidance" | `--guidance` or `--negative-prompt` on the distilled checkpoint | Drop them, or use `black-forest-labs/flux-3-image-klein-base` |
 | FLUX.3 reported as `flux2`, or prepared as FLUX.1 | mlx-gen older than 0.41.0, or a name written with a dot (`FLUX.3-image-klein`) | Upgrade; use `black-forest-labs/flux-3-image-klein` or add `--base-model flux3-image-klein` |
 | "... lacks LICENSE.md and text_encoder/LICENSE ..." from `mlxgen prepare` | FLUX.3 source folder without its license files | `mlxgen download --model flux3-image-klein` (or `-base`), then prepare again |
+| "LoRA file <path> was not loaded: ..." or "LoRA file <path> ... in lora_adapter_metadata" on FLUX.3 | A file kind FLUX.3 refuses (few-step heads, distillation extract, LoKr/DoRA, flat kohya, keys that match no layer) | Do not retry; tell the user the reason. For an extract or a few-step adapter use the distilled checkpoint; otherwise a plain LoRA export in a layout FLUX.3 reads |
 | "FLUX.3 Image Klein samples with one schedule" or "... drop --canvas-policy." | `--scheduler` or `--canvas-policy exact-resize` on FLUX.3 | Drop the option |
 | Output size or step count differs from the request | Source-aspect canvas, model multiples, or `--image-strength` | Read the `.metadata.json` sidecar; `--canvas-policy exact-resize` forces the canvas (not on FLUX.3, which refuses it) |
 

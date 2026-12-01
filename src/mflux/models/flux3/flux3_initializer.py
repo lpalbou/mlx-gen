@@ -5,6 +5,9 @@ from mlx.utils import tree_flatten
 
 from mflux.models.common.config import ModelConfig
 from mflux.models.common.download_policy import downloads_enabled
+from mflux.models.common.lora.lora_compatibility import LoRACompatibility
+from mflux.models.common.lora.mapping.lora_loader import LoRAApplicationError, LoRALoader, LoRAStrictLoadError
+from mflux.models.common.resolution.lora_resolution import LoraResolution
 from mflux.models.common.resolution.path_resolution import PathResolution
 from mflux.models.common.tokenizer import TokenizerLoader
 from mflux.models.common.weights.loading.loaded_weights import LoadedWeights
@@ -14,6 +17,7 @@ from mflux.models.flux2.flux2_initializer import Flux2Initializer
 from mflux.models.flux2.model.flux2_text_encoder.qwen3_text_encoder import Qwen3TextEncoder
 from mflux.models.flux2.model.flux2_vae.vae import Flux2VAE
 from mflux.models.flux3.model.flux3_transformer.flux3_transformer import Flux3Transformer
+from mflux.models.flux3.weights.flux3_lora_mapping import Flux3LoRAMapping
 from mflux.models.flux3.weights.flux3_weight_definition import Flux3WeightDefinition
 from mflux.utils.exceptions import ModelConfigError
 
@@ -34,12 +38,11 @@ class Flux3Initializer:
         lora_scales: list[float] | None = None,
     ) -> None:
         Flux3Initializer.require_flux3_config(model_config)
-        Flux3Initializer.refuse_lora(lora_paths, lora_scales)
         path = model_path if model_path else model_config.model_name
-        # FLUX.3 starts from the FLUX.2 Klein model state and takes no LoRA.
+        # Adapter files are checked before any weight loads, and applied once the model is complete.
+        lora_scales, adapter_scales = Flux3Initializer.check_lora(model_config, path, lora_paths, lora_scales)
+        # FLUX.3 starts from the FLUX.2 Klein model state.
         Flux2Initializer._init_config(model, model_config)
-        model.lora_paths = None
-        model.lora_scales = None
         # The resolved folder is kept: packaging copies the licenses from it.
         model.root_path = Flux3Initializer._resolve_root(path, model_config)
         weights = WeightLoader.load(weight_definition=Flux3WeightDefinition, model_path=str(model.root_path))
@@ -51,6 +54,7 @@ class Flux3Initializer:
         Flux3Initializer._init_models(model)
         Flux3Initializer._apply_weights(model, weights, quantize)
         Flux3Initializer.check_complete(model, weights, path)
+        Flux3Initializer.apply_lora(model, lora_paths, lora_scales, adapter_scales)
 
     @staticmethod
     def require_flux3_config(model_config: ModelConfig) -> None:
@@ -63,9 +67,56 @@ class Flux3Initializer:
             )
 
     @staticmethod
-    def refuse_lora(lora_paths: list[str] | None, lora_scales: list[float] | None) -> None:
-        if lora_paths or lora_scales:
-            raise ValueError("FLUX.3 Image Klein does not support LoRA adapters; remove the LoRA paths and scales.")
+    def check_lora(
+        model_config: ModelConfig,
+        model_path: str,
+        lora_paths: list[str] | None,
+        lora_scales: list[float] | None,
+    ) -> tuple[list[float], list[float]]:
+        # Returns the scales asked for, and the scales applied: each one times its file's metadata alpha / rank.
+        LoRACompatibility.validate_for_model_config(
+            model_config=model_config,
+            selected_model=model_path,
+            lora_paths=lora_paths,
+        )
+        if not lora_paths:
+            if lora_scales:
+                raise LoRAApplicationError("--lora-scales requires --lora-paths.")
+            return [], []
+        resolved_paths = LoraResolution.resolve_paths(lora_paths)
+        try:
+            scales = [float(scale) for scale in LoraResolution.resolve_scales(lora_scales, len(resolved_paths))]
+        except ValueError as exc:
+            raise LoRAApplicationError(str(exc)) from None
+        flow_map = model_config.transformer_overrides["flow_map"]
+        factors = [Flux3LoRAMapping.check_file(path, flow_map=flow_map) for path in resolved_paths]
+        return scales, [scale * factor for scale, factor in zip(scales, factors)]
+
+    @staticmethod
+    def apply_lora(
+        model,
+        lora_paths: list[str] | None,
+        lora_scales: list[float],
+        adapter_scales: list[float],
+    ) -> None:
+        try:
+            result = LoRALoader.load_and_apply_lora_detailed(
+                lora_mapping=Flux3LoRAMapping.get_mapping(),
+                transformer=model.transformer,
+                lora_paths=lora_paths,
+                lora_scales=adapter_scales,
+                strict=True,
+                adapter_dtype=ModelConfig.precision,
+            )
+        except LoRAStrictLoadError as exc:
+            if exc.kind != LoRAStrictLoadError.UNMATCHED:
+                raise
+            raise LoRAApplicationError(f"{exc} {Flux3LoRAMapping.LAYOUTS_READ}") from exc
+        model.lora_application_result = result
+        model.lora_application_reports = result.reports
+        model.lora_paths = result.resolved_paths
+        # The scales asked for, which a metadata replay passes back.
+        model.lora_scales = list(lora_scales)
 
     @staticmethod
     def require_licenses(root_path: Path | str, model_config: ModelConfig) -> None:

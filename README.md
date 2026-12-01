@@ -45,8 +45,9 @@ The main capabilities are:
   Turbo, Bonsai Image, FIBO, and their optimized quantized variants where available;
 - FLUX.3 Image Klein from Black Forest Labs, distilled and base: text-to-image and editing with one
   to ten reference images in one model, driven by full scene captions, with load-time quantization,
-  prepared packages that carry the FLUX Kommunity License files, and a `1024x1024` run at 8.9 GB
-  peak with `-q 8 --low-ram` on an Apple M5 Max (see [FLUX.3 Image Klein](docs/flux3.md));
+  prepared packages that carry the FLUX Kommunity License files, LoRA adapters at run time, and a
+  `1024x1024` run at 8.9 GB peak with `-q 8 --low-ram` on an Apple M5 Max (see
+  [FLUX.3 Image Klein](docs/flux3.md));
 - image-to-image modes, including latent img2img, instruction/reference edits, multi-reference
   edits, masked edit/inpaint where the selected model supports `--mask-path` (Qwen edit models,
   base Qwen models natively with a tunable `--mask-strength` warm start or through the validated
@@ -119,7 +120,8 @@ The main capabilities are:
   `owner/repo:subdir/file` adapter forms, and the validation evidence behind each proof row
   (same-seed A/B sheets for the image and T2V/I2V rows, a bounded multi-seed matrix for the
   video-to-video row). Those Lightning examples are documented against MLX-Gen q8 packages, not
-  arbitrary external FP8 checkpoints. Bonsai LoRA stays fail-closed;
+  arbitrary external FP8 checkpoints. FLUX.3 Image Klein loads plain LoRA adapters on every route
+  (mapped, not validated). Bonsai LoRA stays fail-closed;
 - shared progress events for applications embedding MLX-Gen;
 - step-wise generation previews with published tiny autoencoders for the FLUX.1 and FLUX.2 latent
   spaces, making continuous live preview practical for interactive applications
@@ -293,7 +295,9 @@ examples, a `240p`-versus-`480p` T2V sweep, and copy-paste download and T2V/I2V 
 `lightx2v/Wan2.2-Lightning`, including the stable `repo:subdir/file.safetensors` form and
 equivalent absolute local-file usage after download.
 For example, a FLUX.2-dev LoRA is not accepted for FLUX.2 Klein. See [docs/lora.md](docs/lora.md)
-for the A/B validation method.
+for the A/B validation method. FLUX.3 Image Klein loads plain LoRA adapters at run time on both
+checkpoints; its rows report `lora_status: "mapped-unvalidated"`, and the key layouts and refused
+file kinds are in [FLUX.3 Image Klein](docs/flux3.md#adapters-lora).
 
 Create a local MLX-Gen model package, for example an 8-bit Qwen Image package:
 
@@ -485,7 +489,7 @@ and runs the SeedVR2 video VAE in a fraction of the memory with identical output
 
 - [Getting started](docs/getting-started.md): installation, first runs, SeedVR2 upscaling, and Wan video.
 - [API and CLI](docs/api.md): command surface, router behavior, image-to-image modes, generative reframe, backend-specific outpaint, SeedVR2 sizing, Wan video sizes, capabilities, and Python entry points.
-- [FLUX.3 Image Klein](docs/flux3.md): access and license, scene-caption prompting, text-to-image, editing with one to ten references, quantization and prepared packages, measured memory and speed, and current limits.
+- [FLUX.3 Image Klein](docs/flux3.md): access and license, scene-caption prompting, text-to-image, editing with one to ten references, quantization and prepared packages, LoRA adapters, measured memory and speed, and current limits.
 - [Image edit modes](docs/image-edit-modes.md): what latent img2img, edit-reference, multi-reference, generative reframe, and outpaint mean in practice, with examples.
 - [Wan video](docs/wan-video.md): practical Wan2.2 T2V/I2V sizing, plain and masked prompt-guided A14B video-to-video with included proof artifacts, the natively ported Wan2.1-VACE-1.3B route (reference-image object injection and learned mask conditioning), a measured motion-fidelity ladder (strength vs gesture preservation), broader A14B target size families, and 5-second M5 Max comparison clips.
 - [MiniMax-H3 video with audio](docs/minimax-h3.md): text-to-video and first-frame image-to-video with a generated stereo soundtrack, the three published packages, memory by machine size, prompting, sizing, and measured runtime.

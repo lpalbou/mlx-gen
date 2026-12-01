@@ -125,6 +125,10 @@ supports FLUX.2 Klein 4B/9B, so that adapter is rejected for Klein routes. The n
 `--lora-scales` values must match the number of `--lora-paths` values exactly. See
 [LoRA](lora.md) for the source/no-LoRA/with-LoRA validation method.
 
+FLUX.3 Image Klein loads plain LoRA adapters on every route (`lora_status: "mapped-unvalidated"`)
+and checks each file strictly; its key layouts, strength rule and refused file kinds are in
+[FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
+
 Wan video LoRA is route-specific. Exact validated q8 rows exist
 for TI2V-5B text-to-video, TI2V-5B first-frame image-to-video, T2V-A14B text-to-video, and
 I2V-A14B first-frame image-to-video. A14B requests still require explicit

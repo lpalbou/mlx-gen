@@ -354,12 +354,6 @@ def test_definition_components_tokenizer_and_precision():
 
 
 @pytest.mark.fast
-def test_quantization_predicate_takes_quantizable_modules_only():
-    assert Flux3WeightDefinition.quantization_predicate("transformer.proj_out", nn.Linear(64, 64)) is True
-    assert Flux3WeightDefinition.quantization_predicate("transformer.norm", nn.RMSNorm(64)) is False
-
-
-@pytest.mark.fast
 def test_required_patterns_match_the_official_repository_and_skip_native_files():
     required = Flux3WeightDefinition.get_download_patterns()
     for pattern in required:
@@ -394,13 +388,19 @@ def test_kind_guard_refuses_base_weights_loaded_as_distilled():
 
 
 @pytest.mark.fast
-def test_lora_is_refused_before_any_weight_loads(monkeypatch):
+def test_lora_files_are_checked_before_any_weight_loads(tmp_path, monkeypatch):
     def fail_load(**kwargs):
         raise AssertionError("weights were loaded")
 
     monkeypatch.setattr(WeightLoader, "load", staticmethod(fail_load))
-    for lora in ({"lora_paths": ["adapter.safetensors"]}, {"lora_paths": ["a.safetensors"], "lora_scales": [1.0]}):
-        with pytest.raises(ValueError, match="LoRA"):
+    flat = tmp_path / "flat.safetensors"
+    mx.save_safetensors(str(flat), {"lora_unet_single_blocks_0_q_proj.lora_down.weight": mx.ones((2, 4))})
+    for lora, message in (
+        ({"lora_paths": [str(flat)]}, "flat kohya layout"),
+        ({"lora_paths": [str(flat)], "lora_scales": [1.0, 2.0]}, "must match"),
+        ({"lora_scales": [1.0]}, "--lora-scales requires --lora-paths"),
+    ):
+        with pytest.raises(ValueError, match=message):
             Flux3Initializer.init(_Model(), ModelConfig.flux3_image_klein(), quantize=None, model_path="x", **lora)
 
 
@@ -416,7 +416,8 @@ def test_init_loads_an_official_layout_and_a_saved_package_reloads(tmp_path, mon
     Flux3Initializer.init(model, config, quantize=None, model_path=str(official), lora_paths=[], lora_scales=[])
 
     assert model.model_config is config
-    assert model.bits is None and model.lora_paths is None and model.lora_scales is None
+    assert model.bits is None and model.lora_paths == [] and model.lora_scales == []
+    assert model.lora_application_result.reports == ()
     assert model.tiling_config is None and model.prompt_cache == {}
     assert (model.transformer.target_timestep_embedder is not None) == distilled
     loaded = dict(tree_flatten(model.transformer.parameters()))

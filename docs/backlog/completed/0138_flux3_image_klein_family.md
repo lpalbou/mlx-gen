@@ -115,7 +115,7 @@ including load; peak physical footprint from `/usr/bin/time -l`; a 79-word scene
 Proposed items [0139](../proposed/0139_flux3_published_packages.md) (published packages),
 [0140](../proposed/0140_flux3_autoencoder_precision.md) (autoencoder precision),
 [0141](../proposed/0141_low_memory_autoencoder_decode.md) (low-memory decode),
-[0142](../proposed/0142_flux3_lora_adapters.md) (LoRA),
+[0142](0142_flux3_lora_adapters.md) (LoRA, completed),
 [0143](../proposed/0143_flux3_transformer_numeric_fixture.md) (numeric fixture),
 [0144](../proposed/0144_flux3_slow_test_reference_image.md) (slow-test reference image),
 [0145](../proposed/0145_flux3_step_speed.md) (step speed),

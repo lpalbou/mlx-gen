@@ -25,6 +25,7 @@ import mlx.core as mx
 
 from mflux.models.common.lora.mapping.lora_loader import LoRAApplicationError
 from mflux.models.common.lora.mapping.lora_mapping import LoRAMapping, LoRATarget
+from mflux.models.common.lora.mapping.lora_transforms import LoraTransforms
 
 
 class MiniMaxH3LoRAMapping(LoRAMapping):
@@ -163,8 +164,7 @@ class MiniMaxH3LoRAMapping(LoRAMapping):
             raise LoRAApplicationError(
                 f"A fused MiniMax-H3 SwiGLU LoRA up-projection needs an even row count, got {rows}."
             )
-        half = rows // 2
-        return mx.concatenate([tensor[half:], tensor[:half]], axis=0)
+        return LoraTransforms.swap_row_halves(tensor)
 
     @staticmethod
     def normalize_state_dict(weights: dict[str, mx.array], transformer=None) -> dict[str, mx.array]:

@@ -73,8 +73,10 @@ Current deliberate boundaries:
 - `AbstractFramework/qwen-image-2512-8bit` latent img2img is not validated yet.
 - Distilled FLUX.2 Klein LoRA support is not promoted as a general public surface. The exact
   current FLUX.2 claim is the three rows listed above and nothing broader.
-- SeedVR2, FIBO, Bonsai, and FLUX.3 Image Klein are not public LoRA families today: FLUX.3 rows
-  report `lora_status: "unsupported"` and LoRA options are refused before loading weights.
+- FLUX.3 Image Klein loads plain LoRA adapters on every route, and its rows report
+  `lora_status: "mapped-unvalidated"`: no FLUX.3 row is validated. See
+  [FLUX.3 Image Klein LoRA](#flux3-image-klein-lora).
+- SeedVR2, FIBO, and Bonsai are not public LoRA families.
 
 ## Published Proof Bundles
 
@@ -299,6 +301,25 @@ Turbo file alongside yours. The scale rule (metadata `alpha`, kohya `.alpha`, or
 when a PEFT file carries neither) and the one refused layout (DiffSynth-Studio's interleaved fused
 QKV) are documented in [MiniMax-H3: Adapters](minimax-h3.md#adapters), with the character-adapter
 evidence clips.
+
+## FLUX.3 Image Klein LoRA
+
+FLUX.3 Image Klein loads plain LoRA adapters for its transformer on both checkpoints, in bfloat16,
+with `-q` at load and on a prepared package; several files stack. It reads two key layouts:
+Diffusers / PEFT names (`transformer.single_transformer_blocks.0.attn.to_q.lora_A.weight`) and
+Black Forest Labs / ai-toolkit / ComfyUI names
+(`diffusion_model.single_blocks.0.q_proj.lora_down.weight`). Each file is applied at
+`scale x alpha / rank`, with alpha from per-layer `.alpha` tensors or, without them, from the PEFT
+`lora_alpha` in the file's metadata. Run an adapter trained on the base checkpoint on the distilled
+one.
+
+FLUX.3 checks every file strictly: a key that matches no layer is refused, and so are few-step
+adapters with their own output heads and schedule, distillation extracts, LoKr and DoRA adapters,
+the flat kohya layout, an adapter for the target-timestep embedder on the base checkpoint, and PEFT
+files that use `alpha_pattern`, `rank_pattern`, rsLoRA or DoRA. A refused file changes nothing.
+Adapters are applied at run time only: `mlxgen prepare --lora-paths` is refused, and a model with
+adapters loaded cannot be saved. The rules, the messages and an example are in
+[FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
 
 ## Wan Video LoRA
 

@@ -1,7 +1,8 @@
 # FLUX.3 Image Klein
 
 Open this file to generate or edit with FLUX.3 Image Klein (family `flux3`, mlx-gen 0.41.0 or
-newer): checkpoints, access, captions, editing rules, quantization, costs and refusals.
+newer): checkpoints, access, captions, editing rules, quantization, LoRA adapters, costs and
+refusals.
 
 ## Checkpoints
 
@@ -13,8 +14,9 @@ newer): checkpoints, access, captions, editing rules, quantization, costs and re
 - Use the distilled checkpoint for generation and editing; the base one is slower (two transformer
   passes per step when guidance is on).
 - Routes: `flux3.text`, `flux3.edit` (exactly one image), `flux3.multi-reference` (2 to 10), all
-  handler `flux3.generate`. No latent, masked, reframe or outpaint route; no LoRA
-  (`lora_status: "unsupported"`). Distilled rows publish `supports_guidance: false`.
+  handler `flux3.generate`. No latent, masked, reframe or outpaint route. Every row publishes
+  `supports_lora: true` and `lora_status: "mapped-unvalidated"` (no validated adapter). Distilled
+  rows publish `supports_guidance: false`.
 - Sizes: positive multiples of 16; default `1024x1024`. At least 2 steps. Base guidance is at least
   `1.0` (`1.0` runs without classifier-free guidance and takes no negative prompt).
 - Identity: a model is FLUX.3 only when its name resolves to one of the two entries above (alias,
@@ -87,20 +89,53 @@ options win. The size is not restored: repeat `--width` / `--height` if the run 
 
 ## Quantization and packages
 
-- `-q 3|4|5|6|8` at load on the official repository. MLX-Gen publishes no FLUX.3 package.
+- `-q 3|4|5|6|8` at load on the official repository. MLX-Gen publishes no FLUX.3 package. `-q`
+  quantizes the transformer's linear layers and the text encoder's linear layers and token
+  embedding; the autoencoder (float32 in the release) is converted to bfloat16 and never quantized.
 - `mlxgen prepare --model "black-forest-labs/flux-3-image-klein" -q 8 --path "./flux-3-image-klein-8bit"`
   writes `transformer/`, `text_encoder/` (32 layers and tokenizer files), `vae/`, `README.md`
   (base model: the official repository), `NOTICE.md`, `LICENSE.md` and `text_encoder/LICENSE`
   (9.2 GB at 8-bit). It checks for both license files before any weight is downloaded or loaded,
   fetches them into an empty cache, and refuses a folder without them (`'<folder>' lacks
   LICENSE.md and text_encoder/LICENSE, ...`; fix with `mlxgen download`). Run the package without
-  `-q`. A folder not named after its checkpoint needs `--base-model flux3-image-klein` or
+  `-q`: it loads at the widths stored in its tensors, and a different `-q` is ignored with a
+  warning. A folder not named after its checkpoint needs `--base-model flux3-image-klein` or
   `--base-model flux3-image-klein-base`.
 - At load, weights of the other checkpoint kind, or a component with missing or foreign tensors
   (`The FLUX.3 Image Klein <component> weights at '<path>' do not match the model: ...`), are
   refused: exit status 1, and a `failed` event under `--json-events`. Download or prepare again.
 - Distributing a package means keeping `LICENSE.md`, `text_encoder/LICENSE` and `NOTICE.md` with it
   and implying no endorsement by Black Forest Labs.
+
+## LoRA adapters
+
+Plain LoRA files for the transformer load at run time on both checkpoints, on every route, in
+bfloat16, with `-q` and on a prepared package. Several files stack; one scale per file (1.0 when
+omitted). Generation never downloads adapters: `mlxgen download --model "<OWNER/LORA_REPO>"
+--all-files` first.
+
+```sh
+mlxgen generate --model "black-forest-labs/flux-3-image-klein" -q 8 --prompt-file "<caption.txt>" \
+  --lora-paths "<OWNER/LORA_REPO>:<FILE.safetensors>" --lora-scales 0.8 \
+  --seed 7 --steps 16 --width 1024 --height 1024 --metadata --output "<WITH_LORA.png>"
+```
+
+- Status is `mapped-unvalidated`: say so to the user, and judge the adapter by the same seed with
+  and without it.
+- Run an adapter trained on the base checkpoint on the distilled one (Black Forest Labs builds base
+  for LoRA training and distilled for generation).
+- Layouts read: Diffusers / PEFT (`transformer.single_transformer_blocks.0.attn.to_q.lora_A.weight`)
+  and Black Forest Labs / ai-toolkit / ComfyUI (`diffusion_model.single_blocks.0.q_proj.lora_down.weight`).
+- Strength is `scale x alpha / rank`, alpha from per-layer `.alpha` tensors, else from the PEFT
+  `lora_alpha` in the file metadata, else 1.
+- Refused, exit status 1, message `LoRA file <path> ...`, nothing applied: keys that match no layer,
+  few-step adapters with their own output heads and schedule, distillation extracts (use the
+  distilled model), LoKr / DoRA, the flat kohya layout (`lora_unet_...`), a target-timestep
+  embedder adapter on base (run it on `flux3-image-klein`), PEFT `alpha_pattern` / `rank_pattern` /
+  `use_rslora` / `use_dora`. Do not retry the same file: tell the user why it was refused.
+- Run time only: `mlxgen prepare --lora-paths` is refused, and a model with adapters loaded cannot
+  be saved. The sidecar records `lora_paths`, `lora_scales` and `lora_application_reports`; `-C`
+  applies them again.
 
 ## Cost (Apple M5 Max, 128 GB, MLX 0.32.5; whole process, load included; peak physical footprint)
 
@@ -134,6 +169,7 @@ from mflux.models.common.config import ModelConfig
 from mflux.models.flux3.variants import Flux3Klein
 
 model = Flux3Klein(quantize=8, model_config=ModelConfig.flux3_image_klein())
+# With adapters: Flux3Klein(..., lora_paths=["<FILE.safetensors>"], lora_scales=[0.8])
 image = model.generate_image(
     seed=7, prompt=Path("<caption.txt>").read_text(), num_inference_steps=16, width=1024, height=1024,
 )
@@ -143,7 +179,7 @@ edited = model.generate_image(seed=7, prompt=Path("<edit_caption.txt>").read_tex
 
 `generate_image(seed, prompt, num_inference_steps=None, height=None, width=None, guidance=None,
 image_paths=None, negative_prompt=None)` returns a `GeneratedImage`; refused requests raise
-`ValueError` before work starts; a non-FLUX.3 config or mismatched weights raise `ModelConfigError`
+`ValueError` before work starts, a refused adapter file `LoRAApplicationError` (a `ValueError`); a non-FLUX.3 config or mismatched weights raise `ModelConfigError`
 (a `ValueError`). `ModelConfig.flux3_image_klein_base()` selects the base checkpoint;
 `model_path=` a prepared package. `load_generation_model(model=..., image_count=...)` resolves to
 runtime `flux3.klein`.
@@ -164,12 +200,15 @@ runtime `flux3.klein`.
 | `--scheduler` other than the default | `FLUX.3 Image Klein samples with one schedule` | drop it |
 | `--canvas-policy exact-resize` | `FLUX.3 Image Klein follows the first reference's canvas` | drop it |
 | `flux-3-image-klein-pup` or a FLUX.3 Dev name | `... is the FLUX.3 Image Klein prompt upsampler` / `... names FLUX.3 Dev` | use `flux3-image-klein` or `-base` |
-| `--lora-paths`, `--image-strength`, `--i2i-mode latent`, `--mask-path`, `--reframe-padding`, `--outpaint-padding` | `... is only supported for ...` / `FLUX.3 does not support latent image-to-image generation.` | not available on FLUX.3; use FLUX.2 Klein or Qwen Image Edit for those modes |
+| `--lora-style` | `--lora-style selects a FLUX.1 in-context adapter` | pass the adapter file with `--lora-paths` |
+| `--lora-scales` without `--lora-paths` | `--lora-scales requires --lora-paths.` | add the paths, one scale each |
+| `--image-strength`, `--i2i-mode latent`, `--mask-path`, `--reframe-padding`, `--outpaint-padding` | `... is only supported for ...` / `FLUX.3 does not support latent image-to-image generation.` | not available on FLUX.3; use FLUX.2 Klein or Qwen Image Edit for those modes |
 
 `mlxgen-generate-flux3` run directly also refuses a model that is not FLUX.3
 (`'<model>' is not a FLUX.3 Image Klein model. ...`).
 
 On a version before 0.41.0, a FLUX.3 name is read as FLUX.2 by `capabilities` and as FLUX.1 by
-`prepare`: upgrade. The prompt upsampler, LoRA, masked edits and FLUX.3 Video are not available.
+`prepare`: upgrade. The prompt upsampler, adapters other than plain LoRA, masked edits and FLUX.3
+Video are not available.
 
 Source doc: <https://raw.githubusercontent.com/lpalbou/mlx-gen/main/docs/flux3.md>

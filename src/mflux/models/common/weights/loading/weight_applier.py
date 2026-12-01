@@ -1,8 +1,11 @@
 import inspect
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import mlx.nn as nn
+from mlx.utils import tree_flatten
 
+from mflux.cli.defaults import defaults as ui_defaults
 from mflux.models.common.resolution.quantization_resolution import QuantizationResolution
 from mflux.models.common.weights.loading.loaded_weights import LoadedWeights
 from mflux.models.common.weights.loading.weight_definition import ComponentDefinition
@@ -12,6 +15,8 @@ if TYPE_CHECKING:
 
 
 class WeightApplier:
+    STORED_GROUP_SIZES = (32, 64, 128)
+
     @staticmethod
     def quantization_predicate_for_bits(quantization_predicate, bits: int | None):
         if quantization_predicate is None:
@@ -40,6 +45,45 @@ class WeightApplier:
             quantization_predicate = weight_definition.quantization_predicate
 
         return WeightApplier.quantization_predicate_for_bits(quantization_predicate, bits)
+
+    @staticmethod
+    def stored_width_predicate(weights: LoadedWeights, component_of: Callable[[str], str | None]):
+        # A prepared package is rebuilt at the widths its own tensors hold, read from their shapes, whatever the
+        # current quantization policy says. `component_of` names the component a module path belongs to.
+        stored: dict[str, dict[str, tuple]] = {}
+
+        def predicate(path: str, module, bits: int | None = None):
+            if not hasattr(module, "to_quantized"):
+                return False
+            component = component_of(path)
+            if component not in stored:
+                stored[component] = WeightApplier._stored_quantized_shapes(weights.components.get(component))
+            shapes = stored[component].get(path)
+            if shapes is None:
+                return False
+            return WeightApplier.stored_width(f"{component}.{path}", tuple(module.weight.shape), *shapes)
+
+        return predicate
+
+    @staticmethod
+    def stored_width(name: str, float_shape: tuple, packed_shape: tuple | None, scales_shape: tuple) -> dict:
+        # Packed uint32 columns hold `inputs * bits / 32` values per row; the scales hold one column per group.
+        inputs = float_shape[-1]
+        if packed_shape is not None and scales_shape[-1] and not inputs % scales_shape[-1]:
+            bits, remainder = divmod(packed_shape[-1] * 32, inputs)
+            group_size = inputs // scales_shape[-1]
+            if (
+                not remainder
+                and bits in ui_defaults.QUANTIZE_CHOICES
+                and group_size in WeightApplier.STORED_GROUP_SIZES
+                and packed_shape[:-1] == float_shape[:-1] == scales_shape[:-1]
+            ):
+                return {"bits": bits, "group_size": group_size}
+        raise ValueError(
+            f"The stored tensor {name}.weight (shape {packed_shape}, scales {scales_shape}) fits no supported "
+            f"quantization width ({', '.join(map(str, sorted(ui_defaults.QUANTIZE_CHOICES)))} bits) for a module of shape "
+            f"{float_shape}. The package is damaged or was written for another model; prepare it again."
+        )
 
     @staticmethod
     def apply_and_quantize_single(
@@ -143,3 +187,12 @@ class WeightApplier:
             if component and component.skip_quantization:
                 continue
             nn.quantize(model, class_predicate=quantization_predicate, bits=bits)
+
+    @staticmethod
+    def _stored_quantized_shapes(component_weights: dict | None) -> dict[str, tuple]:
+        shapes = {key: tuple(value.shape) for key, value in tree_flatten(component_weights or {})}
+        return {
+            key[: -len(".scales")]: (shapes.get(key[: -len(".scales")] + ".weight"), value)
+            for key, value in shapes.items()
+            if key.endswith(".scales")
+        }

@@ -176,7 +176,6 @@ class _Tiny:
     @staticmethod
     def install(monkeypatch) -> None:
         def fake_init(model, model_config, quantize, model_path=None, lora_paths=None, lora_scales=None):
-            Flux3Initializer.refuse_lora(lora_paths, lora_scales)
             model.prompt_cache = {}
             model.root_path = None
             model.model_config = model_config
@@ -187,8 +186,8 @@ class _Tiny:
             model.transformer = _RecordingTransformer(flow_map=model_config.transformer_overrides["flow_map"])
             model.text_encoder = _TinyTextEncoder()
             model.bits = None
-            model.lora_paths = None
-            model.lora_scales = None
+            model.lora_paths = list(lora_paths or [])
+            model.lora_scales = list(lora_scales or [])
 
         monkeypatch.setattr(Flux3Initializer, "init", staticmethod(fake_init))
 
@@ -529,13 +528,13 @@ def test_distilled_accepts_guidance_one():
 
 
 @pytest.mark.fast
-def test_lora_is_refused_before_any_weight_loads(monkeypatch):
+def test_a_missing_lora_file_is_refused_before_any_weight_loads(monkeypatch):
     def no_load(*args, **kwargs):
         raise AssertionError("weights were loaded")
 
     monkeypatch.setattr(WeightLoader, "load", staticmethod(no_load))
 
-    with pytest.raises(ValueError, match="LoRA"):
+    with pytest.raises((ValueError, FileNotFoundError), match="style.safetensors"):
         Flux3Klein(model_config=ModelConfig.flux3_image_klein(), lora_paths=["style.safetensors"])
 
 

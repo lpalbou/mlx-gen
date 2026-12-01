@@ -273,20 +273,25 @@ def test_download_patterns_for_flux3_are_the_flux3_ones(model):
 
 
 @pytest.mark.fast
-def test_router_refuses_lora_on_flux3(capsys):
-    with pytest.raises(SystemExit):
-        mlx_gen._resolve_invocation(
-            [
-                "--model",
-                "black-forest-labs/flux-3-image-klein",
-                "--prompt",
-                "a lighthouse",
-                "--lora-paths",
-                "adapter.safetensors",
-            ]
-        )
+@pytest.mark.parametrize(
+    "model", ["black-forest-labs/flux-3-image-klein", "AbstractFramework/flux-3-image-klein-base-8bit"]
+)
+def test_router_forwards_lora_to_the_flux3_command(model):
+    invocation = mlx_gen._resolve_invocation(
+        [
+            "--model",
+            model,
+            "--prompt",
+            "a lighthouse",
+            "--lora-paths",
+            "adapter.safetensors",
+            "--lora-scales",
+            "0.75",
+        ]
+    )
 
-    assert "LoRA" in capsys.readouterr().err
+    assert invocation.target_name == "mlxgen-generate-flux3"
+    assert invocation.argv[-4:] == ["--lora-paths", "adapter.safetensors", "--lora-scales", "0.75"]
 
 
 @pytest.mark.fast
@@ -301,9 +306,45 @@ def test_lora_with_flux3_text_in_its_name_is_accepted_on_other_families(model, l
 
 
 @pytest.mark.fast
-def test_lora_compatibility_names_no_class_for_flux3_and_keeps_the_klein_rows():
-    assert LoRACompatibility._model_class("black-forest-labs/flux-3-image-klein-base") is None
+@pytest.mark.parametrize("model", FLUX3_NAMES)
+def test_lora_compatibility_puts_every_flux3_name_in_one_class(model):
+    model_config = ModelConfig.from_name(model)
+
+    assert LoRACompatibility._model_class(model_config.model_name) == "flux3-klein"
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("model", ["flux3-image-klein", "flux3-image-klein-base"])
+@pytest.mark.parametrize(
+    "lora_path",
+    [
+        "black-forest-labs/flux-3-image-klein-base",
+        "black-forest-labs/flux-3-image-klein",
+        "ausboss/FLUX-3-Image-Klein-Outpaint-LoRA",
+        "/loras/flux-3-image-klein-outpaint.safetensors",
+    ],
+)
+def test_adapters_declared_for_either_flux3_checkpoint_are_accepted_on_both(model, lora_path):
+    LoRACompatibility.validate_for_model_config(
+        model_config=ModelConfig.from_name(model), selected_model=model, lora_paths=[lora_path]
+    )
+
+
+@pytest.mark.fast
+def test_lora_compatibility_keeps_flux2_and_flux3_adapters_apart():
     assert LoRACompatibility._model_class("black-forest-labs/FLUX.2-klein-base-4B") == "flux2-klein-4b"
+    with pytest.raises(LoRAApplicationError, match="not compatible"):
+        LoRACompatibility.validate_for_model_config(
+            model_config=ModelConfig.flux3_image_klein(),
+            selected_model="flux3-image-klein",
+            lora_paths=["black-forest-labs/FLUX.2-klein-base-4B"],
+        )
+    with pytest.raises(LoRAApplicationError, match="not compatible"):
+        LoRACompatibility.validate_for_model_config(
+            model_config=ModelConfig.flux2_klein_4b(),
+            selected_model="flux2-klein-4b",
+            lora_paths=["ausboss/FLUX-3-Image-Klein-Outpaint-LoRA"],
+        )
     with pytest.raises(LoRAApplicationError, match="not compatible"):
         LoRACompatibility.validate_for_model_config(
             model_config=ModelConfig.flux2_klein_4b(),

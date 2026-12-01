@@ -156,6 +156,8 @@ class LoRACompatibility:
             return None
         normalized = ConfigResolution.identifying_name(model_name).lower()
         checks = (
+            # Base and distilled share one class: adapters trained on base are run on the distilled model.
+            ("flux-3-image-klein", "flux3-klein"),
             ("black-forest-labs/flux.2-dev", "flux2-dev"),
             ("flux.2-dev", "flux2-dev"),
             ("baidu/ernie-image-turbo", "ernie-image"),

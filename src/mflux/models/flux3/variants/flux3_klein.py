@@ -9,6 +9,7 @@ from mlx import nn
 from mflux.cli.defaults import defaults as ui_defaults
 from mflux.models.common.config.config import Config
 from mflux.models.common.config.model_config import ModelConfig
+from mflux.models.common.lora.mapping.lora_loader import LoRALoader
 from mflux.models.common.schedulers.flow_match_euler_discrete_scheduler import FlowMatchEulerDiscreteScheduler
 from mflux.models.common.weights.saving.model_saver import ModelSaver
 from mflux.models.flux2.model.flux2_text_encoder.qwen3_text_encoder import Qwen3TextEncoder
@@ -147,10 +148,11 @@ class Flux3Klein(nn.Module):
                 prompt=prompt,
                 negative_prompt=(negative_prompt or "") if uses_cfg else None,
                 quantization=self.bits,
-                lora_paths=None,
-                lora_scales=None,
+                lora_paths=self.lora_paths,
+                lora_scales=self.lora_scales,
                 image_paths=image_paths,
                 generation_time=timer.elapsed_seconds(),
+                extra_metadata=LoRALoader.extra_metadata_for_model(self),
             )
             if crop_box is not None:
                 image.image = image.image.crop(crop_box)
@@ -162,6 +164,11 @@ class Flux3Klein(nn.Module):
         return image
 
     def save_model(self, base_path: str) -> None:
+        if self.lora_paths:
+            raise ValueError(
+                "A FLUX.3 Image Klein model with adapters loaded cannot be saved: save the model without adapters, "
+                "then load the adapters at run time with lora_paths (--lora-paths)."
+            )
         # A package redistributes the weights, so it carries the licenses they come under.
         Flux3Initializer.require_licenses(self.root_path, self.model_config)
         ModelSaver.save_model(

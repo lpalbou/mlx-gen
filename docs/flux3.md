@@ -2,7 +2,8 @@
 
 MLX-Gen runs Black Forest Labs' FLUX.3 Image Klein natively on Apple Silicon, from mlx-gen 0.41.0.
 One model generates an image from a scene caption and edits with one to ten reference images. Use
-this page for access, prompting, sizing, editing, quantization, memory and current limits; use
+this page for access, prompting, sizing, editing, quantization, adapters, memory and current
+limits; use
 [API and CLI](api.md) for the command surface shared with the other families,
 [Model management](model-management.md) for the download and prepare contract, and
 [Architecture](architecture.md) for how the model families fit together.
@@ -14,6 +15,8 @@ this page for access, prompting, sizing, editing, quantization, memory and curre
   `flux3.edit`): the result comes back at the size of the input unless you give a size.
 - **Generation from two to ten reference images** (`image-to-image`, `multi-reference` mode,
   capability `flux3.multi-reference`).
+- **LoRA adapters** at run time on every route and both checkpoints (see
+  [Adapters (LoRA)](#adapters-lora)).
 - **Two checkpoints** that share one architecture:
 
 | Alias | Repository | Kind | Default `--steps` | Guidance | Negative prompt |
@@ -208,6 +211,14 @@ mlxgen generate --model ./flux-3-image-klein-8bit --prompt-file caption.txt \
   --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
 ```
 
+`-q` quantizes the linear layers of the transformer, and the linear layers and the token embedding
+of the text encoder. The autoencoder is never quantized: released in float32, it is converted to
+bfloat16 and kept at bfloat16 at every `-q` setting.
+
+A prepared package loads at the widths stored in its own tensors, so it runs without `-q`; a `-q`
+that differs from the package's width is ignored with the warning
+`Model is pre-quantized at 8-bit. Ignoring -q 4 flag.`
+
 A prepared package holds:
 
 - `transformer/`, `text_encoder/` (the 32 language-model layers the model reads, with the
@@ -215,8 +226,9 @@ A prepared package holds:
 - `README.md`, a model card that names the official repository as its base model and states the
   FLUX Kommunity License terms;
 - `NOTICE.md`, the license's attribution notice, a statement of how the weight files were modified
-  (converted, the text encoder cut to the layers the model reads, and quantized when `-q` was
-  given) and with which mlx-gen version, a statement that the rights to use the model are granted
+  (converted, the text encoder cut to the layers the model reads, the autoencoder converted from
+  float32 to bfloat16, and the transformer and text encoder quantized when `-q` was given) and with
+  which mlx-gen version, a statement that the rights to use the model are granted
   by Black Forest Labs directly to each recipient under the license, and a statement that the text
   encoder is under the Apache License 2.0;
 - `LICENSE.md`, a copy of the FLUX Kommunity License from the source;
@@ -310,6 +322,89 @@ so previews use the `madebyollin/taef2` tiny decoder when it is downloaded and t
 otherwise; see [Generation previews](previews.md). The final image is always decoded with the full
 autoencoder.
 
+## Adapters (LoRA)
+
+Both checkpoints take plain LoRA adapters for the transformer at run time, on every route: in
+bfloat16, with `-q` at load, and on a prepared package. Pass the files with `--lora-paths` and one
+scale per file with `--lora-scales` (1.0 for every file when omitted). Several files stack on the
+same layers:
+
+```sh
+mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --prompt-file caption.txt \
+  --lora-paths loras/watercolor.safetensors loras/film-grain.safetensors --lora-scales 0.8 0.5 \
+  --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse-watercolor.png
+```
+
+A path is a local `.safetensors` file or a downloaded adapter written `owner/repo:file.safetensors`;
+generation does not download adapters (see [LoRA](lora.md#download-adapters-explicitly)). Adapter
+matrices are applied in bfloat16, the precision the model runs at.
+
+Every FLUX.3 capability row reports `supports_lora: true` and `lora_status: "mapped-unvalidated"`,
+with `lora_validation_profile: null`: adapters load through a strict key mapping, and no FLUX.3 row
+carries a validation record. Judge an adapter by comparing the same seed with and without it.
+
+**Which checkpoint.** Black Forest Labs publishes the base checkpoint for fine-tuning and LoRA
+training and the distilled checkpoint for generation and editing (see the model cards linked in
+[Access And License](#access-and-license)). Run an adapter trained on the base checkpoint on the
+distilled one; MLX-Gen accepts it on either. An adapter whose cached model card names a base model
+of another family is refused before loading (see [LoRA](lora.md#adapter-compatibility)).
+
+**Key layouts.** Two layouts are read, each with `lora_A` / `lora_B` or `lora_down` / `lora_up`
+names:
+
+| Layout | Example key |
+| --- | --- |
+| Diffusers / PEFT names | `transformer.single_transformer_blocks.0.attn.to_q.lora_A.weight` |
+| Black Forest Labs / ai-toolkit / ComfyUI names | `diffusion_model.single_blocks.0.q_proj.lora_down.weight` |
+
+Before a key is matched, at most one of `base_model.model.model.`, `base_model.model.`,
+`lora_unet.` and `lora_transformer.` is removed from its start, then at most one of `transformer.`
+and `diffusion_model.`; nothing else is removed. One adapter name may sit between `lora_A` /
+`lora_B` and `.weight` (as in `lora_A.default.weight`). Every key must name exactly one matrix of
+one transformer layer: a key that matches no layer (an adapter for the text encoder, for example),
+two keys for the same matrix, and a down matrix without its up matrix are refused.
+
+**Strength.** Each file's matrices are applied at `scale x alpha / rank`:
+
+- When the file holds per-layer `.alpha` tensors, each layer uses its own alpha (one finite
+  positive number); a layer without one uses a factor of 1, and the file's metadata is not read.
+- Otherwise the PEFT configuration stored in the file's `lora_adapter_metadata` decides: its
+  `lora_alpha` divided by the rank of the matrices. The configuration is read from its entries
+  prefixed `transformer.` when it has any, otherwise from its unprefixed entries. A declared `r`
+  must equal that rank, and a `lora_alpha` needs one rank for all layers. Without `lora_alpha` the
+  factor is 1.
+- Nothing else in the metadata sets the strength.
+
+For example, a rank-16 PEFT file with `lora_alpha` 32 at `--lora-scales 0.5` changes each layer by
+`0.5 x 32 / 16 = 1.0` times its low-rank product.
+
+**Refused files.** The kind of a file, its metadata and its tensor types are checked before any
+model weight loads; its keys are matched once the model is loaded, and every file is checked before
+the first layer changes. A refused file changes nothing, and the command ends with the message and
+exit status 1 (a `failed` event under `--json-events`). Each message starts with
+`LoRA file <path>`:
+
+| File | Reason given |
+| --- | --- |
+| a few-step adapter that carries its own output heads and schedule | `it is a few-step adapter with its own output heads and schedule, not a plain LoRA; it cannot be loaded with --lora-paths` |
+| a distillation extract (the difference between the distilled and base weights) | `it is a distillation extract: use the distilled model flux3-image-klein instead` |
+| a LoKr or DoRA adapter | `LoKr / DoRA adapters are not supported` |
+| the flat kohya layout (keys that start with `lora_unet_` or `lora_transformer_`) | `the flat kohya layout is not supported for FLUX.3; re-export with dotted names` |
+| an adapter for the target-timestep embedder, on the base checkpoint | `it adapts the target-time embedder of the distilled model, which flux3-image-klein-base does not have; run it on flux3-image-klein` |
+| a PEFT file with `alpha_pattern`, `rank_pattern`, `use_rslora` or `use_dora` | `... sets a different alpha for some layers (alpha_pattern in lora_adapter_metadata), which is not supported.` and the like for each setting |
+| a matrix of another type than F16, BF16 or F32 (F64, for example) | `... is of type F64; the matrices of a FLUX.3 LoRA are of type F16, BF16 or F32` |
+| keys that match no layer | `... key(s) match no layer of this model: ...` followed by the two layouts read |
+
+**Packages and saving.** Adapters are applied at run time only. `mlxgen prepare --lora-paths` is
+refused, and a model with adapters loaded cannot be saved (`save_model` raises
+`A FLUX.3 Image Klein model with adapters loaded cannot be saved: ...`). Prepare the package
+without adapters, then pass them when you generate.
+
+**Metadata.** `--metadata` records `lora_paths`, the `lora_scales` you gave, and for each file how
+many keys matched and how many layers it changed (`lora_application_reports`,
+`lora_applied_file_count`, `lora_applied_target_count`). A replay with `-C` applies the recorded
+adapters at the recorded scales.
+
 ## Python
 
 One loaded instance serves text-to-image and editing:
@@ -334,10 +429,13 @@ edited.save("edit.png")
 `generate_image(seed, prompt, num_inference_steps=None, height=None, width=None, guidance=None,
 image_paths=None, negative_prompt=None)` returns a `GeneratedImage`. Use
 `ModelConfig.flux3_image_klein_base()` for the base checkpoint, and `model_path=...` for a prepared
-package. Missing model files raise `DownloadRequiredError` with the download command. A request the
-model refuses (guidance, negative prompt, size, step count, number of references, LoRA) raises
-`ValueError` before any work starts. A model configuration that is not FLUX.3, and weights that do
-not match the model, raise `ModelConfigError` (a `ValueError`).
+package. Adapters are constructor arguments, applied for the life of the instance:
+`Flux3Klein(quantize=8, model_config=ModelConfig.flux3_image_klein(),
+lora_paths=["loras/watercolor.safetensors"], lora_scales=[0.8])`. Missing model files raise
+`DownloadRequiredError` with the download command. A request the model refuses (guidance, negative
+prompt, size, step count, number of references) raises `ValueError` before any work starts; a
+refused adapter file raises `LoRAApplicationError` (a `ValueError`). A model configuration that is
+not FLUX.3, and weights that do not match the model, raise `ModelConfigError` (a `ValueError`).
 
 The route-resolved runtime knows the family as well: `load_generation_model(model=...,
 image_count=...)` and `resolve_generation_runtime(...)` resolve FLUX.3 names to handler
@@ -354,7 +452,9 @@ mlxgen generate -C edit.metadata.json --output edit-again.png
 ```
 
 The replay restores the recorded model, prompt, negative prompt, seed, steps, guidance,
-quantization and reference images; any option you give on the command line wins over the record.
+quantization, reference images and adapters with their scales; any option you give on the command
+line wins over the record, except `--lora-paths` and `--lora-scales`, which add to the recorded
+adapters.
 The size is not restored: give `--width` and `--height` again when the run used a size other than
 the default. For a one-reference edit, the size its metadata records is accepted as is (see
 [Editing With Reference Images](#editing-with-reference-images)).
@@ -379,7 +479,8 @@ those of `mlxgen generate`:
 | a scale-factor size such as `2x` without a reference | `A scale factor such as 2x sizes the output from the first reference image: give --image-paths, or --width and --height in pixels.` |
 | `--scheduler` other than the default | `FLUX.3 Image Klein samples with one schedule (flow_match_euler_discrete); drop --scheduler.` |
 | `--canvas-policy exact-resize` | `FLUX.3 Image Klein follows the first reference's canvas, or --width and --height when given; drop --canvas-policy.` |
-| `--lora-paths` / `--lora-scales` | `--lora-paths/--lora-scales are only supported for model families and task modes with an MLX-Gen LoRA mapping.` |
+| `--lora-scales` without `--lora-paths` | `--lora-scales requires --lora-paths.` |
+| `--lora-style` | `--lora-style selects a FLUX.1 in-context adapter and does not apply to FLUX.3 Image Klein; give the adapter file with --lora-paths.` |
 | `--image-strength` | `--image-strength is only supported for latent image-to-image mode.` |
 | `--i2i-mode latent` | `FLUX.3 does not support latent image-to-image generation.` |
 | `--mask-path` | `--mask-path is only supported for image-to-image modes with mask support.` |
@@ -395,12 +496,17 @@ checkpoint reads
 `The distilled FLUX.3 Image Klein takes no negative prompt; use flux3-image-klein-base for one.`; and
 a model that is not FLUX.3 is refused, for example
 `'black-forest-labs/FLUX.2-klein-4B' is not a FLUX.3 Image Klein model. Use 'flux3-image-klein' or 'flux3-image-klein-base' (for a local folder: --base-model flux3-image-klein).`
-It has no LoRA, strength, mask, reframe or outpaint options.
+It has no strength, mask, reframe or outpaint options.
+
+Adapter files that cannot be applied end the command with exit status 1; see
+[Adapters (LoRA)](#adapters-lora).
 
 ## Not Supported
 
 - The prompt upsampler: MLX-Gen encodes the caption you give.
-- LoRA adapters (`lora_status` is `unsupported` on every FLUX.3 row).
+- Adapters other than plain LoRA (LoKr, DoRA, few-step adapters with their own output heads and
+  schedule, distillation extracts), adapters for the text encoder, and adapters merged into a
+  prepared package.
 - A layout-box option: boxes are written in the caption.
 - Masked edits, strength-based image-to-image, reframe and outpaint.
 - Other schedules and canvas policies: FLUX.3 samples with one schedule, and the canvas follows the
@@ -419,5 +525,6 @@ prompt cache shared with FLUX.2 Klein (the eight most recent prompts of a loaded
 autoencoder is the FLUX.2 autoencoder, and sampling uses the shared flow-match scheduler with a
 constant shift of 6.93. The
 autoencoder encodes each reference image into tokens that the transformer reads beside the text and
-the image being generated, each reference at its own position layer. See
+the image being generated, each reference at its own position layer. Adapters go through the
+shared LoRA loader, with a FLUX.3 key mapping for the two layouts. See
 [Architecture](architecture.md#model-families) for how the families fit the router and runtime.

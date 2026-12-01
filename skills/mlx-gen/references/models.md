@@ -85,7 +85,7 @@ Z-Image combinations. Measure a small profile first.
   `flux3-image-klein-base`, `flux3-klein-base`, `flux-3-image-klein-base`). Gated, FLUX Kommunity
   License; about 20 GB each; no published MLX-Gen package (use `-q 8` or `prepare`).
 - Routes: `flux3.text`, `flux3.edit` (one image), `flux3.multi-reference` (2 to 10). No latent,
-  masked, reframe or outpaint route, no LoRA.
+  masked, reframe or outpaint route. Plain LoRA adapters load at run time (`mapped-unvalidated`).
 - Distilled: 16 steps, no guidance, no negative prompt. Base: 50 steps, guidance 3.5, negative
   prompt with guidance other than 1.0.
 - Needs a full scene caption; MLX-Gen runs no prompt upsampler. Details in [flux3.md](flux3.md).
