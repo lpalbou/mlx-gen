@@ -672,6 +672,27 @@ def test_flux2_klein_base4b_q8_outpaint_lora_status_is_exact():
     assert outpaint.lora_validation_profile == "lora_flux2_klein_base4b_q8_outpaint_2026_06_22"
 
 
+def test_flux3_klein_q8_lora_status_is_exact():
+    capabilities = mlxgen.get_model_capabilities(model="AbstractFramework/flux-3-image-klein-8bit")
+    rows = {capability.id: capability for capability in capabilities.capabilities}
+
+    assert rows["flux3.text"].lora_status == "validated"
+    assert rows["flux3.text"].lora_validation_profile == "lora_flux3_klein_q8_hammershoi_t2i_2026_12_01"
+    assert rows["flux3.edit"].lora_status == "validated"
+    assert rows["flux3.edit"].lora_validation_profile == "lora_flux3_klein_q8_relight_angles_edit_2026_12_01"
+    assert rows["flux3.multi-reference"].lora_status == "mapped-unvalidated"
+    assert rows["flux3.multi-reference"].lora_validation_profile is None
+    # The adapters ran on the 8-bit package only: the other packages and the source stay unvalidated.
+    for model in (
+        "AbstractFramework/flux-3-image-klein-4bit",
+        "AbstractFramework/flux-3-image-klein-bf16",
+        "black-forest-labs/flux-3-image-klein",
+        "AbstractFramework/flux-3-image-klein-base-8bit",
+    ):
+        for row in mlxgen.get_model_capabilities(model=model).capabilities:
+            assert (row.lora_status, row.lora_validation_profile) == ("mapped-unvalidated", None), (model, row.id)
+
+
 @pytest.mark.fast
 def test_flux2_outpaint_capability_publishes_the_fill_contract():
     # The defect this locks: `supports_outpaint: true, supports_lora: true` used to be the whole

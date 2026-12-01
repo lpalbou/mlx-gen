@@ -4,6 +4,8 @@ MLX-Gen runs Black Forest Labs' FLUX.3 Image Klein natively on Apple Silicon, fr
 One model generates an image from a scene caption and edits with one to ten reference images. Use
 this page for access, prompting, sizing, editing, quantization, adapters, memory and current
 limits; use
+[FLUX.3 Image Klein Quantization](flux3-quantization.md) for what each published package stores
+and how each width compares with the bfloat16 weights,
 [API and CLI](api.md) for the command surface shared with the other families,
 [Model management](model-management.md) for the download and prepare contract, and
 [Architecture](architecture.md) for how the model families fit together.
@@ -66,17 +68,20 @@ before you use or distribute the weights or their outputs.
 ## Quick Start
 
 The model reads its prompt from a full scene caption, so a caption file is the practical input.
-Write `caption.txt` (see [Prompting](#prompting)), then:
+Write `caption.txt` (see [Prompting](#prompting)). The 8-bit package of the distilled checkpoint is
+a 9.9 GB download and runs without `-q`; its repository is gated like the official one (accept the
+license on its page and sign in first):
 
 ```sh
-mlxgen generate --model black-forest-labs/flux-3-image-klein --prompt-file caption.txt \
+mlxgen download --model AbstractFramework/flux-3-image-klein-8bit
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --prompt-file caption.txt \
   --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png --metadata
 ```
 
-With 8-bit weights quantized at load, which lowers the peak from 30.7 GB to 23.3 GB at 39.1 dB
-from the bfloat16 image (see [Memory And Speed](#memory-and-speed)):
+The official repository runs the same model at bfloat16, or quantized at load with `-q`:
 
 ```sh
+mlxgen download --model black-forest-labs/flux-3-image-klein
 mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --prompt-file caption.txt \
   --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
 ```
@@ -84,7 +89,7 @@ mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --prompt-file 
 Inspect the routes first, without loading weights:
 
 ```sh
-mlxgen capabilities --model black-forest-labs/flux-3-image-klein
+mlxgen capabilities --model AbstractFramework/flux-3-image-klein-8bit
 ```
 
 ## Prompting
@@ -141,7 +146,7 @@ complete description of the result, with the change folded in.
 **One reference.**
 
 ```sh
-mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --image reference.png \
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --image reference.png \
   --prompt-file edit_caption.txt --seed 7 --steps 16 --output edit.png
 ```
 
@@ -161,7 +166,7 @@ grid, and gives the same canvas as passing no size.
 **Several references** (two to ten):
 
 ```sh
-mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --images first.png second.png \
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --images first.png second.png \
   --prompt-file combine_caption.txt --seed 7 --steps 16 --output combined.png
 ```
 
@@ -202,6 +207,20 @@ The distilled FLUX.3 Image Klein samples without classifier-free guidance: leave
 
 ## Quantization And Prepared Packages
 
+Three packages of the distilled checkpoint are published, each gated on its own page under the
+FLUX Kommunity License and loaded by mlx-gen 0.41.0 or later:
+
+| Package | `-q` | Transformer | Text encoder | Autoencoder | Weight files |
+| --- | --- | --- | --- | --- | ---: |
+| `AbstractFramework/flux-3-image-klein-8bit` | 8 | 8 bits | 8 bits | bfloat16 | 9.9 GB |
+| `AbstractFramework/flux-3-image-klein-4bit` | 4 | 6 bits | 4 bits | bfloat16 | 6.7 GB |
+| `AbstractFramework/flux-3-image-klein-bf16` | none | bfloat16 | bfloat16 | bfloat16 | 18.5 GB |
+
+The 8-bit package is the recommended one: its weights are closer to the bfloat16 weights than
+those of the 4-bit package. See
+[FLUX.3 Image Klein Quantization](flux3-quantization.md) for what each package stores, its peak
+memory, and how each width compares with the bfloat16 weights.
+
 Run either checkpoint with `-q 3`, `-q 4`, `-q 5`, `-q 6` or `-q 8` to quantize at load, or prepare a
 package once and run it without `-q`:
 
@@ -212,12 +231,14 @@ mlxgen generate --model ./flux-3-image-klein-8bit --prompt-file caption.txt \
 ```
 
 `-q` quantizes the linear layers of the transformer, and the linear layers and the token embedding
-of the text encoder. The autoencoder is never quantized: released in float32, it is converted to
-bfloat16 and kept at bfloat16 at every `-q` setting.
+of the text encoder. `-q 4` is a 6-bit transformer with a 4-bit text encoder; the other widths are
+uniform. The autoencoder is never quantized: released in float32, it is converted to bfloat16 and
+kept at bfloat16 at every `-q` setting.
 
-A prepared package loads at the widths stored in its own tensors, so it runs without `-q`; a `-q`
-that differs from the package's width is ignored with the warning
-`Model is pre-quantized at 8-bit. Ignoring -q 4 flag.`
+A quantized package (8-bit or 4-bit) loads at the widths stored in its own tensors, so it runs
+without `-q`; a `-q` that differs from the package's width is ignored with the warning
+`Model is pre-quantized at 8-bit. Ignoring -q 4 flag.` The bfloat16 package stores no quantization:
+with `-q` it is quantized at load, as the official repository is.
 
 A prepared package holds:
 
@@ -237,10 +258,10 @@ A prepared package holds:
 `mlxgen prepare` checks for `LICENSE.md` and `text_encoder/LICENSE` before any weight is downloaded
 or loaded. When the Hugging Face cache does not hold them, it fetches them from the official
 repository first; a local folder that lacks either is refused with a message that names the
-missing files, the `mlxgen download` command and the links to copy them from. The 8-bit package is
-9.2 GB on disk and took 6 s to prepare. A folder named after its checkpoint
-(`flux-3-image-klein-8bit`, `flux-3-image-klein-base-8bit`) is identified from its name; for any
-other folder name, add `--base-model flux3-image-klein` or `--base-model flux3-image-klein-base`.
+missing files, the `mlxgen download` command and the links to copy them from. Prepare each package
+into an empty folder. A folder named after its checkpoint (`flux-3-image-klein-8bit`,
+`flux-3-image-klein-base-8bit`) is identified from its name; for any other folder name, add
+`--base-model flux3-image-klein` or `--base-model flux3-image-klein-base`.
 
 When it loads a snapshot or a package, MLX-Gen checks the weights against the model:
 
@@ -256,50 +277,62 @@ also reported as a `failed` event.
 
 Publishing a package is a distribution under the license: keep `LICENSE.md`,
 `text_encoder/LICENSE` and `NOTICE.md` with it, and do not imply that Black Forest Labs endorses it.
-MLX-Gen publishes no FLUX.3 package: run the official repository with `-q`, or prepare a package as
-above.
+The published packages are `AbstractFramework/flux-3-image-klein-8bit`,
+`AbstractFramework/flux-3-image-klein-4bit` and `AbstractFramework/flux-3-image-klein-bf16`, all of
+the distilled checkpoint. No package of the base checkpoint is published: run
+`black-forest-labs/flux-3-image-klein-base` with `-q`, or prepare a package as above.
 
 ## Memory And Speed
 
 Measured on an Apple M5 Max with 128 GB of memory, macOS, MLX 0.32.5. One process per run; wall
 time is the whole process, model load included; peak memory is the peak physical footprint of the
-process reported by `/usr/bin/time -l`. Prompt: a 79-word scene caption, seed 7, 16 steps unless
-stated.
+process reported by `/usr/bin/time -l`. Every row runs a 114-word scene caption, or a 70-word edit
+caption for the edits, at seed 101. The distilled rows run 16 steps and are the median of three
+runs, with the lowest and highest peak; the base row is a single run. The distilled runs were made
+back to back, in series; the base run belongs to a faster series (see the step times under the
+table).
 
-| Run | Size | Wall time | Peak memory |
-| --- | --- | ---: | ---: |
-| distilled, bfloat16 | 1024 x 1024 | 63 s | 30.7 GB |
-| distilled, `-q 8` | 1024 x 1024 | 62 s | 23.3 GB |
-| distilled, `-q 8 --low-ram` (with step previews) | 1024 x 1024 | 75 s | 8.9 GB |
-| distilled, prepared 8-bit package | 1024 x 1024 | 52 s | 24.8 GB |
-| distilled, `-q 4` | 1024 x 1024 | 56 s | 19.7 GB |
-| distilled, `-q 8`, edit with one 500 x 380 reference | 500 x 380 | 21 s | 20.8 GB |
-| distilled, `-q 8 --low-ram`, same edit | 500 x 380 | 21 s | 8.7 GB |
-| distilled, `-q 8`, edit with two references (700 x 520 and 1300 x 667) | 688 x 512 | 83 s | 21.3 GB |
-| base, bfloat16, 50 steps, guidance 3.5 | 512 x 512 | 65 s | 27.5 GB |
-| base, `-q 8`, 30 steps, guidance 4, negative prompt | 512 x 512 | 41 s | 19.9 GB |
+| Run | Size | Wall time | Peak memory | Lowest to highest |
+| --- | --- | ---: | ---: | --- |
+| distilled, official repository, bfloat16 | 1024 x 1024 | 40 s | 32.6 GB | 31.49 to 32.57 GB |
+| distilled, bfloat16 package | 1024 x 1024 | 44 s | 32.6 GB | 31.69 to 32.61 GB |
+| distilled, bfloat16 package, `--low-ram` | 1024 x 1024 | 44 s | 12.6 GB | 12.58 to 12.63 GB |
+| distilled, 8-bit package | 1024 x 1024 | 43 s | 23.7 GB | 23.68 to 23.71 GB |
+| distilled, 8-bit package, `--low-ram` | 1024 x 1024 | 44 s | 8.1 GB | 8.09 to 8.09 GB |
+| distilled, 4-bit package | 1024 x 1024 | 45 s | 21.7 GB | 21.75 to 21.75 GB |
+| distilled, 4-bit package, `--low-ram` | 1024 x 1024 | 44 s | 8.0 GB | 6.89 to 7.96 GB |
+| distilled, bfloat16 package, edit with one 1024 x 768 reference | 1024 x 768 | 68 s | 32.2 GB | 31.42 to 32.36 GB |
+| distilled, 8-bit package, edit with one 1024 x 768 reference | 1024 x 768 | 66 s | 23.1 GB | 22.75 to 23.53 GB |
+| distilled, 4-bit package, edit with one 1024 x 768 reference | 1024 x 768 | 69 s | 20.4 GB | 19.74 to 20.36 GB |
+| base, official repository, bfloat16, 50 steps, guidance 3.5 | 512 x 512 | 40 s | 27.6 GB | one run |
 
-- Denoising in bfloat16 takes about 3.7 s per step at `1024x1024` and 0.75 s per step at `512x512`.
-- Disk: about 20 GB for the official component layout, 9.2 GB for a prepared 8-bit package.
+- The same request repeated differs by up to 1.1 GB of peak memory.
+- In the table's distilled runs, a denoising step at `1024x1024` took 2.2 to 2.8 s at every width
+  (bfloat16, 8-bit and 4-bit), and about 4 s for the edit with a `1024x768` reference. Speed varied
+  from one series of runs to another: in another series, three runs of the official repository in
+  bfloat16 took 23 s, 23 s and 29 s for the whole process (1.1 to 1.5 s per step), and the base run
+  of the table, made right after them, took 0.72 s per step, its two passes included. No package
+  was timed in that series, and what made it faster was not measured.
+- Disk: about 20 GB for the official component layout; weight files of 9.9 GB for the 8-bit
+  package, 6.7 GB for the 4-bit package and 18.5 GB for the bfloat16 package.
 - Large canvases and large references cost time rather than memory. Each reference adds its tokens
   to the sequence the transformer attends over at every step, and attention time grows with the
   square of the token count. Attention memory does not: the fused attention call holds no
   token-by-token score matrix, and measured at the model's head size (24 heads of 128) it used no
-  memory beyond its inputs at 4,096, 16,544 and 32,928 tokens. At 8-bit, an edit of one
-  `500x380` reference took 21 s and two references of `700x520` and `1300x667` took 83 s, whole
-  process.
+  memory beyond its inputs at 4,096, 16,544 and 32,928 tokens.
 
 Image agreement for the same seed (PSNR):
 
 | Comparison | PSNR |
 | --- | ---: |
-| `-q 8` against bfloat16 | 39.1 dB |
-| `-q 4` against bfloat16 | 25.3 dB, with visible changes of detail |
-| `--low-ram` against the same run without it | identical pixels |
+| `--low-ram` against the same text-to-image run without it | identical pixels |
 | prepared 8-bit package against `-q 8` at load | identical pixels |
+| prepared 4-bit package against `-q 4` at load | identical pixels |
 
-`-q 8` is the recommended trade-off. `-q 4` lowers the peak further and changes the picture
-visibly.
+How far each package's image is from the bfloat16 image, velocity error by width and a blind
+rating are on [FLUX.3 Image Klein Quantization](flux3-quantization.md#quality-by-width). The 8-bit
+package is the recommended one: its weights are closer to the bfloat16 weights than those of the
+4-bit package.
 
 Agreement with the reference implementation (Diffusers 0.43.0 on PyTorch, both in bfloat16, same
 initial noise, 16 steps): 43.7 dB at `512x512`, 44.1 dB at `1024x1024`, 45.1 dB for a
@@ -309,11 +342,13 @@ bfloat16 against itself in float32 gives 38.8, 43.7, 49.8 and 33.2 dB on the sam
 ## Low-RAM Mode And Step Previews
 
 `--low-ram` releases the text encoder before the denoising loop and the transformer before the
-image is decoded. With `-q 8` it brings a `1024x1024` run from 23.3 GB to 8.9 GB peak (75 s with
-step previews, against 62 s), with identical pixels:
+image is decoded. With the 8-bit package it brings a `1024x1024` text-to-image run from
+23.7 GB to 8.1 GB peak, and a text-to-image run gives the pixels of the default mode. An
+edit with `--low-ram` encodes its reference in tiles, so its image can differ slightly from the
+default mode (see [FLUX.3 Image Klein Quantization](flux3-quantization.md#summary)).
 
 ```sh
-mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --low-ram --prompt-file caption.txt \
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --low-ram --prompt-file caption.txt \
   --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png --stepwise-image-output-dir steps
 ```
 
@@ -339,9 +374,39 @@ A path is a local `.safetensors` file or a downloaded adapter written `owner/rep
 generation does not download adapters (see [LoRA](lora.md#download-adapters-explicitly)). Adapter
 matrices are applied in bfloat16, the precision the model runs at.
 
-Every FLUX.3 capability row reports `supports_lora: true` and `lora_status: "mapped-unvalidated"`,
-with `lora_validation_profile: null`: adapters load through a strict key mapping, and no FLUX.3 row
-carries a validation record. Judge an adapter by comparing the same seed with and without it.
+**Adapters run on the real weights.** These published adapters were run at 16 steps, seed 7, with
+and without the adapter on `AbstractFramework/flux-3-image-klein-8bit`, and with the adapter on the
+official repository in bfloat16, except where the task names the base checkpoint. Each is a third-party
+repository under its own license.
+
+| Adapter | Task | Scale | Observed | Status |
+| --- | --- | ---: | --- | --- |
+| `pandacooming/FLUX-3-Image-Klein-TrueRelight-LoRA` | edit, one reference | 1.0 | A directional warm relight with the objects kept (difference 20.7); the bfloat16 run makes the same edit, 33.4 dB from it. On the bfloat16 weights with the same initial noise, the image is 50.6 dB from the image of Diffusers with PEFT and the same adapter (45.8 dB without the adapter). | validated on the 8-bit package |
+| `akhaliq/flux-3-image-klein-angles-lora` | edit, one reference, prompt `<mva> left side view, elevated shot` | 1.0 | An elevated left side view (difference 26.6); the bfloat16 run makes the same edit, 46.8 dB from it. | validated on the 8-bit package |
+| `jejunepixels/Hammershoi-Flux3-LoRA` | text-to-image, trigger `hmrsh style` | 1.0 | A muted, painterly rendering (difference 19.7); the bfloat16 run is 35.8 dB from it. | validated on the 8-bit package |
+| `ausboss/FLUX-3-Image-Klein-Outpaint-LoRA` | edit of a padded canvas | 1.5 | Loads on 258 layers and fills the padded area, but on the scene tested the picture is redrawn rather than kept in place (difference 28.3 from the source in that area, 34.2 without the adapter). Diffusers with PEFT gives the same outcome on the bfloat16 weights (31.7 with the adapter and 30.2 without; MLX-Gen 32.3 and 30.0). From the same initial noise the two implementations are 44.8 dB apart at scale 1.0 and 19.3 dB at scale 1.5, where the objects sit in slightly different places. | not validated |
+| `Muinez/flux3-klein-distil-4step` | load on the base checkpoint | | Loads with 271 linear layers adapted (`lora_down` / `lora_up` names, an alpha per layer). | loads; not validated |
+
+Difference is the mean absolute difference, on the 0 to 255 scale, from the 8-bit package's image
+without the adapter (from the source image, for the kept area of the outpaint); dB is the PSNR
+between the bfloat16 run and the 8-bit run with the adapter. TrueRelight uses Diffusers / PEFT key
+names and the Outpaint adapter Black Forest Labs key names; each adapts 258 layers. Two adapters
+stacked run together (258 and 258 layers), and an adapter runs with `-q 4` at load.
+
+The `validated` status applies to `AbstractFramework/flux-3-image-klein-8bit`: its `flux3.text`
+and `flux3.edit` rows report `lora_status: "validated"`, with the validation profiles
+`lora_flux3_klein_q8_hammershoi_t2i_2026_12_01` and
+`lora_flux3_klein_q8_relight_angles_edit_2026_12_01` (read them with
+`mlxgen validation --model AbstractFramework/flux-3-image-klein-8bit --profile <id>`). The other
+packages, the official repositories and the 8-bit package's `flux3.multi-reference` row report
+`supports_lora: true` and `lora_status: "mapped-unvalidated"`, with `lora_validation_profile: null`:
+the adapter loads through the strict key mapping, and nothing more is recorded. Judge any other
+adapter by comparing the same seed with and without it.
+
+**Few-step adapters.** The few-step adapter file of `NoiseToNova/Flux-3-Klein-turbo-pdd-4_8-steps`
+is refused before any weight loads, with the few-step adapter message of the table under Refused
+files below. There is no Lightning or Hyper adapter for FLUX.3 Image Klein: the distilled
+checkpoint is the few-step model, trained for 4 to 16 steps.
 
 **Which checkpoint.** Black Forest Labs publishes the base checkpoint for fine-tuning and LoRA
 training and the distilled checkpoint for generation and editing (see the model cards linked in
@@ -428,8 +493,10 @@ edited.save("edit.png")
 
 `generate_image(seed, prompt, num_inference_steps=None, height=None, width=None, guidance=None,
 image_paths=None, negative_prompt=None)` returns a `GeneratedImage`. Use
-`ModelConfig.flux3_image_klein_base()` for the base checkpoint, and `model_path=...` for a prepared
-package. Adapters are constructor arguments, applied for the life of the instance:
+`ModelConfig.flux3_image_klein_base()` for the base checkpoint, `model_path=...` for a prepared
+package, and
+`Flux3Klein(model_config=ModelConfig.from_name("AbstractFramework/flux-3-image-klein-8bit"))` for a
+published package. Adapters are constructor arguments, applied for the life of the instance:
 `Flux3Klein(quantize=8, model_config=ModelConfig.flux3_image_klein(),
 lora_paths=["loras/watercolor.safetensors"], lora_scales=[0.8])`. Missing model files raise
 `DownloadRequiredError` with the download command. A request the model refuses (guidance, negative

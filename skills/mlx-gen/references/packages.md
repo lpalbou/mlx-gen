@@ -55,8 +55,13 @@ Identifying the model behind a name:
   saving only.
 - Bonsai is already packed (omit `--quantize`, no `prepare`). Bernini-R is BF16 only (rejects
   `--quantize` and `prepare`). SwiftVR is BF16 only.
-- FLUX.3 Image Klein has no published package: run `black-forest-labs/flux-3-image-klein` (or
-  `-base`) with `-q 8`, or `mlxgen prepare` it. A FLUX.3 package carries `LICENSE.md`,
+- FLUX.3 Image Klein's distilled checkpoint is published as `AbstractFramework/flux-3-image-klein-8bit`
+  (9.9 GB), `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB: 6-bit transformer, 4-bit text
+  encoder) and `AbstractFramework/flux-3-image-klein-bf16` (18.5 GB), each gated on its own page
+  (mlx-gen 0.41.0 or later); run the 8-bit and 4-bit packages without `-q` (the bfloat16 package
+  takes `-q` at load, as the official repository does). The base checkpoint has no package: run
+  `black-forest-labs/flux-3-image-klein-base` with `-q 8`, or `mlxgen prepare` it (`-q 4` gives the
+  4-bit package's widths). A FLUX.3 package carries `LICENSE.md`,
   `text_encoder/LICENSE` and `NOTICE.md`; `prepare` checks for both license files before any weight
   is downloaded or loaded and refuses a folder without them; see [flux3.md](flux3.md).
 - MiniMax-H3 accepts only `--quantize 8` or `--quantize 4` on its source snapshot, and runs the

@@ -118,18 +118,19 @@ mlxgen generate \
 ```
 
 Run FLUX.3 Image Klein, which takes a full scene caption (write it into `caption.txt`; see
-[Prompting](flux3.md#prompting)). Its repositories are gated: accept the license on the model's
-Hugging Face page and sign in before the download.
+[Prompting](flux3.md#prompting)), from its 8-bit package (9.9 GB). Its repository is gated: accept
+the license on the package's Hugging Face page and sign in before the download.
 
 ```sh
-mlxgen download --model black-forest-labs/flux-3-image-klein
+mlxgen download --model AbstractFramework/flux-3-image-klein-8bit
 
-mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --prompt-file caption.txt \
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --prompt-file caption.txt \
   --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
 ```
 
-Add `--low-ram` to bring that run's peak from 23.3 GB to 8.9 GB. See
-[FLUX.3 Image Klein](flux3.md) for the base checkpoint, editing, packages and measured costs.
+Add `--low-ram` to bring that run's peak from 23.7 GB to 8.1 GB. See
+[FLUX.3 Image Klein](flux3.md) for the base checkpoint, editing, packages and measured costs, and
+[FLUX.3 Image Klein Quantization](flux3-quantization.md) for the 4-bit and bfloat16 packages.
 
 ## Generate Several Outputs
 
@@ -232,7 +233,7 @@ FLUX.3 Image Klein edits with one reference (`--image`) or combines two to ten (
 caption that names them `<ref_image_0>`, `<ref_image_1>`, and so on:
 
 ```sh
-mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --image reference.png \
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --image reference.png \
   --prompt-file edit_caption.txt --seed 7 --steps 16 --output edit.png
 ```
 

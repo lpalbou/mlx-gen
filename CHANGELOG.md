@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.41.0] - 2026-11-30
+## [0.41.0] - 2026-12-02
 
 MLX-Gen runs FLUX.3 Image Klein from Black Forest Labs, distilled and base, for text-to-image and
 for editing with one to ten reference images, with LoRA adapters at run time. Other model families
 generate as before; replay from metadata also restores a recorded negative prompt (see Changed).
-Usage, prompting, adapters, packages and measurements are in [FLUX.3 Image Klein](docs/flux3.md).
+The distilled checkpoint is published as three gated packages: `AbstractFramework/flux-3-image-klein-8bit`,
+`AbstractFramework/flux-3-image-klein-4bit` and `AbstractFramework/flux-3-image-klein-bf16`.
+Usage, prompting, adapters, packages and measurements are in [FLUX.3 Image Klein](docs/flux3.md);
+what each package stores, its memory and speed, and quality by width are in
+[FLUX.3 Image Klein Quantization](docs/flux3-quantization.md).
 
 ### Added
 
@@ -40,8 +44,14 @@ Usage, prompting, adapters, packages and measurements are in [FLUX.3 Image Klein
 - **Capability rows** `flux3.text`, `flux3.edit` (exactly one image) and `flux3.multi-reference`
   (2 to 10), all served by handler `flux3.generate` and, in Python, by the runtime `flux3.klein`
   (`mflux.models.flux3.variants.Flux3Klein`). The distilled rows publish `supports_guidance` and
-  `supports_negative_prompt` as `false`; every row publishes `supports_lora: true` and
-  `lora_status: "mapped-unvalidated"`.
+  `supports_negative_prompt` as `false`; every row publishes `supports_lora: true`, with
+  `lora_status: "validated"` on the `flux3.text` and `flux3.edit` rows of
+  `AbstractFramework/flux-3-image-klein-8bit` and `"mapped-unvalidated"` on the others. The
+  `flux3.text` and `flux3.edit` rows of the distilled checkpoint, and of a package of it, publish
+  `measured_runs`: the whole-process peak memory of the published packages (one `mlxgen generate`
+  process, 16 steps, Apple M5 Max with 128 GB, median of three runs), text-to-image at `1024x1024`
+  with and without `--low-ram` and an edit of one `1024x768` reference. `flux3.multi-reference` and the base checkpoint's rows publish none, and no
+  FLUX.3 row publishes `weight_precision`, `recommended_quantize` or `validated_quantization_bits`.
 - **LoRA adapters for FLUX.3.** Both checkpoints take plain LoRA adapters at run time with
   `--lora-paths` and `--lora-scales` (`lora_paths` and `lora_scales` in Python), in bfloat16, with
   `-q` at load and on a prepared package; several files stack. Two key layouts are read: Diffusers /
@@ -55,12 +65,24 @@ Usage, prompting, adapters, packages and measurements are in [FLUX.3 Image Klein
   `alpha_pattern`, `rank_pattern`, rsLoRA or DoRA are refused with a message that says why.
   Adapters trained on the base checkpoint run on the distilled one. `mlxgen prepare --lora-paths`
   is refused, and a model with adapters loaded cannot be saved. `--metadata` records the adapters,
-  their scales and what each file applied, and `-C` applies them again.
+  their scales and what each file applied, and `-C` applies them again. Run on
+  `AbstractFramework/flux-3-image-klein-8bit`, `pandacooming/FLUX-3-Image-Klein-TrueRelight-LoRA`
+  and `akhaliq/flux-3-image-klein-angles-lora` (edits) and `jejunepixels/Hammershoi-Flux3-LoRA`
+  (text-to-image) are validated; on the bfloat16 weights with the same initial noise, the
+  TrueRelight edit is 50.6 dB from Diffusers with PEFT and the same adapter.
+  `ausboss/FLUX-3-Image-Klein-Outpaint-LoRA` is not validated: on the scene tested it fills the
+  padded canvas but does not keep the picture in place, as with Diffusers and PEFT. The few-step
+  adapter of `NoiseToNova/Flux-3-Klein-turbo-pdd-4_8-steps` is refused; there is no Lightning or
+  Hyper adapter for FLUX.3 Image Klein, whose distilled checkpoint is the few-step model (4 to 16
+  steps). See
+  [FLUX.3 Image Klein: Adapters](docs/flux3.md#adapters-lora).
 - **Quantization and packages.** `-q 3|4|5|6|8` quantizes at load: the linear layers of the
-  transformer, and the linear layers and the token embedding of the text encoder. The autoencoder,
-  released in float32, is converted to bfloat16 and kept at bfloat16 at every `-q` setting. A
-  prepared package loads at the widths stored in its own tensors, so it runs without `-q`.
-  `mlxgen prepare` writes a package
+  transformer, and the linear layers and the token embedding of the text encoder. `-q 3`, `5`, `6`
+  and `8` quantize both at that width; `-q 4` quantizes the transformer at 6 bits and the text
+  encoder at 4 bits. The autoencoder, released in float32, is converted to bfloat16 and kept at
+  bfloat16 at every `-q` setting. A quantized package loads at the widths stored in its own
+  tensors, so it runs without `-q`, and a different `-q` is ignored with a warning; the bfloat16
+  package takes `-q` at load, as the official repository does. `mlxgen prepare` writes a package
   with the transformer, the 32 text-encoder layers the model reads with its tokenizer files, the
   autoencoder, a model card that names the official repository as its base model, `NOTICE.md` (the
   license's attribution notice, a modification statement, a statement that Black Forest Labs grants
@@ -68,15 +90,24 @@ Usage, prompting, adapters, packages and measurements are in [FLUX.3 Image Klein
   under the Apache License 2.0), and copies of `LICENSE.md` and `text_encoder/LICENSE`. It checks
   for both license files before any weight is downloaded or loaded, fetches them when the Hugging
   Face cache does not hold them, and refuses a source folder that lacks either. `mlxgen download`
-  fetches both license files. On an Apple M5 Max, a `1024x1024` image peaks at 30.7 GB in bfloat16,
-  23.3 GB with `-q 8` and 8.9 GB with `-q 8 --low-ram`; the 8-bit package is 9.2 GB on disk. `-q 8`
-  is 39.1 dB from bfloat16 for the same seed.
+  fetches both license files.
+- **Published packages of the distilled checkpoint** (gated, FLUX Kommunity License, mlx-gen 0.41.0
+  or later; weight files in GB of 10^9 bytes): `AbstractFramework/flux-3-image-klein-8bit` (9.9 GB),
+  `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB: 6-bit transformer, 4-bit text encoder)
+  and `AbstractFramework/flux-3-image-klein-bf16` (18.5 GB). The autoencoder is bfloat16 in all
+  three. On an Apple M5 Max with 128 GB, a `1024x1024` image at 16 steps peaks at 23.7 GB with
+  the 8-bit package and 8.1 GB with `--low-ram`, at 21.7 GB with the 4-bit package and
+  8.0 GB with `--low-ram`, and at 32.6 GB with the bfloat16 package and 12.6 GB
+  with `--low-ram` (whole-process peak footprint, median of three runs). The 8-bit and the 4-bit
+  package give pixels identical to the same `-q` at load. See
+  [FLUX.3 Image Klein Quantization](docs/flux3-quantization.md).
 - **Weight checks at load.** A checkpoint of the other kind (distilled loaded as base, or the
   reverse) and a snapshot or package with missing or foreign tensors are refused with a message that
   names the component. Such an error ends the command with an error message and exit status 1, and
   with a `failed` event under `--json-events`.
 - **`--low-ram`** releases the text encoder before the denoising loop and the transformer before
-  decoding, with identical pixels. **Step previews** use the FLUX.2 preview decoder.
+  decoding. A text-to-image run gives the pixels of the default mode; an edit encodes its reference
+  in tiles and can differ slightly. **Step previews** use the FLUX.2 preview decoder.
 - **`mlxgen-generate-flux3`**, the family command that `mlxgen generate` routes to; it takes
   references as `--image-paths` (at least one path) and refuses a model that is not FLUX.3. A replay
   with `-C` restores the recorded reference images and negative prompt with the other recorded

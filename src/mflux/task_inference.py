@@ -1960,8 +1960,115 @@ def _flux2_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
     )
 
 
-# FLUX.3 runs measured on real weights, for the model card, under the source repository id they were measured on.
-FLUX3_MEASURED_RUNS: dict[str, tuple[MemoryMeasurement, ...]] = {}
+_M5_MAX_RAM_BYTES = 128 * 1024**3
+# Runs measured on the published packages: one `mlxgen generate` process each, 16 steps, Apple M5 Max 128 GB,
+# whole-process peak footprint (median of three). By source repository, then capability. `quantize` is the package
+# width: 8, 4 (the 6-bit transformer with the 4-bit text encoder), None (bfloat16).
+FLUX3_MEASURED_RUNS: dict[str, dict[str, tuple[MemoryMeasurement, ...]]] = {
+    "black-forest-labs/flux-3-image-klein": {
+        "flux3.text": (
+            MemoryMeasurement(
+                footprint_bytes=23_706_051_224,
+                outcome="completed",
+                quantize=8,
+                width=1024,
+                height=1024,
+                frames=1,
+                steps=16,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+            MemoryMeasurement(
+                footprint_bytes=8_086_492_824,
+                outcome="completed",
+                quantize=8,
+                width=1024,
+                height=1024,
+                frames=1,
+                steps=16,
+                low_ram=True,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+            MemoryMeasurement(
+                footprint_bytes=21_747_997_224,
+                outcome="completed",
+                quantize=4,
+                width=1024,
+                height=1024,
+                frames=1,
+                steps=16,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+            MemoryMeasurement(
+                footprint_bytes=7_963_084_840,
+                outcome="completed",
+                quantize=4,
+                width=1024,
+                height=1024,
+                frames=1,
+                steps=16,
+                low_ram=True,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+            MemoryMeasurement(
+                footprint_bytes=32_609_335_672,
+                outcome="completed",
+                quantize=None,
+                width=1024,
+                height=1024,
+                frames=1,
+                steps=16,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+            MemoryMeasurement(
+                footprint_bytes=12_581_381_096,
+                outcome="completed",
+                quantize=None,
+                width=1024,
+                height=1024,
+                frames=1,
+                steps=16,
+                low_ram=True,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+        ),
+        "flux3.edit": (
+            MemoryMeasurement(
+                footprint_bytes=23_147_308_632,
+                outcome="completed",
+                quantize=8,
+                width=1024,
+                height=768,
+                frames=1,
+                steps=16,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+            MemoryMeasurement(
+                footprint_bytes=20_352_031_800,
+                outcome="completed",
+                quantize=4,
+                width=1024,
+                height=768,
+                frames=1,
+                steps=16,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+            MemoryMeasurement(
+                footprint_bytes=32_232_766_656,
+                outcome="completed",
+                quantize=None,
+                width=1024,
+                height=768,
+                frames=1,
+                steps=16,
+                machine_total_ram_bytes=_M5_MAX_RAM_BYTES,
+            ),
+        ),
+    },
+}
+# Bytes of the weight files (*.safetensors) of each published package, by source repository and width.
+FLUX3_PACKAGE_WEIGHT_BYTES: dict[str, dict[int | None, int]] = {
+    "black-forest-labs/flux-3-image-klein": {8: 9_908_879_872, 4: 6_712_426_834, None: 18_503_056_653},
+}
 
 
 def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
@@ -1971,8 +2078,12 @@ def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
     from mflux.models.flux3.latent_creator.flux3_reference_images import Flux3ReferenceImages
 
     dimension_multiple = Flux3LatentCreator.DOWNSAMPLING_RATIO
+    # A package or mirror publishes the runs of the source repository it was converted from, row by row.
+    source = identity.model_config.source_model_name() if identity.model_config is not None else identity.model_name
+    measured_runs = FLUX3_MEASURED_RUNS.get(source or "", {})
     # References are separate token streams, so an edit canvas follows the first reference and
-    # there is no strength, mask, outpaint or reframe recipe.
+    # there is no strength, mask, outpaint or reframe recipe. `--low-ram` releases the text encoder
+    # before denoising (and the transformer before decoding), which lowers the peak of every row.
     return ModelCapabilities(
         schema_version=CAPABILITIES_SCHEMA_VERSION,
         family=identity.family,
@@ -1986,6 +2097,8 @@ def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
                 handler_id="flux3.generate",
                 default_for_task=True,
                 dimension_multiple=dimension_multiple,
+                measured_runs=measured_runs.get("flux3.text", ()),
+                supports_text_encoder_release=True,
                 **_lora_capability_kwargs(identity=identity, capability_id="flux3.text", supports_lora=True),
             ),
             GenerationCapability(
@@ -1998,6 +2111,8 @@ def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
                 default_for_task=True,
                 primary_image_index=0,
                 dimension_multiple=dimension_multiple,
+                measured_runs=measured_runs.get("flux3.edit", ()),
+                supports_text_encoder_release=True,
                 **_lora_capability_kwargs(identity=identity, capability_id="flux3.edit", supports_lora=True),
             ),
             GenerationCapability(
@@ -2010,6 +2125,8 @@ def _flux3_capabilities(identity: _ModelIdentity) -> ModelCapabilities:
                 default_for_task=True,
                 primary_image_index=0,
                 dimension_multiple=dimension_multiple,
+                measured_runs=measured_runs.get("flux3.multi-reference", ()),
+                supports_text_encoder_release=True,
                 **_lora_capability_kwargs(identity=identity, capability_id="flux3.multi-reference", supports_lora=True),
             ),
         ),
@@ -2137,7 +2254,6 @@ MINIMAX_H3_PROMPT_SECTIONS = (
 # footprint and MLX peak from the run's metadata sidecar. `quantize=None` is the released 16-bit weights.
 # What stands in memory is the transformer without its AdaLN projections; `--low-ram` tightens the cache and
 # frees the transformer before the decode, and `--stream-blocks` reads each block from disk for its call.
-_M5_MAX_RAM_BYTES = 128 * 1024**3
 _DEFAULT_CACHE_LIMIT_BYTES = 8 * 1024**3
 _LOW_RAM_CACHE_LIMIT_BYTES = 1_000_000_000
 MINIMAX_H3_MEASURED_RUNS: tuple[MemoryMeasurement, ...] = (

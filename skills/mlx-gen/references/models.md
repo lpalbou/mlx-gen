@@ -29,8 +29,8 @@ more steps, longer videos, and heavier edit modes need more than the measured pr
 | Memory | Images | Edits | Video | Restoration |
 | --- | --- | --- | --- | --- |
 | 18 GB | `prism-ml/bonsai-image-ternary-4B-mlx-2bit`, `AbstractFramework/flux.2-klein-4b-8bit`, `AbstractFramework/ernie-image-turbo-8bit` | ERNIE 8-bit for latent restyle, Klein 4B 8-bit for lighter edits; avoid Qwen edit and control routes | No production recommendation (Bernini-R fits the tested low-RAM shapes but is experimental) | SeedVR2 3B/7B image upscaling |
-| 24 GB | add `AbstractFramework/fibo-8bit`, `AbstractFramework/z-image-turbo-8bit`, `AbstractFramework/qwen-image-2512-8bit` (text only), `black-forest-labs/flux-3-image-klein` with `-q 8 --low-ram` | Z-Image Turbo 8-bit latent and inpaint; Klein 4B 8-bit stays the lighter edit default | No conservative Wan A14B recommendation; MiniMax-H3 with `AbstractFramework/minimax-h3-8bit` and `--stream-blocks --low-ram` | SeedVR2 image upscaling; video restore needs more headroom |
-| 32 GB | same, with more headroom; FLUX.3 Image Klein with `-q 8` and no `--low-ram` | same; Klein 4B and Z-Image Turbo are safer than Qwen Edit | Wan A14B is above this tier; MiniMax-H3 with `--stream-blocks --low-ram` (8-bit or 16-bit package) | `AbstractFramework/seedvr2-3b-8bit` five-second video restore is in range |
+| 24 GB | add `AbstractFramework/fibo-8bit`, `AbstractFramework/z-image-turbo-8bit`, `AbstractFramework/qwen-image-2512-8bit` (text only), `AbstractFramework/flux-3-image-klein-8bit` with `--low-ram` | Z-Image Turbo 8-bit latent and inpaint; Klein 4B 8-bit stays the lighter edit default | No conservative Wan A14B recommendation; MiniMax-H3 with `AbstractFramework/minimax-h3-8bit` and `--stream-blocks --low-ram` | SeedVR2 image upscaling; video restore needs more headroom |
+| 32 GB | same, with more headroom; FLUX.3 Image Klein's 8-bit package without `--low-ram` | same; Klein 4B and Z-Image Turbo are safer than Qwen Edit | Wan A14B is above this tier; MiniMax-H3 with `--stream-blocks --low-ram` (8-bit or 16-bit package) | `AbstractFramework/seedvr2-3b-8bit` five-second video restore is in range |
 | 64 GB | all image families | add `AbstractFramework/qwen-image-edit-2511-8bit`, `AbstractFramework/qwen-image-8bit` control and control-inpaint | First conservative tier for Wan A14B; MiniMax-H3 with `AbstractFramework/minimax-h3-8bit` and default settings (completes within 48 GB, tested on a 128 GB Mac with the rest of its memory locked), or the 16-bit package with `--low-ram` | SeedVR2 7B image upscaling; keep SeedVR2 3B for video restore |
 | 128 GB or more | everything | everything | add Wan TI2V-5B 8-bit high-resolution profiles and `AbstractFramework/minimax-h3-bf16` with default settings (fits from 96 GB) | add SeedVR2 7B five-second video restore |
 
@@ -40,8 +40,6 @@ Measured peaks behind that table:
 | --- | --- | --- | --- |
 | Text-to-image | `prism-ml/bonsai-image-ternary-4B-mlx-2bit` | 512px, 4 steps | 3.57 GiB RSS |
 | Text-to-image | `AbstractFramework/flux.2-klein-4b-8bit` | 512px, 4 steps | 9.23 GiB RSS |
-| Text-to-image | `black-forest-labs/flux-3-image-klein`, `-q 8` | 1024x1024, 16 steps | 23.3 GB physical (8.9 GB with `--low-ram`, 30.7 GB in bfloat16) |
-| Edit, one reference | `black-forest-labs/flux-3-image-klein`, `-q 8` | 500x380, 16 steps | 20.8 GB physical (8.7 GB with `--low-ram`) |
 | Text-to-image, latent | `AbstractFramework/ernie-image-turbo-8bit` | 512px, 8 steps | 12.9 GiB RSS |
 | Text-to-image | `AbstractFramework/fibo-8bit` / `fibo-4bit` | 512px, 8 steps | 15.89 GB / 11.39 GB RSS |
 | Text-to-image | `AbstractFramework/qwen-image-2512-8bit` | 768x336, 4 steps | 10.73 GiB RSS |
@@ -54,6 +52,14 @@ Measured peaks behind that table:
 | Image-to-video | `AbstractFramework/wan2.2-i2v-a14b-diffusers-8bit` | 384x384, 33 frames, 12 steps, low-RAM | 33.7 GiB physical |
 | Text/image-to-video | `AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` | 1280x704, 17 frames, 20 steps | 103.7 GiB physical |
 | Reference-to-video | Bernini-R 1.3B BF16 | 320x192, 17 frames, 20 steps, low-RAM | 9.12 GB physical |
+
+FLUX.3 Image Klein, in GB of 10^9 bytes:
+
+| Route | Model | Profile | Peak |
+| --- | --- | --- | --- |
+| Text-to-image | `AbstractFramework/flux-3-image-klein-8bit` | 1024x1024, 16 steps | 23.7 GB physical (8.1 GB with `--low-ram`; 32.6 GB in bfloat16 from the official repository) |
+| Text-to-image | `AbstractFramework/flux-3-image-klein-4bit` | 1024x1024, 16 steps | 21.7 GB physical (8.0 GB with `--low-ram`) |
+| Edit, one reference | `AbstractFramework/flux-3-image-klein-8bit` / `-4bit` | 1024x768, 16 steps | 23.1 GB / 20.4 GB physical |
 
 Not covered by a published memory benchmark: FLUX.2 Klein 9B, Qwen 4-bit edit packages, and other
 Z-Image combinations. Measure a small profile first.
@@ -83,9 +89,14 @@ Z-Image combinations. Measure a small profile first.
 - Ids: `black-forest-labs/flux-3-image-klein` (aliases `flux3-image-klein`, `flux3-klein`,
   `flux-3-image-klein`; distilled) and `black-forest-labs/flux-3-image-klein-base` (aliases
   `flux3-image-klein-base`, `flux3-klein-base`, `flux-3-image-klein-base`). Gated, FLUX Kommunity
-  License; about 20 GB each; no published MLX-Gen package (use `-q 8` or `prepare`).
+  License; about 20 GB each. Published packages of the distilled checkpoint (gated, run without
+  `-q`): `AbstractFramework/flux-3-image-klein-8bit` (9.9 GB), `AbstractFramework/flux-3-image-klein-4bit`
+  (6.7 GB) and `AbstractFramework/flux-3-image-klein-bf16` (18.5 GB). The base checkpoint
+  has none: use `-q 8` or `prepare`.
 - Routes: `flux3.text`, `flux3.edit` (one image), `flux3.multi-reference` (2 to 10). No latent,
-  masked, reframe or outpaint route. Plain LoRA adapters load at run time (`mapped-unvalidated`).
+  masked, reframe or outpaint route. Plain LoRA adapters load at run time (`validated` on the
+  `flux3.text` and `flux3.edit` rows of `AbstractFramework/flux-3-image-klein-8bit`,
+  `mapped-unvalidated` elsewhere).
 - Distilled: 16 steps, no guidance, no negative prompt. Base: 50 steps, guidance 3.5, negative
   prompt with guidance other than 1.0.
 - Needs a full scene caption; MLX-Gen runs no prompt upsampler. Details in [flux3.md](flux3.md).

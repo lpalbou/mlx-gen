@@ -48,14 +48,23 @@ CONVERSION = (
 PACKAGES = [(source, bits) for source in (DISTILLED, BASE) for bits in (None, 8, 4)]
 SUFFIX = {None: "bf16", 8: "8bit", 4: "4bit"}
 MIXED = {"single_ff_in": 8, "te": 8, "edge2": 8}
+# (width, peak footprint in bytes, with --low-ram) of the sample text-to-image runs.
+SAMPLE_PEAKS = (
+    (8, 23_700_000_000, False),
+    (8, 9_100_000_000, True),
+    (4, 20_500_000_000, False),
+    (4, 6_400_000_000, True),
+    (None, 31_200_000_000, False),
+    (None, 13_300_000_000, True),
+)
 
 
 class Flux3Klein:
     # The modules of a model as it is saved: each at the width `table` gives it for `bits`.
     def __init__(self, model: str, base_model: str | None = None, bits: int | None = None, table=None):
         self.model_config = ModelConfig.from_name(model, base_model=base_model)
+        Flux3Initializer._init_models(self)
         if bits is not None:
-            Flux3Initializer._init_models(self)
             predicate = Flux3WeightDefinition.predicate_for_widths(bits, table or {})
             for component in Flux3Initializer.COMPONENTS:
                 nn.quantize(getattr(self, component), class_predicate=predicate, bits=bits)
@@ -88,6 +97,42 @@ class _Card:
         folder = _Card.folder(tmp_path, source, bits)
         ModelCardSaver.save_model_card(str(folder), Flux3Klein(source, bits=bits, table=table), bits)
         return _Card.read(folder)
+
+    @staticmethod
+    def shipped(bits: int | None) -> dict[str, int]:
+        # The widths of the published package of `bits`: the table the weight definition ships.
+        return dict(Flux3WeightDefinition.widths(bits))
+
+    @staticmethod
+    def unmeasured(monkeypatch) -> None:
+        monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {})
+        monkeypatch.setattr(task_inference, "FLUX3_PACKAGE_WEIGHT_BYTES", {})
+        monkeypatch.setattr(ModelCardSaver, "FLUX3_MEASURED_FIDELITY", {})
+
+    @staticmethod
+    def measured(monkeypatch) -> dict[int | None, str]:
+        # Sample measurements at the three widths; returns the fidelity sentence of each quantized width.
+        def run(footprint: int, width: int | None, low_ram: bool = False, height: int = 1024) -> MemoryMeasurement:
+            return MemoryMeasurement(
+                footprint, "completed", width, 1024, height, 1, 16, low_ram=low_ram, machine_total_ram_bytes=128 << 30
+            )
+
+        texts = tuple(run(footprint, width, low) for width, footprint, low in SAMPLE_PEAKS)
+        edits = (run(24_000_000_000, 8, height=768), run(21_000_000_000, 4, height=768))
+        monkeypatch.setattr(
+            task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED: {"flux3.text": texts, "flux3.edit": edits}}
+        )
+        monkeypatch.setattr(
+            task_inference, "FLUX3_PACKAGE_WEIGHT_BYTES", {DISTILLED: {8: 9_908_879_872, 4: 6_712_426_834, None: 1}}
+        )
+        fidelity = {
+            8: "Sample fidelity sentence of the 8-bit package.",
+            4: "Sample fidelity sentence of the 4-bit one.",
+        }
+        monkeypatch.setattr(
+            ModelCardSaver, "FLUX3_MEASURED_FIDELITY", {(DISTILLED, width): text for width, text in fidelity.items()}
+        )
+        return fidelity
 
     @staticmethod
     def read(folder) -> tuple[str, str]:
@@ -161,7 +206,8 @@ def test_flux3_card_carries_the_kommunity_license_and_attribution_notice(tmp_pat
 
 @pytest.mark.fast
 @pytest.mark.parametrize(("source", "bits"), PACKAGES)
-def test_every_flux3_package_card_and_notice(tmp_path, source, bits):
+def test_every_flux3_package_card_and_notice(tmp_path, monkeypatch, source, bits):
+    _Card.unmeasured(monkeypatch)
     card, notice = _Card.save(tmp_path, source, bits)
     metadata = _Card.metadata(card)
     statement = _Card.modification(notice)
@@ -215,7 +261,8 @@ def test_every_flux3_package_card_and_notice(tmp_path, source, bits):
 
 @pytest.mark.fast
 @pytest.mark.parametrize("source", [DISTILLED, BASE])
-def test_flux3_bf16_card_says_what_is_released_and_what_is_converted(tmp_path, source):
+def test_flux3_bf16_card_says_what_is_released_and_what_is_converted(tmp_path, monkeypatch, source):
+    _Card.unmeasured(monkeypatch)
     card = _Card.render(tmp_path, source, None)
     section = _Card.section(card, "Quantization")
     sibling = f"AbstractFramework/{source.split('/')[1]}-8bit"
@@ -369,43 +416,238 @@ def test_a_quantized_card_needs_quantized_modules(tmp_path):
 @pytest.mark.parametrize("bits", [None, 8, 4])
 def test_measured_runs_render_a_size_and_memory_table_of_the_measured_packages(tmp_path, monkeypatch, bits):
     machine = 128 * 1024**3
-    runs = (
+    text = (
         MemoryMeasurement(23_300_000_000, "completed", 8, 1024, 1024, 1, 16, machine_total_ram_bytes=machine),
         MemoryMeasurement(
             8_900_000_000, "completed", 8, 1024, 1024, 1, 16, low_ram=True, machine_total_ram_bytes=machine
         ),
         MemoryMeasurement(19_700_000_000, "completed", 4, 1024, 1024, 1, 16, machine_total_ram_bytes=machine),
-        MemoryMeasurement(30_000_000_000, "killed", None, 1024, 1024, 1, 16),
-        MemoryMeasurement(25_000_000_000, "completed", None, 1024, 768, 1, 16),
+        MemoryMeasurement(31_200_000_000, "completed", None, 1024, 1024, 1, 16, machine_total_ram_bytes=machine),
+        MemoryMeasurement(30_000_000_000, "killed", None, 1024, 1024, 1, 16, low_ram=True),
+        MemoryMeasurement(25_000_000_000, "completed", None, 1024, 768, 1, 16, low_ram=True),
     )
-    monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED: runs})
-    section = _Card.section(_Card.render(tmp_path, DISTILLED, bits), "Quantization")
+    # An edit run is published on its own row and never enters the text-to-image table.
+    edit = (MemoryMeasurement(40_000_000_000, "completed", None, 1024, 1024, 1, 16, machine_total_ram_bytes=machine),)
+    monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED: {"flux3.text": text, "flux3.edit": edit}})
+    monkeypatch.setattr(task_inference, "FLUX3_PACKAGE_WEIGHT_BYTES", {DISTILLED: {8: 9_908_879_872, None: 1}})
+    monkeypatch.setattr(ModelCardSaver, "FLUX3_MEASURED_FIDELITY", {})
+    section = _Card.section(_Card.render(tmp_path, DISTILLED, bits, _Card.shipped(bits)), "Quantization")
     table = [line for line in section.split("### Size and memory")[1].splitlines() if line.startswith("| ")]
     mark = {width: " (this package)" if width == bits else "" for width in (None, 8, 4)}
 
     assert table == [
-        "| Package | Peak memory | Peak memory with `--low-ram` |",
-        "| --- | ---: | ---: |",
-        f"| 8-bit{mark[8]} | 23.3 GB | 8.9 GB |",
-        f"| 4-bit{mark[4]} | 19.7 GB | not measured |",
+        "| Package | Weight files | Peak memory | Peak memory with `--low-ram` |",
+        "| --- | ---: | ---: | ---: |",
+        f"| bfloat16{mark[None]} | 0.0 GB | 31.2 GB | not measured |",
+        f"| 8-bit{mark[8]} | 9.9 GB | 23.3 GB | 8.9 GB |",
+        f"| 4-bit{mark[4]} | not measured | 19.7 GB | not measured |",
     ]
-    assert "peak physical footprint of the whole generation process" in section
-    assert "`/usr/bin/time -l`" in section
-    assert "on a Mac with 128 GB of unified memory." in section
-    assert "### Size and memory" not in _Card.render(tmp_path / "base", BASE, bits)
-    runs = (*runs, MemoryMeasurement(9_000_000_000, "completed", 4, 1024, 1024, 1, 16, low_ram=True))
-    monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED: runs})
-    assert "unified memory" not in _Card.render(tmp_path / "two-machines", DISTILLED, bits)
+    assert "Weight files is the total size of the package's `.safetensors` files." in section
+    assert (
+        "Peak memory is the peak physical footprint of the whole generation process, model load included, as "
+        "`/usr/bin/time -l` reports it: the median of three runs, each generating one 1024x1024 image from text in 16 "
+        "steps, on a Mac with 128 GB of unified memory." in section
+    )
+    assert section.endswith(
+        f"[FLUX.3 Image Klein quantization]({ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL}) lists "
+        "what each package stores, its memory and speed, and how far its images are from those of the "
+        "bfloat16 weights."
+    )
+    base = _Card.render(tmp_path / "base", BASE, bits, _Card.shipped(bits))
+    assert "### Size and memory" not in base
+    assert ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL not in base
+    text = (*text, MemoryMeasurement(9_000_000_000, "completed", 4, 1024, 1024, 1, 8, low_ram=True))
+    monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED: {"flux3.text": text}})
+    two_machines = _Card.render(tmp_path / "two-machines", DISTILLED, bits, _Card.shipped(bits))
+    assert "unified memory" not in two_machines
+    assert "each generating one 1024x1024 image from text." in two_machines
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("bits", [None, 8, 4])
+def test_a_card_shows_the_table_only_when_its_own_width_was_measured(tmp_path, monkeypatch, bits):
+    eight = MemoryMeasurement(23_300_000_000, "completed", 8, 1024, 1024, 1, 16)
+    monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED: {"flux3.text": (eight,)}})
+    monkeypatch.setattr(ModelCardSaver, "FLUX3_MEASURED_FIDELITY", {})
+    card = _Card.render(tmp_path, DISTILLED, bits, _Card.shipped(bits))
+
+    assert ("### Size and memory" in card) is (bits == 8)
+    assert (ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL in card) is (bits == 8)
+
+
+@pytest.mark.fast
+def test_the_size_column_reads_the_published_weight_bytes(tmp_path, monkeypatch):
+    run = MemoryMeasurement(1, "completed", 8, 1024, 1024, 1, 16)
+    monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED: {"flux3.text": (run,)}})
+    weight_bytes = task_inference.FLUX3_PACKAGE_WEIGHT_BYTES[DISTILLED][8]
+    section = _Card.section(_Card.render(tmp_path, DISTILLED, 8), "Quantization")
+
+    assert weight_bytes == 9_908_879_872
+    assert f"| 8-bit (this package) | {weight_bytes / 1e9:.1f} GB | 0.0 GB | not measured |" in section
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("bits", [None, 8, 4])
+def test_the_published_measurements_render_on_the_published_packages_only(tmp_path, bits):
+    # The constants as they ship: whatever they hold, a published package's card shows its widths when its own width
+    # was measured, and the base checkpoint shows none.
+    runs = task_inference.FLUX3_MEASURED_RUNS.get(DISTILLED, {}).get("flux3.text", ())
+    weight_bytes = task_inference.FLUX3_PACKAGE_WEIGHT_BYTES.get(DISTILLED, {})
+    section = _Card.section(_Card.render(tmp_path, DISTILLED, bits, _Card.shipped(bits)), "Quantization")
+    table = [line for line in section.partition("### Size and memory")[2].splitlines() if line.startswith("| ")]
+    widths = {run.quantize for run in runs if run.outcome == "completed" and (run.width, run.height) == (1024, 1024)}
+
+    assert len(table) == (2 + len(widths) if bits in widths else 0)
+    for width in widths if bits in widths else ():
+        name = "bfloat16" if width is None else f"{width}-bit"
+        size = f"{weight_bytes[width] / 1e9:.1f} GB" if width in weight_bytes else "not measured"
+        mark = " (this package)" if width == bits else ""
+        assert any(row.startswith(f"| {name}{mark} | {size} | ") for row in table)
+    fidelity = ModelCardSaver.FLUX3_MEASURED_FIDELITY.get((DISTILLED, bits))
+    assert (fidelity in section) if fidelity else True
+    base = _Card.section(_Card.render(tmp_path / "base", BASE, bits, _Card.shipped(bits)), "Quantization")
+    assert "### Size and memory" not in base
+    assert ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL not in base
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("bits", [None, 8, 4])
+def test_the_measurements_render_on_a_package_of_the_published_shape(tmp_path, monkeypatch, bits):
+    fidelity = _Card.measured(monkeypatch)
+    section = _Card.section(_Card.render(tmp_path, DISTILLED, bits, _Card.shipped(bits)), "Quantization")
+    name = "bfloat16" if bits is None else f"{bits}-bit"
+
+    assert f"| {name} (this package) | " in section
+    assert section.count(" (this package) | ") == 1
+    assert (fidelity[bits] in section) if bits in fidelity else True
+    assert ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL in section
+
+
+class _Unpublished:
+    # Packages whose modules or source differ from a published package of the same nominal width.
+    @staticmethod
+    def kept(monkeypatch, bits: int, components: tuple[str, ...]) -> Flux3Klein:
+        # The published shape of `bits` with exactly `components` at bfloat16; none: the autoencoder is quantized too.
+        families = {family for component in components for family, _ in Flux3WeightDefinition.FAMILIES[component]}
+        table = {family: width for family, width in _Card.shipped(bits).items() if family not in families}
+        with monkeypatch.context() as patch:
+            patch.setattr(Flux3WeightDefinition, "KEPT_FAMILIES", frozenset(families))
+            return Flux3Klein(DISTILLED, bits=bits, table=table)
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize(
+    ("shape", "bits"),
+    [
+        *[
+            (shape, bits)
+            for shape in ("quantized autoencoder", "bfloat16 text encoder", "bfloat16 transformer", "fine-tune")
+            for bits in (8, 4)
+        ],
+        ("uniform 4 bits", 4),
+    ],
+)
+def test_no_measurement_renders_on_a_package_of_another_shape(tmp_path, monkeypatch, shape, bits):
+    fidelity = _Card.measured(monkeypatch)
+    model = {
+        "quantized autoencoder": lambda: _Unpublished.kept(monkeypatch, bits, ()),
+        "bfloat16 text encoder": lambda: _Unpublished.kept(monkeypatch, bits, ("vae", "text_encoder")),
+        "bfloat16 transformer": lambda: _Unpublished.kept(monkeypatch, bits, ("vae", "transformer")),
+        "fine-tune": lambda: Flux3Klein(
+            "/tmp/models/my-klein-finetune", "flux3-image-klein", bits=bits, table=_Card.shipped(bits)
+        ),
+        "uniform 4 bits": lambda: Flux3Klein(DISTILLED, bits=bits, table={}),
+    }[shape]()
+    card = ModelCardSaver.render_model_card(str(_Card.folder(tmp_path, DISTILLED, bits)), model, bits)
+
+    assert "### Size and memory" not in card
+    assert " GB |" not in card
+    assert fidelity[bits] not in card
+    assert ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL not in card
+    assert "This is an MLX" in _Card.section(card, "Quantization")
+
+
+@pytest.mark.fast
+def test_no_measurement_renders_on_a_bfloat16_fine_tune(tmp_path, monkeypatch):
+    _Card.measured(monkeypatch)
+    model = Flux3Klein("/tmp/models/my-klein-finetune", "flux3-image-klein")
+    card = ModelCardSaver.render_model_card(str(_Card.folder(tmp_path, DISTILLED, None)), model, None)
+
+    assert "### Size and memory" not in card
+    assert ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL not in card
 
 
 @pytest.mark.fast
 def test_measured_fidelity_is_rendered_only_for_its_package(tmp_path, monkeypatch):
     sentence = "Measured fidelity sentence."
+    monkeypatch.setattr(task_inference, "FLUX3_MEASURED_RUNS", {})
     monkeypatch.setattr(ModelCardSaver, "FLUX3_MEASURED_FIDELITY", {(DISTILLED, 8): sentence})
+    link = f"[FLUX.3 Image Klein quantization]({ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL})"
 
-    assert _Card.section(_Card.render(tmp_path, DISTILLED, 8), "Quantization").endswith(f"\n\n{sentence}")
-    assert sentence not in _Card.render(tmp_path, DISTILLED, 4)
+    section = _Card.section(_Card.render(tmp_path, DISTILLED, 8), "Quantization")
+    assert f"\n\n{sentence}\n\n{link} lists " in section
+    assert section.endswith("from those of the bfloat16 weights.")
+    assert sentence not in _Card.render(tmp_path, DISTILLED, 4, _Card.shipped(4))
+    assert link not in _Card.render(tmp_path, DISTILLED, 4, _Card.shipped(4))
     assert sentence not in _Card.render(tmp_path, BASE, 8)
+
+
+class _Quality:
+    # Words a quality statement on a card may not use: they claim more than a measurement shows, or narrate how the
+    # widths were chosen.
+    PHRASES = (
+        "8-bit quality",
+        "lossless",
+        "same images",
+        "identical",
+        "indistinguishable",
+        "no visible difference",
+        "equivalent",
+        "without loss of quality",
+        "validated quality",
+        "rule",
+        "threshold",
+        "candidate",
+        "finalist",
+        "study",
+    )
+
+    @staticmethod
+    def ruled_out(text: str) -> list[str]:
+        lowered = text.lower()
+        found = [phrase for phrase in _Quality.PHRASES if re.search(rf"\b{re.escape(phrase)}", lowered)]
+        if "matches the 8-bit package" in lowered and "scores" not in lowered:
+            found.append("matches the 8-bit package, without a score")
+        if "judge" in lowered and "vision-language model" not in lowered:
+            found.append("judges not named as models")
+        if "score" in lowered and not re.search(r"\b\d+ (?:text-to-image )?images\b", lowered):
+            found.append("a score without its image count")
+        return found
+
+
+@pytest.mark.fast
+def test_no_fidelity_sentence_holds_a_phrase_ruled_out(tmp_path):
+    for sentence in ModelCardSaver.FLUX3_MEASURED_FIDELITY.values():
+        assert _Quality.ruled_out(sentence) == [], sentence
+    for bits in (None, 8, 4):
+        card = _Card.render(tmp_path / str(bits), DISTILLED, bits, _Card.shipped(bits))
+        assert _Quality.ruled_out(_Card.section(card, "Quantization").partition("### Size and memory")[2]) == []
+
+    assert _Quality.ruled_out("This package holds 8-bit quality.") == ["8-bit quality"]
+    assert _Quality.ruled_out("Near-lossless: the images are identical.") == ["lossless", "identical"]
+    assert _Quality.ruled_out("Two judges rate it level with the 8-bit package.") == ["judges not named as models"]
+    assert _Quality.ruled_out("It scores 0.92 in a blind rating by two vision-language models.") == [
+        "a score without its image count"
+    ]
+    assert _Quality.ruled_out("The widths were chosen by a threshold rule.") == ["rule", "threshold"]
+    assert (
+        _Quality.ruled_out(
+            "In a blind rating of 16 text-to-image images per package by two independent judges, both vision-language "
+            "models, the 4-bit package scores level with the 8-bit package (0.920 and 0.936 against 0.920 and 0.940; of "
+            "16 pairs with the same prompt and seed, 15 are tied and 1 is lower)."
+        )
+        == []
+    )
 
 
 @pytest.mark.fast
@@ -553,6 +795,7 @@ def test_a_package_saved_again_into_its_folder_is_described_by_the_modules_saved
         return shards
 
     monkeypatch.setattr(ModelSaver, "_split_weights", staticmethod(split))
+    _Card.unmeasured(monkeypatch)
     source = _Packaging.source(tmp_path, monkeypatch)
     folder = tmp_path / "flux-3-image-klein-4bit"
     config = ModelConfig.flux3_image_klein()
@@ -591,6 +834,7 @@ def test_a_package_saved_beside_appledouble_files_gets_its_card_and_notice(tmp_p
 
 @pytest.mark.fast
 def test_a_package_holding_a_quantized_autoencoder_is_described_with_it_when_saved_again(tmp_path, monkeypatch):
+    _Card.unmeasured(monkeypatch)
     source = _AttentionVAE.source(tmp_path, monkeypatch)
     config = ModelConfig.flux3_image_klein()
     kept = Flux3WeightDefinition.KEPT_FAMILIES
@@ -619,6 +863,7 @@ def test_a_package_holding_a_quantized_autoencoder_is_described_with_it_when_sav
     "family", [family for families in Flux3WeightDefinition.FAMILIES.values() for family, _ in families]
 )
 def test_a_family_kept_at_its_precision_is_listed_as_kept_never_as_quantized(tmp_path, monkeypatch, family):
+    _Card.unmeasured(monkeypatch)
     monkeypatch.setattr(Flux3WeightDefinition, "KEPT_FAMILIES", frozenset({family}))
     card, notice = _Card.save(tmp_path, DISTILLED, 8)
     section = _Card.section(card, "Quantization")
@@ -665,6 +910,7 @@ def test_a_family_kept_in_a_mixed_package_is_not_counted_among_the_quantized_par
 @pytest.mark.parametrize("kept", ["transformer", "text_encoder"])
 def test_a_component_with_no_quantized_module_is_described_as_kept_at_its_stored_precision(tmp_path, monkeypatch, kept):
     families = {family for family, _ in Flux3WeightDefinition.FAMILIES[kept]}
+    _Card.unmeasured(monkeypatch)
     monkeypatch.setattr(Flux3WeightDefinition, "KEPT_FAMILIES", frozenset({"vae", *families}))
     card, notice = _Card.save(tmp_path, DISTILLED, 8)
     quantized = "text_encoder" if kept == "transformer" else "transformer"
@@ -687,6 +933,7 @@ def test_a_component_with_no_quantized_module_is_described_as_kept_at_its_stored
 
 @pytest.mark.fast
 def test_a_package_assembled_with_a_bfloat16_text_encoder_is_prepared_again_with_its_card(tmp_path, monkeypatch):
+    _Card.unmeasured(monkeypatch)
     source = _AttentionVAE.source(tmp_path, monkeypatch)
     config = ModelConfig.flux3_image_klein()
     Flux3Model(model_config=config, model_path=str(source), quantize=8).save_model(str(tmp_path / "eight"))

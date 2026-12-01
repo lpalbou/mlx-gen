@@ -64,6 +64,7 @@ These are the current exact validated LoRA rows in the public MLX-Gen contract.
 | `AbstractFramework/ernie-image-turbo-8bit` | `ernie-image.text`, `ernie-image.latent` |
 | `AbstractFramework/flux.2-klein-9b-8bit` | `flux2.edit`, `flux2.multi-reference` |
 | `AbstractFramework/flux.2-klein-base-4b-8bit` | `flux2.outpaint` |
+| `AbstractFramework/flux-3-image-klein-8bit` | `flux3.text`, `flux3.edit` |
 | `AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` | `wan.text-video`, `wan.first-frame` |
 | `AbstractFramework/wan2.2-t2v-a14b-diffusers-8bit` | `wan.text-video` |
 | `AbstractFramework/wan2.2-i2v-a14b-diffusers-8bit` | `wan.first-frame` |
@@ -73,9 +74,10 @@ Current deliberate boundaries:
 - `AbstractFramework/qwen-image-2512-8bit` latent img2img is not validated yet.
 - Distilled FLUX.2 Klein LoRA support is not promoted as a general public surface. The exact
   current FLUX.2 claim is the three rows listed above and nothing broader.
-- FLUX.3 Image Klein loads plain LoRA adapters on every route, and its rows report
-  `lora_status: "mapped-unvalidated"`: no FLUX.3 row is validated. See
-  [FLUX.3 Image Klein LoRA](#flux3-image-klein-lora).
+- FLUX.3 Image Klein loads plain LoRA adapters on every route. The `flux3.text` and `flux3.edit`
+  rows of `AbstractFramework/flux-3-image-klein-8bit` are validated; the other packages, the
+  official repositories and the `flux3.multi-reference` rows report
+  `lora_status: "mapped-unvalidated"`. See [FLUX.3 Image Klein LoRA](#flux3-image-klein-lora).
 - SeedVR2, FIBO, and Bonsai are not public LoRA families.
 
 ## Published Proof Bundles
@@ -318,8 +320,22 @@ adapters with their own output heads and schedule, distillation extracts, LoKr a
 the flat kohya layout, an adapter for the target-timestep embedder on the base checkpoint, and PEFT
 files that use `alpha_pattern`, `rank_pattern`, rsLoRA or DoRA. A refused file changes nothing.
 Adapters are applied at run time only: `mlxgen prepare --lora-paths` is refused, and a model with
-adapters loaded cannot be saved. The rules, the messages and an example are in
-[FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
+adapters loaded cannot be saved.
+
+Published adapters run on `AbstractFramework/flux-3-image-klein-8bit` at 16 steps, seed 7, with
+and without the adapter (third-party repositories, each under its own license):
+
+| Adapter | Task | Status |
+| --- | --- | --- |
+| `pandacooming/FLUX-3-Image-Klein-TrueRelight-LoRA` | edit, one reference, scale 1.0 | validated on the 8-bit package; on the bfloat16 weights, 50.6 dB from Diffusers with PEFT and the same adapter |
+| `akhaliq/flux-3-image-klein-angles-lora` | edit, one reference, scale 1.0 | validated on the 8-bit package |
+| `jejunepixels/Hammershoi-Flux3-LoRA` | text-to-image, scale 1.0 | validated on the 8-bit package |
+| `ausboss/FLUX-3-Image-Klein-Outpaint-LoRA` | edit of a padded canvas, scale 1.5 | not validated: on the scene tested it fills the padded area but redraws the picture instead of keeping it in place, as Diffusers with PEFT does with the same adapter |
+
+The few-step adapter file of `NoiseToNova/Flux-3-Klein-turbo-pdd-4_8-steps` is refused before any
+weight loads. There is no Lightning or Hyper adapter for FLUX.3 Image Klein: the distilled
+checkpoint is the few-step model, trained for 4 to 16 steps. What each adapter changed, the rules,
+the messages and an example are in [FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
 
 ## Wan Video LoRA
 

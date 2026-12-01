@@ -19,8 +19,8 @@ in one graph.
 ## Problem
 
 At `1024x1024` the decode, not the denoising loop, sets the peak: about 32 GB of MLX memory during
-decode against 28.6 GB during denoising, unquantized FLUX.3. `--low-ram` at 8-bit already brings the
-whole FLUX.3 run to 8.9 GB, so the gain is for runs without `--low-ram` and for larger canvases.
+decode against 28.6 GB during denoising, unquantized FLUX.3. `--low-ram` with the 8-bit package already
+brings the whole FLUX.3 run to 8.1 GB, so the gain is for runs without `--low-ram` and for larger canvases.
 
 ## Candidates
 

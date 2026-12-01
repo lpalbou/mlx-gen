@@ -13,8 +13,9 @@
 
 ## Context
 
-Follow-up of the FLUX.3 Image Klein integration ([0138](../completed/0138_flux3_image_klein_family.md)). A FLUX.3 denoising step in bfloat16 takes about 3.7 s at `1024x1024` and 0.75 s at
-`512x512` on an Apple M5 Max.
+Follow-up of the FLUX.3 Image Klein integration ([0138](../completed/0138_flux3_image_klein_family.md)). A FLUX.3 denoising step in bfloat16 takes 2.2 to 2.5 s at `1024x1024` in runs made back to back
+(1.1 to 1.5 s in another series of three runs) and 0.72 s at `512x512` on the base checkpoint, on
+an Apple M5 Max.
 
 ## Problem
 

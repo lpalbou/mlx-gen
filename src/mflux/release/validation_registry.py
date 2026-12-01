@@ -8,6 +8,8 @@ from mflux.lora_validation_registry import (
     FLUX2_KLEIN9B_Q8_CONSISTENCY_EDIT_PROFILE_ID,
     FLUX2_KLEIN9B_Q8_MULTI_REFERENCE_MIGRATION_PROFILE_ID,
     FLUX2_KLEIN_BASE4B_Q8_OUTPAINT_PROFILE_ID,
+    FLUX3_KLEIN_Q8_HAMMERSHOI_PROFILE_ID,
+    FLUX3_KLEIN_Q8_RELIGHT_ANGLES_EDIT_PROFILE_ID,
     QWEN2509_Q8_SINGLE_EDIT_MULTI_ANGLE_PROFILE_ID,
     QWEN2511_Q8_INPAINT_LIGHTNING_PROFILE_ID,
     QWEN2511_Q8_MULTI_REFERENCE_MULTI_ANGLE_PROFILE_ID,
@@ -1099,6 +1101,96 @@ def _lora_profiles() -> tuple[ValidationProfile, ...]:
             canonical_source=CANONICAL_SOURCE,
             description="Exact 4-step LightX2V Lightning first-frame image-to-video proof for Wan2.2 I2V-A14B q8.",
         ),
+        ValidationProfile(
+            id=FLUX3_KLEIN_Q8_RELIGHT_ANGLES_EDIT_PROFILE_ID,
+            title="FLUX.3 Image Klein q8 Relight and Angles LoRA Validation",
+            canonical_source="",
+            description=(
+                "Single-reference edit LoRA proofs for the FLUX.3 Image Klein 8-bit package: two adapters, each run "
+                "with and without the adapter at the same seed, compared in numbers and read by eye."
+            ),
+            records=(
+                _lora_record(
+                    profile_id=FLUX3_KLEIN_Q8_RELIGHT_ANGLES_EDIT_PROFILE_ID,
+                    model="AbstractFramework/flux-3-image-klein-8bit",
+                    family="FLUX.3 Image Klein",
+                    package_variant="q8 prepared",
+                    public_task="image-to-image",
+                    mode="edit-reference",
+                    artifact_path=None,
+                    source_images=(),
+                    prompt=(
+                        "Relight <ref_image_0>: change the lighting to strong warm late-afternoon sunlight shining "
+                        "from the left side, casting long soft shadows of the blue ball, the yellow box and the red "
+                        "cylinder to the right across the wooden table, keeping the exact plain gray wall background "
+                        "unchanged. Keep the subject, framing, composition, and all details unchanged."
+                    ),
+                    reviewer_notes=(
+                        "PASS for pandacooming/FLUX-3-Image-Klein-TrueRelight-LoRA (Diffusers/PEFT key names, 258 "
+                        "layers adapted) at scale 1.0, one reference, 16 steps, seed 7. The reference is a synthetic "
+                        "still life (a blue ball, a yellow box and a red cylinder on a wooden table before a plain "
+                        "gray wall, under flat even light); no image of this check is published. On the bfloat16 "
+                        "source with "
+                        "the same exported initial noise, the MLX image is 50.6 dB from the Diffusers + PEFT reference "
+                        "image with the adapter (45.8 dB without the adapter). On the 8-bit package the adapter "
+                        "changes the image by a mean absolute difference of 20.7 of 255 against the run without it, "
+                        "into a directional warm relight with the objects kept; the bfloat16 run makes the same edit, "
+                        "33.4 dB from it."
+                    ),
+                    evidence_date="2026-12-01",
+                ),
+                _lora_record(
+                    profile_id=FLUX3_KLEIN_Q8_RELIGHT_ANGLES_EDIT_PROFILE_ID,
+                    model="AbstractFramework/flux-3-image-klein-8bit",
+                    family="FLUX.3 Image Klein",
+                    package_variant="q8 prepared",
+                    public_task="image-to-image",
+                    mode="edit-reference",
+                    artifact_path=None,
+                    source_images=(),
+                    prompt="<mva> left side view, elevated shot",
+                    reviewer_notes=(
+                        "PASS for akhaliq/flux-3-image-klein-angles-lora at scale 1.0, one reference, 16 steps, seed "
+                        "7, with the prompt in the adapter's own grammar. The reference is a synthetic product image "
+                        "(a white porcelain vase with a blue fish pattern); no image of this check is published. On "
+                        "the 8-bit package the adapter turns the reference into an elevated left side view (mean "
+                        "absolute difference 26.6 of 255 against the run without it); the bfloat16 run makes the same "
+                        "edit, 46.8 dB from it."
+                    ),
+                    evidence_date="2026-12-01",
+                ),
+            ),
+        ),
+        _single_record_profile(
+            _lora_record(
+                profile_id=FLUX3_KLEIN_Q8_HAMMERSHOI_PROFILE_ID,
+                model="AbstractFramework/flux-3-image-klein-8bit",
+                family="FLUX.3 Image Klein",
+                package_variant="q8 prepared",
+                public_task="text-to-image",
+                mode="text-only",
+                artifact_path=None,
+                source_images=(),
+                prompt=(
+                    "a wide view of a sparse room with a plain wooden table and a single empty chair beside a tall "
+                    "window, a closed white door in the far wall, a pale overcast sky, single window light from the "
+                    "left, hmrsh style"
+                ),
+                reviewer_notes=(
+                    "PASS for jejunepixels/Hammershoi-Flux3-LoRA at scale 1.0, text-to-image, 16 steps, seed 7, "
+                    'trigger "hmrsh style". On the 8-bit package the adapter gives a muted painterly rendering of '
+                    "the same room (mean absolute difference 19.7 of 255 against the run without it); the bfloat16 "
+                    "run is 35.8 dB from it."
+                ),
+                evidence_date="2026-12-01",
+            ),
+            title="FLUX.3 Image Klein q8 Hammershoi LoRA Validation",
+            canonical_source="",
+            description=(
+                "Text-to-image LoRA proof for the FLUX.3 Image Klein 8-bit package, run with and without the adapter "
+                "at the same seed, compared in numbers and read by eye."
+            ),
+        ),
     )
 
 
@@ -1126,7 +1218,7 @@ def _lora_record(
     package_variant: str,
     public_task: str,
     mode: str,
-    artifact_path: str,
+    artifact_path: str | None,
     source_images: tuple[str, ...],
     prompt: str,
     reviewer_notes: str,

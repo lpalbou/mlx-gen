@@ -368,6 +368,10 @@ class ModelConfig:
     def is_canny(self) -> bool:
         return self.controlnet_model is not None and "Canny" in self.controlnet_model
 
+    def source_model_name(self) -> str:
+        # The catalog model the weights were converted from: a derived config names it as its base model.
+        return self.base_model or self.model_name
+
     @staticmethod
     def from_name(
         model_name: str,

@@ -125,8 +125,9 @@ supports FLUX.2 Klein 4B/9B, so that adapter is rejected for Klein routes. The n
 `--lora-scales` values must match the number of `--lora-paths` values exactly. See
 [LoRA](lora.md) for the source/no-LoRA/with-LoRA validation method.
 
-FLUX.3 Image Klein loads plain LoRA adapters on every route (`lora_status: "mapped-unvalidated"`)
-and checks each file strictly; its key layouts, strength rule and refused file kinds are in
+FLUX.3 Image Klein loads plain LoRA adapters on every route and checks each file strictly
+(`lora_status: "validated"` on the `flux3.text` and `flux3.edit` rows of
+`AbstractFramework/flux-3-image-klein-8bit`, `"mapped-unvalidated"` elsewhere); its key layouts, strength rule and refused file kinds are in
 [FLUX.3 Image Klein: Adapters](flux3.md#adapters-lora).
 
 Wan video LoRA is route-specific. Exact validated q8 rows exist
@@ -652,7 +653,7 @@ Applications can read the same contract as JSON without running a job. Capabilit
 | `unquantized_weights_bytes` | What stands in memory when the route runs its weights unquantized, in bytes. On MiniMax-H3 that is the transformer without its AdaLN projections, and the VAEs (43 GiB); the conditioner and the AdaLN projections are read from disk when they are needed. Read `measured_runs` for the peak of a whole run. |
 | `recommended_quantize` | The quantization the route is validated at, and what a control should default to. `null` where a route has no recommendation. |
 | `validated_quantization_bits` | The bit widths with recorded evidence for this route, which is narrower than what `--quantize` accepts. |
-| `measured_runs` | Measured runs, each with `outcome` (`completed` or `killed`), `footprint_bytes` (the highest process footprint observed: a peak for a completed run, a lower bound for a killed one), `mlx_peak_bytes`, `terminated_at`, and the conditions that make the number reproducible: `quantize` (`null` for the unquantized weights), `width`, `height`, `frames`, `steps`, `cache_limit_bytes`, `low_ram`, `stream_blocks`, `machine_total_ram_bytes`. `release_text_encoder` is also present on each run and carries the same value as `low_ram`. Killed runs are published too, because a run that did not fit is what a host most needs to know. |
+| `measured_runs` | Measured runs, each with `outcome` (`completed` or `killed`), `footprint_bytes` (the highest process footprint observed: a peak for a completed run, a lower bound for a killed one), `mlx_peak_bytes`, `terminated_at`, and the conditions that make the number reproducible: `quantize` (`null` for the unquantized weights), `width`, `height`, `frames`, `steps`, `cache_limit_bytes`, `low_ram`, `stream_blocks`, `machine_total_ram_bytes`. `release_text_encoder` is also present on each run and carries the same value as `low_ram`. Killed runs are published too, because a run that did not fit is what a host most needs to know. The MiniMax-H3 rows publish runs per mode. FLUX.3 Image Klein's `flux3.text` and `flux3.edit` rows, for the distilled checkpoint and for any package of it, publish the runs of the published packages (`quantize` is the package's `-q`: 8, 4, or `null` for the bfloat16 package; 16 steps; median of three runs); `flux3.multi-reference` and the base checkpoint's rows publish none, and no FLUX.3 row publishes `weight_precision`, `recommended_quantize` or `validated_quantization_bits`. |
 | `max_validated_frames` | The largest frame count with a completed measurement. `max_frames` is the decode grid's bound and holds on any machine; this says how far the evidence goes. |
 | `peak_bytes_fixed`, `peak_bytes_per_packed_row` | A line through the runs above: expected footprint is at most roughly `peak_bytes_fixed + peak_bytes_per_packed_row x packed_rows`. On MiniMax-H3 it is an upper line through the default 8-bit `960x544` run (`peak_bytes_fixed` 34,390,000,000), 3.6 GB above the measured `1344x768` run. Measured bytes, not a feasibility guarantee - whether a run survives also depends on what else is resident. |
 | `outpaint_auto_split_corner_ratio` | With `outpaint_default_passes` `auto`: the depth past which a request that pads both axes runs as two single-axis passes, measured as the shallower of the deepest vertical padding over the source height and the deepest horizontal padding over the source width. `0.3` on the FLUX.2 Klein and Qwen edit routes; `null` on a route that never splits. Lets a host predict a second pass before starting the job. |
@@ -784,16 +785,18 @@ one reference (`flux3.edit`) or two to ten (`flux3.multi-reference`). It expects
 so pass it with `--prompt-file`:
 
 ```sh
-mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --images first.png second.png \
+mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --images first.png second.png \
   --prompt-file combine_caption.txt --seed 7 --steps 16 --output combined.png
 ```
 
 `mlxgen generate` routes FLUX.3 to the family command `mlxgen-generate-flux3`, which takes the
 references as `--image-paths`. Sizes are multiples of 16; an edit with no `--width` / `--height`
-follows the first reference. LoRA adapters, `--image-strength`, masks, reframe, outpaint, a
+follows the first reference. A published package (`AbstractFramework/flux-3-image-klein-8bit`,
+`-4bit`, `-bf16`) runs without `-q`. `--image-strength`, masks, reframe, outpaint, a
 `--scheduler` other than the default and `--canvas-policy exact-resize` are refused. A replay with
 `-C` restores the recorded references and negative prompt. See [FLUX.3 Image Klein](flux3.md) for
-prompting, canvas rules, packages and measured costs.
+prompting, canvas rules, packages and measured costs, and
+[FLUX.3 Image Klein Quantization](flux3-quantization.md) for what each package stores.
 
 ERNIE Image Turbo routes through the same command surface:
 

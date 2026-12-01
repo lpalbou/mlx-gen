@@ -100,7 +100,7 @@ conversation, and stop at the first authentication failure.
 | Download a model or LoRA repository | `mlxgen download --model <id>` | Recipes, [packages](references/packages.md) |
 | Build a quantized local package | `mlxgen prepare --model <src> --path <dir> --quantize 8` | [packages](references/packages.md) |
 | Text-to-image | `mlxgen generate --prompt` | Recipes, [models](references/models.md) |
-| FLUX.3 Image Klein: text-to-image and editing with 1 to 10 references from a scene caption | `mlxgen generate --model black-forest-labs/flux-3-image-klein --prompt-file` | Recipes, [flux3](references/flux3.md) |
+| FLUX.3 Image Klein: text-to-image and editing with 1 to 10 references from a scene caption | `mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --prompt-file` | Recipes, [flux3](references/flux3.md) |
 | Image editing: latent, edit, masked, multi-reference, reframe, outpaint, structured control | `mlxgen generate --image` plus mode options | Recipes, [image-editing](references/image-editing.md) |
 | Text-, image-, video-to-video (Wan2.2, VACE, Bernini-R) | `mlxgen generate --frames`, `--image`, `--video-path`, `--reference-image` | Recipes, [video](references/video.md) |
 | Video with a generated stereo soundtrack (MiniMax-H3) | `mlxgen generate --model minimax-h3-turbo-544p` | [minimax-h3](references/minimax-h3.md) |
@@ -156,17 +156,20 @@ flag. See [references/image-editing.md](references/image-editing.md).
 
 ### Generate or edit with FLUX.3 Image Klein
 
-Gated (the user accepts the license and signs in). Write a full scene caption into a file; name
-references `<ref_image_0>`, `<ref_image_1>`, ... in it.
+Gated (the user accepts the license on the package's own page and signs in). Write a full scene
+caption into a file; name references `<ref_image_0>`, `<ref_image_1>`, ... in it. The published
+8-bit and 4-bit packages load at their stored widths: pass no `-q` with them.
 
 ```sh
-mlxgen download --model "black-forest-labs/flux-3-image-klein"   # about 20 GB
-mlxgen generate --model "black-forest-labs/flux-3-image-klein" -q 8 --low-ram \
+mlxgen download --model "AbstractFramework/flux-3-image-klein-8bit"   # 9.9 GB
+mlxgen generate --model "AbstractFramework/flux-3-image-klein-8bit" --low-ram \
   --prompt-file "<caption.txt>" --seed 7 --steps 16 --width 1024 --height 1024 --output "<OUT.png>"
 ```
 
 `--image` edits (output keeps the input's size); `--images` takes 2 to 10 (canvas follows the
-first). Refusals, the base checkpoint and costs: [references/flux3.md](references/flux3.md).
+first). `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB) is smaller; the 8-bit package
+gives output closer to the bfloat16 weights than the 4-bit package. Refusals, the base checkpoint, `-q` on the official
+repository and costs: [references/flux3.md](references/flux3.md).
 
 ### Upscale or restore an image
 
@@ -238,8 +241,8 @@ outpaint from Python: [references/python-api.md](references/python-api.md).
   reference points: FLUX.2 Klein 4B 8-bit at 512px, 9.2 GiB peak; Qwen Image Edit 2511 8-bit at
   768x432, 30.9 GiB peak; Wan A14B, about 33 GiB peak even at a small 384x224 profile, and about
   30 minutes for a five-second 480x240 clip on an Apple M5 Max; Wan TI2V-5B 8-bit at 1280x704 and
-  17 frames, 103.7 GiB peak; FLUX.3 Image Klein at 1024x1024, 30.7 GB peak in bfloat16, 23.3 GB with
-  `-q 8`, 8.9 GB with `-q 8 --low-ram`; MiniMax-H3 at `960x544` and 124 frames, 37.0 GiB peak with the 8-bit
+  17 frames, 103.7 GiB peak; FLUX.3 Image Klein at 1024x1024, 32.6 GB peak in bfloat16, 23.7 GB with
+  the 8-bit package, 8.1 GB with it and `--low-ram`; MiniMax-H3 at `960x544` and 124 frames, 37.0 GiB peak with the 8-bit
   package (26.3 GiB with `--low-ram`, 11.1 GiB with `--stream-blocks --low-ram`) and 15 to 18
   minutes per clip (16 to 21 from the 16-bit weights; 45 to 48 minutes at `1344x768`). Downloads run from 3.6 GiB (Bonsai) to 134 GiB (MiniMax-H3 source).
 - A run that does not fit can be killed by the OS mid-denoise with no output, and other
@@ -272,7 +275,9 @@ Mistakes to avoid:
 - LoRA: download the adapter repository first (`mlxgen download --model <repo> --all-files`), pass
   it as `--lora-paths "<owner/repo>:<file.safetensors>"` with exactly one `--lora-scales` value per
   path, and treat only rows with `lora_status: "validated"` as production-supported. FLUX.3 Image
-  Klein takes plain LoRA on both checkpoints (`mapped-unvalidated`); its strict file rules are in
+  Klein takes plain LoRA on both checkpoints (`validated` on the text-to-image and edit rows of
+  `AbstractFramework/flux-3-image-klein-8bit`, `mapped-unvalidated` elsewhere); its strict file
+  rules and the adapters run on real weights are in
   [references/flux3.md](references/flux3.md). Adapters are never baked into a FLUX.3 package.
 - FLUX.3 Image Klein weights are under the FLUX Kommunity License (non-commercial; commercial use
   of outputs only for organisations under US$5M revenue, with output filtering or review). Confirm

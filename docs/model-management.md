@@ -225,20 +225,23 @@ a cache without them still generates. From Python, `BonsaiImage(model_path=...)`
 a `model_config` names the checkpoint by the width it stores (1 bit: the binary repository,
 otherwise the ternary one).
 
-FLUX.3 Image Klein downloads from its gated official repositories (accept the license on the model
-page and sign in first) and prepares like the ordinary families:
+FLUX.3 Image Klein downloads as a published package of the distilled checkpoint
+(`AbstractFramework/flux-3-image-klein-8bit`, `-4bit` or `-bf16`), or from its official
+repositories, and prepares like the ordinary families. Every one of these repositories is gated on
+its own page: accept the license there and sign in first.
 
 ```sh
+mlxgen download --model AbstractFramework/flux-3-image-klein-8bit
 mlxgen download --model black-forest-labs/flux-3-image-klein
 mlxgen prepare --model black-forest-labs/flux-3-image-klein -q 8 --path ./flux-3-image-klein-8bit
 ```
 
-`mlxgen download` fetches the weights, configs and tokenizer files (about 20 GB per checkpoint) and
-the two license files, `LICENSE.md` and `text_encoder/LICENSE`. `mlxgen prepare` checks for both
+From an official repository, `mlxgen download` fetches the weights, configs and tokenizer files
+(about 20 GB per checkpoint) and the two license files, `LICENSE.md` and `text_encoder/LICENSE`. `mlxgen prepare` checks for both
 license files before any weight is downloaded or loaded, fetches them when the Hugging Face cache
 does not hold them, refuses a source folder that lacks either, and writes `LICENSE.md`,
-`text_encoder/LICENSE`, `NOTICE.md` and the model card into the package. A package folder named after its
-checkpoint, such as `flux-3-image-klein-8bit` or `flux-3-image-klein-base-8bit`, is identified from
+`text_encoder/LICENSE`, `NOTICE.md` and the model card into the package; prepare into an empty
+folder. A package folder named after its checkpoint, such as `flux-3-image-klein-8bit` or `flux-3-image-klein-base-8bit`, is identified from
 its name; any other name needs `--base-model flux3-image-klein` or
 `--base-model flux3-image-klein-base`. See
 [FLUX.3 Image Klein](flux3.md#quantization-and-prepared-packages).

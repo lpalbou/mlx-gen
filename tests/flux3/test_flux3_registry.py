@@ -4,13 +4,19 @@ import mlx.core as mx
 import numpy as np
 import pytest
 
+import mflux.task_inference as task_inference
 from mflux import get_model_capabilities, resolve_generation_plan, resolve_generation_runtime
+from mflux.lora_validation_registry import (
+    FLUX3_KLEIN_Q8_HAMMERSHOI_PROFILE_ID,
+    FLUX3_KLEIN_Q8_RELIGHT_ANGLES_EDIT_PROFILE_ID,
+)
 from mflux.models.common.config import Config, ModelConfig
 from mflux.models.common.config.inference_defaults import default_inference_steps
 from mflux.models.common.config.model_config import AVAILABLE_MODELS
 from mflux.models.common.resolution.config_resolution import ConfigResolution
 from mflux.task_inference import (
     CAPABILITIES_SCHEMA_VERSION,
+    MemoryMeasurement,
     TaskInferenceError,
     _infer_family,
     _is_flux2,
@@ -58,6 +64,12 @@ EXISTING_IDS = [
     ("black-forest-labs/FLUX.1-schnell", "schnell"),
     ("black-forest-labs/FLUX.1-Krea-dev", "krea-dev"),
 ]
+
+# The rows whose adapters ran on the package itself; every other FLUX.3 row maps adapters without a validation record.
+VALIDATED_LORA_ROWS = {
+    ("AbstractFramework/flux-3-image-klein-8bit", "flux3.text"): FLUX3_KLEIN_Q8_HAMMERSHOI_PROFILE_ID,
+    ("AbstractFramework/flux-3-image-klein-8bit", "flux3.edit"): FLUX3_KLEIN_Q8_RELIGHT_ANGLES_EDIT_PROFILE_ID,
+}
 
 FLUX2_DISTILLED_ROWS = (
     "flux2.text",
@@ -216,10 +228,12 @@ def test_sigma_grid_is_the_constant_6_93_shift_at_every_canvas(entry_key: str, s
         DISTILLED_ID,
         BASE_ID,
         "AbstractFramework/flux-3-image-klein-8bit",
+        "AbstractFramework/flux-3-image-klein-4bit",
         "AbstractFramework/flux-3-image-klein-base-8bit",
         "AbstractFramework/flux-3-image-klein-bf16",
         "AbstractFramework/flux-3-image-klein-base-bf16",
         "unsloth/flux-3-image-klein",
+        "/opt/neutral-store/checkpoints/flux-3-image-klein-8bit",
     ],
 )
 def test_capabilities_name_flux3_and_its_three_rows(model: str):
@@ -237,16 +251,85 @@ def test_capabilities_name_flux3_and_its_three_rows(model: str):
         assert row.handler_id == "flux3.generate"
         assert row.default_for_task is True
         assert row.dimension_multiple == 16
+        profile = VALIDATED_LORA_ROWS.get((model, row.id))
         assert (row.supports_lora, row.lora_status, row.lora_target_roles) == (
             True,
-            "mapped-unvalidated",
+            "mapped-unvalidated" if profile is None else "validated",
             ("transformer",),
         )
-        assert row.lora_validation_profile is None
+        assert row.lora_validation_profile == profile
+        # `--low-ram` releases the text encoder before denoising on every row.
+        assert row.supports_text_encoder_release is True
         assert not (row.supports_mask or row.supports_image_strength or row.supports_outpaint or row.supports_reframe)
         assert (row.canvas_policies, row.default_canvas_policy, row.resize_modes) == ((), None, ())
         assert (row.min_reference_images, row.max_reference_images) == (0, 0)
         assert row.supports_flow_shift is False
+
+
+FLUX3_PACKAGE_IDS = [
+    DISTILLED_ID,
+    BASE_ID,
+    "flux3-image-klein",
+    "AbstractFramework/flux-3-image-klein-8bit",
+    "AbstractFramework/flux-3-image-klein-4bit",
+    "AbstractFramework/flux-3-image-klein-bf16",
+    "AbstractFramework/flux-3-image-klein-base-8bit",
+]
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("model", FLUX3_PACKAGE_IDS)
+def test_each_row_publishes_the_runs_of_its_own_capability_and_no_precision_fields(model: str):
+    source = ModelConfig.from_name(model).source_model_name()
+    measured = task_inference.FLUX3_MEASURED_RUNS.get(source, {})
+
+    for row in get_model_capabilities(model=model).capabilities:
+        assert row.measured_runs == measured.get(row.id, ())
+        assert row.to_dict()["measured_runs"] == [run.to_dict() for run in measured.get(row.id, ())]
+        # A validated width would narrow the widths a host accepts at load; the runs say how much memory, not that.
+        assert (row.weight_precision, row.recommended_quantize, row.validated_quantization_bits) == (None, None, ())
+        assert (row.unquantized_weights_bytes, row.peak_bytes_fixed, row.max_validated_frames) == (None, None, None)
+
+
+@pytest.mark.fast
+def test_a_package_publishes_the_runs_measured_on_its_source_row_by_row(monkeypatch):
+    text = MemoryMeasurement(1, "completed", 8, 1024, 1024, 1, 16)
+    edit = MemoryMeasurement(2, "completed", 8, 1024, 768, 1, 16)
+    monkeypatch.setattr(
+        task_inference, "FLUX3_MEASURED_RUNS", {DISTILLED_ID: {"flux3.text": (text,), "flux3.edit": (edit,)}}
+    )
+
+    for model in (DISTILLED_ID, "AbstractFramework/flux-3-image-klein-4bit", "/opt/store/flux-3-image-klein-8bit"):
+        rows = {row.id: row.measured_runs for row in get_model_capabilities(model=model).capabilities}
+        assert rows == {"flux3.text": (text,), "flux3.edit": (edit,), "flux3.multi-reference": ()}
+    for model in (BASE_ID, "AbstractFramework/flux-3-image-klein-base-8bit"):
+        assert all(row.measured_runs == () for row in get_model_capabilities(model=model).capabilities)
+
+
+@pytest.mark.fast
+def test_the_published_measurements_describe_the_published_packages():
+    # Holds for any content: a run is one 16-step process on the 128 GiB Mac at a package width, a text-to-image run at
+    # 1024x1024 and an edit at one 1024x768 reference, one run per width and mode; sizes are weight-file bytes.
+    assert set(task_inference.FLUX3_MEASURED_RUNS) <= {DISTILLED_ID}
+    assert set(task_inference.FLUX3_PACKAGE_WEIGHT_BYTES) <= {DISTILLED_ID}
+    canvas = {"flux3.text": (1024, 1024), "flux3.edit": (1024, 768)}
+    for capability_id, runs in task_inference.FLUX3_MEASURED_RUNS.get(DISTILLED_ID, {}).items():
+        assert capability_id in canvas
+        assert len({(run.quantize, run.low_ram) for run in runs}) == len(runs)
+        for run in runs:
+            assert (run.outcome, run.frames, run.steps, run.stream_blocks) == ("completed", 1, 16, False)
+            assert run.quantize in (8, 4, None)
+            assert (run.width, run.height) == canvas[capability_id]
+            assert run.machine_total_ram_bytes == 128 * 1024**3
+            assert (run.mlx_peak_bytes, run.cache_limit_bytes, run.terminated_at) == (None, None, None)
+            assert 0 < run.footprint_bytes < run.machine_total_ram_bytes
+    sizes = task_inference.FLUX3_PACKAGE_WEIGHT_BYTES.get(DISTILLED_ID, {})
+    assert set(sizes) <= {8, 4, None}
+    assert sizes[8] == 9_908_879_872
+    # The sums of the component bytes of each package's widths, in GB.
+    expected = {8: 9.91, 4: 6.71, None: 18.50}
+    for width, size in sizes.items():
+        assert abs(size / 1e9 - expected[width]) <= 0.02, width
 
 
 @pytest.mark.fast

@@ -77,28 +77,25 @@ Tests:
   from the cached distilled checkpoint, checked for size, metadata and a non-degenerate picture.
 
 Measurements on an Apple M5 Max with 128 GB, macOS, MLX 0.32.5; one process per run; wall time
-including load; peak physical footprint from `/usr/bin/time -l`; a 79-word scene caption, seed 7,
-16 steps unless stated:
+including load; peak physical footprint from `/usr/bin/time -l`; a 114-word scene caption, seed
+101, 16 steps unless stated; the distilled row is the median of three runs made back to back, the
+base row one run of a faster series:
 
 | Run | Size | Wall time | Peak memory |
 | --- | --- | ---: | ---: |
-| distilled, bfloat16 | 1024 x 1024 | 63 s | 30.7 GB |
-| distilled, `-q 8` | 1024 x 1024 | 62 s | 23.3 GB |
-| distilled, `-q 8 --low-ram` (with step previews) | 1024 x 1024 | 75 s | 8.9 GB |
-| distilled, prepared 8-bit package | 1024 x 1024 | 52 s | 24.8 GB |
-| distilled, `-q 4` | 1024 x 1024 | 56 s | 19.7 GB |
-| distilled, `-q 8`, edit with one 500 x 380 reference | 500 x 380 | 21 s | 20.8 GB |
-| distilled, `-q 8 --low-ram`, same edit | 500 x 380 | 21 s | 8.7 GB |
-| distilled, `-q 8`, edit with two references (700 x 520 and 1300 x 667) | 688 x 512 | 83 s | 21.3 GB |
-| base, bfloat16, 50 steps, guidance 3.5 | 512 x 512 | 65 s | 27.5 GB |
-| base, `-q 8`, 30 steps, guidance 4, negative prompt | 512 x 512 | 41 s | 19.9 GB |
+| distilled, bfloat16 | 1024 x 1024 | 40 s | 32.6 GB |
+| base, bfloat16, 50 steps, guidance 3.5 | 512 x 512 | 40 s | 27.6 GB |
 
-- Denoising in bfloat16: about 3.7 s per step at `1024x1024`, 0.75 s at `512x512`.
-- Disk: official component layout about 20 GB; prepared 8-bit package 9.2 GB; `mlxgen prepare -q 8`
-  took 6 s.
-- Same-seed PSNR: `-q 8` against bfloat16 39.1 dB; `-q 4` against bfloat16 25.3 dB (visible changes
-  of detail); `--low-ram` against the same run without it: identical pixels; the prepared 8-bit
-  package against `-q 8` at load: identical pixels.
+Memory and same-seed fidelity of the quantized widths are measured on the published packages:
+[0139](0139_flux3_published_packages.md).
+
+- Denoising in bfloat16: 2.2 to 2.5 s per step at `1024x1024` in runs made back to back, 1.1 to
+  1.5 s in another series of three runs (23 s, 23 s and 29 s for the whole process); 0.72 s per
+  step at `512x512` on the base checkpoint, its two passes included, measured in that faster
+  series.
+- Disk: official component layout about 20 GB; prepared 8-bit package 9.9 GB of weight files.
+- Same-seed pixels: `--low-ram` against the same text-to-image run without it: identical; the prepared 8-bit
+  package against `-q 8` at load: identical.
 - Against the reference implementation (Diffusers 0.43.0 on PyTorch, both bfloat16, same initial
   noise, 16 steps): 43.7 dB at `512x512`, 44.1 dB at `1024x1024`, 45.1 dB for a one-reference edit,
   34.1 dB for a two-reference edit. The reference in bfloat16 against itself in float32 gives 38.8,
@@ -112,7 +109,7 @@ including load; peak physical footprint from `/usr/bin/time -l`; a 79-word scene
 
 ## Follow-ups
 
-Proposed items [0139](../proposed/0139_flux3_published_packages.md) (published packages),
+Proposed items [0139](0139_flux3_published_packages.md) (published packages, completed),
 [0140](../proposed/0140_flux3_autoencoder_precision.md) (autoencoder precision),
 [0141](../proposed/0141_low_memory_autoencoder_decode.md) (low-memory decode),
 [0142](0142_flux3_lora_adapters.md) (LoRA, completed),

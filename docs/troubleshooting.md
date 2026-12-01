@@ -78,10 +78,14 @@ no LoRA, for example `'SeedVR2' object has no attribute 'lora_paths'` on
 ## FLUX.3 Image Klein Download Is Refused
 
 The official repositories `black-forest-labs/flux-3-image-klein` and
-`black-forest-labs/flux-3-image-klein-base` are gated. When `mlxgen download` reports an
-authorization or gated-repository error, open the model page on Hugging Face with the account you
-use on this Mac, accept the FLUX Kommunity License, sign in with `hf auth login` (or set `HF_TOKEN`),
-and run the download again. Each checkpoint is about 20 GB.
+`black-forest-labs/flux-3-image-klein-base`, and the packages
+`AbstractFramework/flux-3-image-klein-8bit`, `AbstractFramework/flux-3-image-klein-4bit` and
+`AbstractFramework/flux-3-image-klein-bf16`, are gated, each on its own page: accepting the license
+on one repository does not open another. When `mlxgen download` reports an authorization or
+gated-repository error, open the page of the repository you asked for on Hugging Face with the
+account you use on this Mac, accept the FLUX Kommunity License, sign in with `hf auth login` (or set
+`HF_TOKEN`), and run the download again. Each official checkpoint is about 20 GB; the 8-bit package
+is 9.9 GB.
 
 ## A FLUX.3 Name Is Treated As FLUX.2 Or FLUX.1
 

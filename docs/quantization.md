@@ -17,7 +17,7 @@ The current quantized-model compatibility surface is:
 | Qwen Image Edit | Supported | Supported with mixed q4/q8 | Applies to the original Qwen Image Edit plus the 2509 and 2511 checkpoints. The original checkpoint routes single-image edit-reference only; 2509 and 2511 also route multi-reference. Validation reports record exact pass/fail quality evidence per package. |
 | ERNIE Image Turbo | Supported | Supported with mixed q4/q8 | Text-to-image plus single-image latent image-to-image. Prompt Enhancer is optional and requires a full source snapshot. |
 | FLUX.2 Klein | Supported | Supported | Standard MLX quantization policy. 9B derivatives follow the source gated/non-commercial access requirements. |
-| FLUX.3 Image Klein | Supported at load (`-q 8`) and with `mlxgen prepare`; no published package | Supported at load (`-q 4`) and with `mlxgen prepare`; no published package | MLX quantization of the transformer's linear layers and of the text encoder's linear layers and token embedding; the autoencoder is converted from float32 to bfloat16 and never quantized. A prepared package loads at the widths stored in its tensors. `-q 8` is 39.1 dB from bfloat16 for the same seed; `-q 4` is 25.3 dB, with visible changes of detail. Packages carry `LICENSE.md` (FLUX Kommunity License), `text_encoder/LICENSE` (Apache-2.0) and `NOTICE.md`. See [FLUX.3 Image Klein](#flux3-image-klein). |
+| FLUX.3 Image Klein | Supported: `flux-3-image-klein-8bit`, 9.2 GiB; also at load (`-q 8`) and with `mlxgen prepare` | Supported as a mixed-width package: `flux-3-image-klein-4bit`, 6.3 GiB; also at load (`-q 4`) and with `mlxgen prepare` | `-q` quantizes the transformer's linear layers and the text encoder's linear layers and token embedding. `-q 4` is a 6-bit transformer with a 4-bit text encoder; `-q 3`, `-q 5`, `-q 6` and `-q 8` are uniform. The autoencoder is converted from float32 to bfloat16 and never quantized. Without `-q` the released bfloat16 weights run, from the official repository or from `flux-3-image-klein-bf16` (17.2 GiB). A prepared package loads at the widths stored in its tensors. The three packages are of the distilled checkpoint and gated; packages carry `LICENSE.md` (FLUX Kommunity License), `text_encoder/LICENSE` (Apache-2.0) and `NOTICE.md`. See [FLUX.3 Image Klein](#flux3-image-klein). |
 | Bonsai Image | Not an MLX-Gen q8 package | Ternary 2-bit and binary 1-bit pre-packed checkpoints supported | Bonsai checkpoints are already packed MLX artifacts. Use `mlxgen download` and `mlxgen generate`; do not run `prepare`. |
 | Z-Image / Z-Image Turbo | Supported | Supported | Standard MLX quantization policy with model-specific generation defaults. |
 | FIBO | Supported with mixed q8/BF16 when source access is available | Supported with mixed q4/BF16 when source access is available | Base FIBO text-to-image only. FIBO Edit is a separate model family and is not exposed as a public unified generation capability in this release. |
@@ -26,7 +26,7 @@ The current quantized-model compatibility surface is:
 | MiniMax-H3 | Supported: `minimax-h3-8bit`, 64.3 GiB | Supported as a mixed-width package: `minimax-h3-4bit`, 44.9 GiB | `--quantize 8` is 8-bit for the transformer and the Qwen3-VL conditioner. `--quantize 4` is a 4-bit conditioner with a 6-bit transformer. The conditioner's vision tower and the transformer's fp32 heads are stored as released, the video VAE in the BF16 it runs at (the release holds it in fp32) and the audio VAE in fp32. Other widths are not accepted. Without `--quantize` the released 16-bit weights run, from the source snapshot or from `minimax-h3-bf16` (115 GiB). Prepare from `minimax-h3` and select a Turbo schedule at run time with `--base-model`. See [MiniMax-H3 q8 And Mixed q4](#minimax-h3-q8-and-mixed-q4). |
 | Bernini-R 1.3B | Rejected | Rejected | BF16-only. Generic Wan q4 failed transformer/video gates; nominal q8 quantized zero Bernini transformer linears and mislabeled BF16-equivalent execution. |
 
-MLX-Gen treats low-bit quality as model-specific, not automatic. Qwen and ERNIE use mixed q4/q8 policies to preserve generation quality. FIBO uses mixed q8/BF16 and q4/BF16 policies that keep precision-sensitive conditioning and output paths at BF16. Bonsai uses Prism's pre-packed ternary 2-bit transformer plus a 4-bit Qwen3 text encoder rather than MLX-Gen's `prepare` flow. q8 remains the closest optimized-package option to BF16 when memory allows.
+MLX-Gen treats low-bit quality as model-specific, not automatic. Qwen and ERNIE use mixed q4/q8 policies to preserve generation quality. FIBO uses mixed q8/BF16 and q4/BF16 policies that keep precision-sensitive conditioning and output paths at BF16. Bonsai uses Prism's pre-packed ternary 2-bit transformer plus a 4-bit Qwen3 text encoder rather than MLX-Gen's `prepare` flow. The FLUX.3 Image Klein 4-bit package stores a 6-bit transformer with a 4-bit text encoder and a bfloat16 autoencoder. q8 remains the closest optimized-package option to BF16 when memory allows.
 
 For image and video generation, the default optimized recommendation in MLX-Gen is still the
 validated q8 package when one exists. Bernini is an explicit exception and rejects every
@@ -65,6 +65,7 @@ package size is the published AbstractFramework repository total.
 | FLUX.2 Klein 9B | T2I, edit/reference I2I where supported by the model route | 49.3 GiB | `flux.2-klein-9b-4bit`<br>`flux.2-klein-9b-8bit` | 8.9 GiB<br>16.6 GiB | Standard MLX q4/q8 optimized packages; inherits the source model's gated/non-commercial terms. Distilled source/q8/q4 passed the June 5 edit-capability profile and the June 8 reframe profile; the q8 package passed strict outpaint on `flux2_klein_outpaint_latent_lock_2026_09_01`. |
 | FLUX.2 Klein Base 4B | T2I, edit/reference I2I where supported by the model route | 22.1 GiB | `flux.2-klein-base-4b-4bit`<br>`flux.2-klein-base-4b-8bit` | 4.3 GiB<br>8.0 GiB | Standard MLX q4/q8 optimized packages. Current published proof covers the source model on the June 10 starship profile; prepared base q8/q4 package proof is still pending. |
 | FLUX.2 Klein Base 9B | T2I, edit/reference I2I where supported by the model route | 49.3 GiB | `flux.2-klein-base-9b-4bit`<br>`flux.2-klein-base-9b-8bit` | 8.9 GiB<br>16.6 GiB | Standard MLX q4/q8 optimized packages; inherits the source model's gated/non-commercial terms. Current published proof covers the source model on the June 10 starship profile; prepared base q8/q4 package proof is still pending. |
+| FLUX.3 Image Klein | T2I, edit/reference and multi-reference I2I | 18.9 GiB generation files | `flux-3-image-klein-bf16`<br>`flux-3-image-klein-8bit`<br>`flux-3-image-klein-4bit` | 17.2 GiB<br>9.2 GiB<br>6.3 GiB | bfloat16 package with the released transformer and the 32 text-encoder layers the model reads, 8-bit package, and a mixed-width package with a 6-bit transformer and a 4-bit text encoder; the autoencoder is bfloat16 in all three. Distilled checkpoint only. Sizes are local package folder totals, and the source size is the files `mlxgen download` fetches. Gated, under the FLUX Kommunity License. See [FLUX.3 Image Klein](#flux3-image-klein). |
 | Qwen Image | T2I | 53.7 GiB | `qwen-image-4bit`<br>`qwen-image-8bit` | 16.2 GiB<br>27.5 GiB | q4 uses MLX-Gen's mixed q4/q8 Qwen policy; q8 uses the standard q8 path. |
 | Qwen Image 2512 | T2I | 53.7 GiB | `qwen-image-2512-4bit`<br>`qwen-image-2512-8bit` | 16.2 GiB<br>27.5 GiB | q4 uses MLX-Gen's mixed q4/q8 Qwen policy; q8 uses the standard q8 path. |
 | ERNIE Image Turbo | T2I, latent I2I | 29.5 GiB | `ernie-image-turbo-8bit`<br>`ernie-image-turbo-4bit` | 11.5 GiB<br>11.5 GiB | The public `-8bit` package is q8. The public `-4bit` repository currently has q8 metadata and the same size as `-8bit`; do not treat it as a valid q4 memory package until it is republished. |
@@ -691,26 +692,69 @@ Representative Bonsai ternary versus FLUX.2 Klein 4B q8 benchmark:
 
 ## FLUX.3 Image Klein
 
-FLUX.3 Image Klein runs from the official bfloat16 repositories, quantized at load with `-q 3`,
-`-q 4`, `-q 5`, `-q 6` or `-q 8`, or from a package written by `mlxgen prepare`. MLX-Gen publishes no
-FLUX.3 package. `-q` quantizes the linear layers of the transformer, and the linear layers and the
-token embedding of the text encoder. The autoencoder, released in float32, is converted to bfloat16
-and kept at bfloat16 at every `-q` setting. A prepared package loads at the widths stored in its own
-tensors: run it without `-q`. Measured on an Apple M5 Max with 128 GB and MLX 0.32.5, distilled checkpoint,
-`1024x1024`, 16 steps, peak physical footprint of the whole process:
+FLUX.3 Image Klein is a transformer, the language tower of Qwen3-VL-4B as text encoder (the 32
+layers the model reads) and the FLUX.2 autoencoder. Three packages of the distilled checkpoint are
+published, and `mlxgen prepare` writes the same ones from the official repository:
 
-| Weights | Peak memory | Wall time | PSNR against bfloat16, same seed |
-| --- | ---: | ---: | ---: |
-| bfloat16 | 30.7 GB | 63 s | reference |
-| `-q 8` at load | 23.3 GB | 62 s | 39.1 dB |
-| prepared 8-bit package (9.2 GB on disk) | 24.8 GB | 52 s | identical pixels to `-q 8` at load |
-| `-q 4` at load | 19.7 GB | 56 s | 25.3 dB, visible changes of detail |
-| `-q 8 --low-ram` | 8.9 GB | 75 s, step previews included | identical pixels to `-q 8` |
+| Package | `-q` | Transformer | Text encoder | Autoencoder | Weight files |
+| --- | ---: | --- | --- | --- | ---: |
+| `AbstractFramework/flux-3-image-klein-bf16` | none | bfloat16 | bfloat16 | bfloat16 | 18.5 GB |
+| `AbstractFramework/flux-3-image-klein-8bit` | 8 | 8 bits | 8 bits | bfloat16 | 9.9 GB |
+| `AbstractFramework/flux-3-image-klein-4bit` | 4 | 6 bits | 4 bits | bfloat16 | 6.7 GB |
 
-A package holds the transformer, the 32 text-encoder layers the model reads with the tokenizer
-files, the autoencoder, a model card, `NOTICE.md` and copies of `LICENSE.md` and
-`text_encoder/LICENSE`; `mlxgen prepare -q 8` took 6 s. See [FLUX.3 Image Klein](flux3.md#quantization-and-prepared-packages) for the license
-duties that come with distributing a package and for the full measurement table.
+```sh
+mlxgen prepare --model black-forest-labs/flux-3-image-klein --path ./flux-3-image-klein-bf16
+mlxgen prepare --model black-forest-labs/flux-3-image-klein -q 8 --path ./flux-3-image-klein-8bit
+mlxgen prepare --model black-forest-labs/flux-3-image-klein -q 4 --path ./flux-3-image-klein-4bit
+```
+
+`-q` quantizes the linear layers of the transformer, and the linear layers and the token embedding
+of the text encoder. `-q 4` is a 6-bit transformer with a 4-bit text encoder; `-q 3`, `-q 5`, `-q 6`
+and `-q 8` are uniform. The autoencoder, released in float32, is converted to bfloat16 and kept at
+bfloat16 at every `-q` setting. A quantized package loads at the widths stored in its own tensors:
+run it without `-q`. Each package repository is gated under the FLUX Kommunity License. No package of the
+base checkpoint is published; it runs from `black-forest-labs/flux-3-image-klein-base` with `-q`.
+
+Measured on an Apple M5 Max with 128 GB and MLX 0.32.5, distilled checkpoint, 16 steps, peak
+physical footprint of the whole process (median of three runs):
+
+| Package | Mode | Size | Peak memory | Wall time |
+| --- | --- | --- | ---: | ---: |
+| 8-bit | default | `1024x1024` | 23.7 GB | 43 s |
+| 8-bit | `--low-ram` | `1024x1024` | 8.1 GB | 44 s |
+| 4-bit | default | `1024x1024` | 21.7 GB | 45 s |
+| 4-bit | `--low-ram` | `1024x1024` | 8.0 GB | 44 s |
+| 8-bit | default, edit of one `1024x768` reference | `1024x768` | 23.1 GB | 66 s |
+| 4-bit | default, edit of one `1024x768` reference | `1024x768` | 20.4 GB | 69 s |
+| bfloat16 | default | `1024x1024` | 32.6 GB | 44 s |
+| bfloat16 | `--low-ram` | `1024x1024` | 12.6 GB | 44 s |
+| bfloat16 | default, edit of one `1024x768` reference | `1024x768` | 32.2 GB | 68 s |
+
+- For the same prompt and seed, the 4-bit package's image differs from the bfloat16 image: median
+  PSNR 18.8 dB over 8 text-to-image images (lowest 16.6 dB), against
+  31.9 dB for the 8-bit package. With a 4-bit text encoder the same seed can give another
+  composition; for scale, two different seeds of the bfloat16 model on one prompt are 11.1 to
+  13.0 dB apart. Fine detail stays at 0.92 to 1.05 times the bfloat16 image's.
+- In a blind rating of 16 text-to-image images per row by two independent judges, both
+  vision-language models, the 4-bit package's widths score level with the 8-bit package's (0.920
+  and 0.936 against 0.920 and 0.940; of 16 pairs with the same prompt and seed, 14 score the same,
+  1 higher and 1 lower). The rated 8-bit images come from an 8-bit package with the autoencoder's
+  attention projections also at 8 bits, and the 4-bit ones from quantization at load with those
+  projections quantized as well; the published packages keep them at bfloat16.
+- Every requested text string is read back exactly by OCR in every rated row, on the image or on a
+  copy enlarged twice.
+- The 8-bit package is the recommended one: its weights are closer to the bfloat16 weights than
+  those of the 4-bit package.
+- Whole edited images are not compared across widths.
+- The runs were made back to back; wall time varied between series of runs (see
+  [FLUX.3 Image Klein: Memory And Speed](flux3.md#memory-and-speed)).
+- A text-to-image run with `--low-ram` gives the image of the default mode; an edit with
+  `--low-ram` encodes its reference in tiles and can differ slightly.
+
+See [FLUX.3 Image Klein Quantization](flux3-quantization.md) for what each package stores, where
+each layer's width is decided, velocity error by width and the tests behind these figures, and
+[FLUX.3 Image Klein](flux3.md#quantization-and-prepared-packages) for the license duties that come
+with distributing a package.
 
 ## Other Quantized Families
 

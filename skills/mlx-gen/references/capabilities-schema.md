@@ -21,7 +21,9 @@ An unknown model exits with status 2 and an error on stderr; stdout is empty. Bo
 means the model is known but has no public route (for example `briaai/Fibo-Edit`).
 
 A field is `null`, `false`, or an empty array when the route does not publish that fact. Image
-routes publish no `default_steps`, `default_width`, or `measured_runs`; do not read `null` as zero.
+routes publish no `default_steps` or `default_width`, and only FLUX.3 Image Klein's `flux3.text` and
+`flux3.edit` rows (distilled checkpoint and its packages) publish `measured_runs` among image routes;
+do not read `null` or an empty array as zero.
 
 ### Generation rows (`capabilities[]`)
 

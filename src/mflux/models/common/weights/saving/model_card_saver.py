@@ -60,9 +60,32 @@ class ModelCardSaver:
         "Plain LoRA files in the Diffusers/PEFT and the Black Forest Labs/ComfyUI layouts load at run time on this "
         "package with `--lora-paths` and `--lora-scales` (`lora_paths` and `lora_scales` in Python)."
     )
-    # Measured fidelity against the bfloat16 package, one sentence per (source model, bits); empty until measured.
-    FLUX3_MEASURED_FIDELITY: dict[tuple[str, int], str] = {}
+    FLUX3_QUANTIZATION_DOC_URL = "https://github.com/lpalbou/mlx-gen/blob/main/docs/flux3-quantization.md"
+    # Measured fidelity against the bfloat16 package, one sentence per (source model, bits); a package without one
+    # states none.
+    FLUX3_MEASURED_FIDELITY: dict[tuple[str, int], str] = {
+        ("black-forest-labs/flux-3-image-klein", 8): (
+            "For the same prompt and seed, this package's image is at a median PSNR of 31.9 dB from the image of the "
+            "bfloat16 weights over 8 text-to-image images (lowest 21.3 dB), with fine detail at 0.96 to 1.04 times the "
+            "bfloat16 image's; for scale, two different seeds of the bfloat16 weights on one prompt are 11.1 to "
+            "13.0 dB apart. Edited images are not part of this measurement."
+        ),
+        ("black-forest-labs/flux-3-image-klein", 4): (
+            "For the same prompt and seed, this package's image differs from the image of the bfloat16 weights: median "
+            "PSNR 18.8 dB over 8 text-to-image images (lowest 16.6 dB), against 31.9 dB for the 8-bit package. With a "
+            "4-bit text encoder the same seed can give another composition; for scale, two different seeds of the "
+            "bfloat16 weights on one prompt are 11.1 to 13.0 dB apart. Fine detail stays at 0.92 to 1.05 times the "
+            "bfloat16 image's. In a blind rating of 16 text-to-image images at each set of widths by two independent "
+            "judges, both vision-language models, this package's widths score level with the 8-bit package's (0.920 "
+            "and 0.936 against 0.920 and 0.940; of the 16 pairs with the same prompt and seed, 14 score the same, 1 "
+            "higher and 1 lower). The rated images were decoded with the autoencoder's attention projections "
+            "quantized as well; this package's own images of the same prompts and seeds are 45.2 dB or more from "
+            "them. Every requested text string is read back exactly by OCR, on the image or on a copy enlarged twice, "
+            "in the images of both packages. Edited images are not part of these measurements."
+        ),
+    }
     # The run profile of the size and memory table: one text-to-image run at the default canvas.
+    FLUX3_MEASURED_CAPABILITY = "flux3.text"
     FLUX3_MEASURED_SIZE = (1024, 1024)
     FLUX3_COMPONENT_LABELS = {"transformer": "Transformer", "text_encoder": "Text encoder", "vae": "Autoencoder"}
     FLUX3_WHOLE_COMPONENT_LABELS = {
@@ -549,10 +572,34 @@ class ModelCardSaver:
             lines = ModelCardSaver._flux3_width_lines(bits, modules)
             if min(ModelCardSaver._flux3_stored_widths(modules)) < 8:
                 lines += ["", f"For output closer to the bfloat16 weights, use the 8-bit package ({eight})."]
-        fidelity = ModelCardSaver.FLUX3_MEASURED_FIDELITY.get((source_model, bits))
+        published = ModelCardSaver._flux3_is_published_package(model, bits)
+        fidelity = ModelCardSaver.FLUX3_MEASURED_FIDELITY.get((source_model, bits)) if published else None
         if fidelity:
             lines += ["", fidelity]
-        return "\n".join([*lines, *ModelCardSaver._flux3_measured_table(source_model, bits)])
+        measured = ModelCardSaver._flux3_measured_table(source_model, bits) if published else []
+        if fidelity or measured:
+            measured += [
+                "",
+                f"[FLUX.3 Image Klein quantization]({ModelCardSaver.FLUX3_QUANTIZATION_DOC_URL}) lists what each "
+                "package stores, its memory and speed, and how far its images are from those of the bfloat16 weights.",
+            ]
+        return "\n".join([*lines, *measured])
+
+    @staticmethod
+    def _flux3_is_published_package(model: Any, bits: int | None) -> bool:
+        # The measurements describe the published packages: converted from the catalog checkpoint itself, with every
+        # module at the width the weight definition gives it for the package width.
+        from mflux.models.flux3.weights.flux3_weight_definition import Flux3WeightDefinition
+
+        model_config = getattr(model, "model_config", None)
+        if not isinstance(model_config, ModelConfig) or model_config.base_model is not None:
+            return False
+        if any(getattr(model, component, None) is None for component in Flux3WeightDefinition.FAMILIES):
+            return False
+        return all(
+            width == Flux3WeightDefinition.module_bits(path, bits)
+            for _, _, path, width, _ in ModelCardSaver._flux3_saved_modules(model)
+        )
 
     @staticmethod
     def _flux3_width_lines(bits: int, modules: list[tuple[str, str, str, int | None, int]]) -> list[str]:
@@ -710,6 +757,16 @@ class ModelCardSaver:
         # the modules in memory; the width of a module that is not quantized is None.
         if bits is None:
             return []
+        modules = ModelCardSaver._flux3_saved_modules(model)
+        if not ModelCardSaver._flux3_stored_widths(modules):
+            raise ValueError(
+                f"The model holds no quantized module, so it cannot be described as a {bits}-bit FLUX.3 Image Klein "
+                "package: the card of a quantized package describes the widths of the modules it saves."
+            )
+        return modules
+
+    @staticmethod
+    def _flux3_saved_modules(model: Any) -> list[tuple[str, str, str, int | None, int]]:
         from mlx import nn
 
         from mflux.models.flux3.weights.flux3_weight_definition import Flux3WeightDefinition
@@ -723,11 +780,6 @@ class ModelCardSaver:
                 elif hasattr(module, "to_quantized"):
                     family = Flux3WeightDefinition.family(component, path)
                     modules.append((component, family, path, None, module.weight.size))
-        if not ModelCardSaver._flux3_stored_widths(modules):
-            raise ValueError(
-                f"The model holds no quantized module, so it cannot be described as a {bits}-bit FLUX.3 Image Klein "
-                "package: the card of a quantized package describes the widths of the modules it saves."
-            )
         return modules
 
     @staticmethod
@@ -752,11 +804,14 @@ class ModelCardSaver:
 
         runs = [
             run
-            for run in task_inference.FLUX3_MEASURED_RUNS.get(source_model, ())
+            for run in task_inference.FLUX3_MEASURED_RUNS.get(source_model, {}).get(
+                ModelCardSaver.FLUX3_MEASURED_CAPABILITY, ()
+            )
             if run.outcome == "completed" and (run.width, run.height) == ModelCardSaver.FLUX3_MEASURED_SIZE
         ]
-        if not runs:
+        if not any(run.quantize == bits for run in runs):
             return []
+        weight_bytes = task_inference.FLUX3_PACKAGE_WEIGHT_BYTES.get(source_model, {})
 
         def peak(width: int | None, low_ram: bool) -> str:
             run = next((run for run in runs if run.quantize == width and run.low_ram == low_ram), None)
@@ -766,12 +821,16 @@ class ModelCardSaver:
         for width in sorted({run.quantize for run in runs}, key=lambda width: -(width or 16)):
             name = "bfloat16" if width is None else f"{width}-bit"
             mark = " (this package)" if width == bits else ""
-            rows.append(f"| {name}{mark} | {peak(width, False)} | {peak(width, True)} |")
+            size = f"{weight_bytes[width] / 1e9:.1f} GB" if width in weight_bytes else "not measured"
+            rows.append(f"| {name}{mark} | {size} | {peak(width, False)} | {peak(width, True)} |")
         machines = {run.machine_total_ram_bytes for run in runs}
+        steps = {run.steps for run in runs}
+        step_count = f" in {steps.pop()} steps" if len(steps) == 1 and None not in steps else ""
         width, height = ModelCardSaver.FLUX3_MEASURED_SIZE
         method = (
-            "Peak memory is the peak physical footprint of the whole generation process, model load included, "
-            f"for one {width}x{height} text-to-image run, as `/usr/bin/time -l` reports it"
+            "Weight files is the total size of the package's `.safetensors` files. Peak memory is the peak physical "
+            "footprint of the whole generation process, model load included, as `/usr/bin/time -l` reports it: the "
+            f"median of three runs, each generating one {width}x{height} image from text{step_count}"
         )
         machine = machines.pop() if len(machines) == 1 else None
         method += f", on a Mac with {machine / 1024**3:.0f} GB of unified memory." if machine else "."
@@ -780,8 +839,8 @@ class ModelCardSaver:
             "",
             "### Size and memory",
             "",
-            "| Package | Peak memory | Peak memory with `--low-ram` |",
-            "| --- | ---: | ---: |",
+            "| Package | Weight files | Peak memory | Peak memory with `--low-ram` |",
+            "| --- | ---: | ---: | ---: |",
             *rows,
             "",
             method,
@@ -1365,7 +1424,8 @@ class ModelCardSaver:
             ),
             "",
             "On a Mac with less memory, add `--low-ram`: it releases the text encoder before denoising and the "
-            "transformer before decoding, and gives the same image. A long caption can also be read from a file:",
+            "transformer before decoding. A text-to-image run gives the same image as without it; an edit encodes its "
+            "reference images in tiles, so its result can differ slightly. A long caption can also be read from a file:",
             "",
             *generate([], ["  --prompt-file caption.txt \\"], "harbour.png", ["  --low-ram \\"]),
             "",
@@ -1657,8 +1717,7 @@ class ModelCardSaver:
 
     @staticmethod
     def _source_model(model_config: Any, fallback: str = "") -> str:
-        # The catalog model the weights were converted from: a derived config names it as its base model.
-        return str(getattr(model_config, "base_model", None) or getattr(model_config, "model_name", None) or fallback)
+        return (model_config.source_model_name() if isinstance(model_config, ModelConfig) else "") or fallback
 
     @staticmethod
     def _flux3_license_link(source_model: str) -> str:

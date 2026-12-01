@@ -241,9 +241,11 @@ clips are in [MiniMax-H3: Adapters](minimax-h3.md#adapters).
 
 Yes, plain LoRA adapters, at run time, on both checkpoints and every route, in bfloat16, with `-q`
 and on a prepared package. Pass them with `--lora-paths` and `--lora-scales`; several files stack.
-Every FLUX.3 capability row reports `lora_status: "mapped-unvalidated"`: the files load through a
-strict key mapping, and no FLUX.3 row is validated, so compare the same seed with and without the
-adapter. Run an adapter trained on the base checkpoint on the distilled one.
+The `flux3.text` and `flux3.edit` rows of `AbstractFramework/flux-3-image-klein-8bit` report
+`lora_status: "validated"`, from published adapters run on that package; the other packages, the
+official repositories and the `flux3.multi-reference` rows report `"mapped-unvalidated"`: the files
+load through a strict key mapping, so compare the same seed with and without the adapter. Run an
+adapter trained on the base checkpoint on the distilled one.
 
 Few-step adapters with their own output heads and schedule, distillation extracts, LoKr and DoRA
 adapters, and the flat kohya layout are refused with a message that says why, and adapters cannot
