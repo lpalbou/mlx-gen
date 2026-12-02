@@ -425,6 +425,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1381,6 +1437,7 @@ more memory than the example profile shown here.</p>
 <li><a href="../wan-video/">Wan video</a></li>
 <li><a href="../minimax-h3/">MiniMax-H3 video with audio</a> and its <a href="../minimax-h3-memory/">memory page</a></li>
 <li><a href="../bernini/">Bernini-R 1.3B</a></li>
+<li><a href="../flux3/">FLUX.3 Image Klein</a> and its <a href="../flux3-quantization/">quantization page</a></li>
 </ul>
 <h2 id="recommended-by-memory-tier">Recommended By Memory Tier<a class="headerlink" href="#recommended-by-memory-tier" title="Permanent link">&para;</a></h2>
 <table>
@@ -1403,15 +1460,15 @@ more memory than the example profile shown here.</p>
 </tr>
 <tr>
 <td><code>24 GB</code></td>
-<td>Add <code>AbstractFramework/fibo-8bit</code>, <code>AbstractFramework/z-image-turbo-8bit</code>, and <code>AbstractFramework/qwen-image-2512-8bit</code> text-only runs.</td>
+<td>Add <code>AbstractFramework/fibo-8bit</code>, <code>AbstractFramework/z-image-turbo-8bit</code>, and <code>AbstractFramework/qwen-image-2512-8bit</code> text-only runs, and <code>AbstractFramework/flux-3-image-klein-8bit</code> or <code>AbstractFramework/flux-3-image-klein-4bit</code> with <code>--low-ram</code> (8.1 GB and 8.0 GB peak at <code>1024x1024</code>).</td>
 <td><code>z-image-turbo-8bit</code> latent and native inpaint become practical. <code>flux.2-klein-4b-8bit</code> remains the lighter edit default.</td>
 <td>No conservative Wan A14B recommendation since the 2026-06-12 q8 runtime-precision fix (A14B now needs BF16-class memory, ~33 GiB physical peak). Video with a synchronized stereo soundtrack runs here with <code>AbstractFramework/minimax-h3-8bit</code> and <code>--stream-blocks --low-ram</code> (11.1 GiB peak at <code>960x544</code>, 124 frames, completed within 24 GB, tested on a 128 GB Mac with the rest of its memory locked; each transformer block is read from disk at every step, and the package needs 64.3 GiB of disk, see <a href="../minimax-h3/#memory-by-machine">MiniMax-H3</a>).</td>
 <td>SeedVR2 image upscaling remains easy. The published five-second video-restore profile still needs more headroom than this tier.</td>
 </tr>
 <tr>
 <td><code>32 GB</code></td>
-<td>The 24 GB image recommendations remain good with more headroom.</td>
-<td><code>qwen-image-2512-8bit</code> text-only runs are comfortable. For edit-heavy work, <code>z-image-turbo-8bit</code> and <code>flux.2-klein-4b-8bit</code> are still the safer defaults than Qwen Edit.</td>
+<td>The 24 GB image recommendations remain good with more headroom; FLUX.3 Image Klein runs from <code>AbstractFramework/flux-3-image-klein-8bit</code> with no <code>--low-ram</code> (23.7 GB peak at <code>1024x1024</code>).</td>
+<td><code>qwen-image-2512-8bit</code> text-only runs are comfortable. FLUX.3 Image Klein edits from <code>AbstractFramework/flux-3-image-klein-8bit</code> (23.1 GB peak for one <code>1024x768</code> reference). For edit-heavy work, <code>z-image-turbo-8bit</code> and <code>flux.2-klein-4b-8bit</code> are still the safer defaults than Qwen Edit.</td>
 <td>Wan A14B runs at BF16-class memory since 2026-06-12 (~33 GiB physical peak at the small low-RAM profile), above this tier's conservative envelope. MiniMax-H3 runs with <code>--stream-blocks --low-ram</code> from the 8-bit package (11.1 GiB peak) or from the released 16-bit weights, <code>AbstractFramework/minimax-h3-bf16</code> (11.7 GiB peak, 115 GiB of disk).</td>
 <td><code>seedvr2-3b-8bit</code> published <code>29/8</code> five-second video restore is in range; <code>seedvr2-7b</code> video restore is still above this tier in the published profile.</td>
 </tr>
@@ -1582,6 +1639,43 @@ more memory than the example profile shown here.</p>
 </tr>
 </tbody>
 </table>
+<p>FLUX.3 Image Klein, in GB of 10^9 bytes:</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Model</th>
+<th>Published profile</th>
+<th>Peak memory used for recommendations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2I</td>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td><code>1024x1024</code>, <code>16</code> steps</td>
+<td><code>23.7 GB</code> physical peak (median of three runs); <code>8.1 GB</code> with <code>--low-ram</code>; <code>32.6 GB</code> from <code>black-forest-labs/flux-3-image-klein</code> in bfloat16</td>
+</tr>
+<tr>
+<td>T2I</td>
+<td><code>AbstractFramework/flux-3-image-klein-4bit</code></td>
+<td><code>1024x1024</code>, <code>16</code> steps</td>
+<td><code>21.7 GB</code> physical peak (median of three runs); <code>8.0 GB</code> with <code>--low-ram</code></td>
+</tr>
+<tr>
+<td>Edit/reference I2I</td>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td>one <code>1024x768</code> reference, <code>16</code> steps</td>
+<td><code>23.1 GB</code> physical peak (median of three runs)</td>
+</tr>
+<tr>
+<td>Edit/reference I2I</td>
+<td><code>AbstractFramework/flux-3-image-klein-4bit</code></td>
+<td>one <code>1024x768</code> reference, <code>16</code> steps</td>
+<td><code>20.4 GB</code> physical peak (median of three runs)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="practical-reading">Practical Reading<a class="headerlink" href="#practical-reading" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>18 GB</code> is enough for compact image families and SeedVR2 image upscaling. Bernini BF16 low-RAM
@@ -1597,6 +1691,11 @@ more memory than the example profile shown here.</p>
   with the difference in RAM locked; the three modes write the same clip, and
   <code>--stream-blocks</code> reads the transformer blocks from disk at every step. See
   <a href="../minimax-h3-memory/#tested-machine-sizes">Tested Machine Sizes</a>.</li>
+<li>FLUX.3 Image Klein runs from its published packages. With <code>--low-ram</code> a <code>1024x1024</code> image peaks
+  at 8.1 GB from the 8-bit package and 8.0 GB from the 4-bit package, which places it in
+  the <code>24 GB</code> tier; without <code>--low-ram</code> the 8-bit package peaks at 23.7 GB, so plan <code>32 GB</code>. The
+  8-bit package needs 9.9 GB of disk and the 4-bit package 6.7 GB. See
+  <a href="../flux3-quantization/#memory-and-speed">FLUX.3 Image Klein Quantization</a>.</li>
 <li><code>64 GB</code> is the first conservative tier for Wan A14B video: since the 2026-06-12 q8
   runtime-precision fix, A14B runs at BF16-class memory (~33 GiB physical peak even at the small
   low-RAM benchmark profile).</li>

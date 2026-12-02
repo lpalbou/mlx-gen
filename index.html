@@ -578,6 +578,62 @@
   
   
     <li class="md-nav__item">
+      <a href="flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="image-edit-modes/" class="md-nav__link">
         
   
@@ -1530,8 +1586,14 @@ generation uses only files already on disk, which suits desktop apps, workflow e
 long-running local jobs.</p>
 <p>The main capabilities are:</p>
 <ul>
-<li>text-to-image generation with Qwen Image, FLUX.2 Klein, Z-Image, ERNIE Image Turbo, Bonsai Image,
-  FIBO, and their optimized quantized variants where available;</li>
+<li>text-to-image generation with Qwen Image, FLUX.2 Klein, FLUX.3 Image Klein, Z-Image, ERNIE Image
+  Turbo, Bonsai Image, FIBO, and their optimized quantized variants where available;</li>
+<li>FLUX.3 Image Klein from Black Forest Labs, distilled and base: text-to-image and editing with one
+  to ten reference images in one model, driven by full scene captions, with load-time quantization,
+  published 8-bit, 4-bit and bfloat16 packages of the distilled checkpoint that carry the FLUX
+  Kommunity License files, LoRA adapters at run time, and a <code>1024x1024</code> run at 8.1 GB peak with
+  the 8-bit package and <code>--low-ram</code> on an Apple M5 Max (see <a href="flux3/">FLUX.3 Image Klein</a> and
+  <a href="flux3-quantization/">FLUX.3 Image Klein Quantization</a>);</li>
 <li>image-to-image modes, including latent img2img, instruction/reference edits, multi-reference
   edits, masked edit/inpaint where the selected model supports <code>--mask-path</code> (Qwen edit models,
   base Qwen models natively with a tunable <code>--mask-strength</code> warm start or through the validated
@@ -1604,7 +1666,9 @@ long-running local jobs.</p>
   <code>owner/repo:subdir/file</code> adapter forms, and the validation evidence behind each proof row
   (same-seed A/B sheets for the image and T2V/I2V rows, a bounded multi-seed matrix for the
   video-to-video row). Those Lightning examples are documented against MLX-Gen q8 packages, not
-  arbitrary external FP8 checkpoints. Bonsai LoRA stays fail-closed;</li>
+  arbitrary external FP8 checkpoints. FLUX.3 Image Klein loads plain LoRA adapters on every route
+  (validated on the text-to-image and edit rows of <code>AbstractFramework/flux-3-image-klein-8bit</code>,
+  mapped elsewhere). Bonsai LoRA stays fail-closed;</li>
 <li>shared progress events for applications embedding MLX-Gen;</li>
 <li>step-wise generation previews with published tiny autoencoders for the FLUX.1 and FLUX.2 latent
   spaces, making continuous live preview practical for interactive applications
@@ -1643,6 +1707,15 @@ from the upstream codebase, but those are not the recommended integration surfac
 <span class="w">  </span>--guidance<span class="w"> </span><span class="m">1</span>.0<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--seed<span class="w"> </span><span class="m">6107</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>spaceship.png
+</code></pre></div>
+<p>Generate an image with FLUX.3 Image Klein from its 8-bit package (9.9 GB; gated: accept the license
+on its Hugging Face page and sign in first). The package loads at its stored widths, so the command
+takes no <code>-q</code>. The model expects a full scene caption, so write one into <code>caption.txt</code>; see
+<a href="flux3/#prompting">FLUX.3 Image Klein</a>:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit
+
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png
 </code></pre></div>
 <p>Generate several output images or videos in one run by passing more than one seed:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span><span class="se">\</span>
@@ -1728,7 +1801,11 @@ examples, a <code>240p</code>-versus-<code>480p</code> T2V sweep, and copy-paste
 <code>lightx2v/Wan2.2-Lightning</code>, including the stable <code>repo:subdir/file.safetensors</code> form and
 equivalent absolute local-file usage after download.
 For example, a FLUX.2-dev LoRA is not accepted for FLUX.2 Klein. See <a href="lora/">docs/lora.md</a>
-for the A/B validation method.</p>
+for the A/B validation method. FLUX.3 Image Klein loads plain LoRA adapters at run time on both
+checkpoints; the <code>flux3.text</code> and <code>flux3.edit</code> rows of <code>AbstractFramework/flux-3-image-klein-8bit</code>
+report <code>lora_status: "validated"</code> and the other rows <code>"mapped-unvalidated"</code>. The adapters run on
+real weights, the key layouts and refused file kinds are in
+<a href="flux3/#adapters-lora">FLUX.3 Image Klein</a>.</p>
 <p>Create a local MLX-Gen model package, for example an 8-bit Qwen Image package:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>prepare<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--model<span class="w"> </span>Qwen/Qwen-Image<span class="w"> </span><span class="se">\</span>
@@ -1829,6 +1906,16 @@ validated 7B source/q8/q4 profile.</p>
 <li><code>AbstractFramework/minimax-h3-8bit</code></li>
 <li><code>AbstractFramework/minimax-h3-4bit</code></li>
 </ul>
+<p>FLUX.3 Image Klein, distilled checkpoint (gated, FLUX Kommunity License, mlx-gen 0.41.0 or later):</p>
+<ul>
+<li><code>AbstractFramework/flux-3-image-klein-8bit</code> (9.9 GB)</li>
+<li><code>AbstractFramework/flux-3-image-klein-4bit</code> (6.7 GB, mixed: 6-bit transformer, 4-bit text encoder)</li>
+<li><code>AbstractFramework/flux-3-image-klein-bf16</code> (18.5 GB, bfloat16)</li>
+</ul>
+<p>Sizes are the weight files in GB (10^9 bytes). The base checkpoint has no published package: run the
+official gated repository <code>black-forest-labs/flux-3-image-klein-base</code> with <code>-q 8</code>, or prepare a local
+package with <code>mlxgen prepare</code>; see <a href="flux3/">FLUX.3 Image Klein</a> and
+<a href="flux3-quantization/">FLUX.3 Image Klein Quantization</a>.</p>
 <p>Bernini-R runs from a pinned revision of the official <code>ByteDance/Bernini-R-1.3B-Diffusers</code>
 repository (<code>bernini-r-1.3b</code>) or of its BF16 package <code>AbstractFramework/bernini-r-1.3B-diffusers-bf16</code>
 (<code>bernini-r-1.3b-bf16</code>). It has no published MLX-Gen quantized package: download one of the two
@@ -1933,7 +2020,11 @@ The 0.18.11 release also validates the published A14B q8 T2V/I2V handles on a 41
 run from model files already on disk, apps can inspect supported modes before loading weights, and
 progress callbacks make long runs observable.</p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
-<p>Release notes are in the <a href="CHANGELOG.md">changelog</a>; the 0.40 releases lower MiniMax-H3's peak
+<p>Release notes are in the <a href="CHANGELOG.md">changelog</a>. 0.41.0 adds FLUX.3 Image Klein, distilled and
+base, for text-to-image and editing with up to ten reference images, and the distilled checkpoint's
+8-bit, 4-bit and bfloat16 packages, <code>AbstractFramework/flux-3-image-klein-8bit</code>, <code>-4bit</code> and <code>-bf16</code>
+(see <a href="flux3/">FLUX.3 Image Klein</a> and
+<a href="flux3-quantization/">FLUX.3 Image Klein Quantization</a>). The 0.40 releases lower MiniMax-H3's peak
 memory to 37.0 GiB with the 8-bit package (11.1 GiB with <code>--stream-blocks --low-ram</code>), runs the released
 16-bit weights, and publishes them as <code>AbstractFramework/minimax-h3-bf16</code>. 0.40.2 requires MLX
 0.32.4 or later on macOS, encodes a new Wan prompt in seconds in float32 (for a given prompt and
@@ -1943,6 +2034,8 @@ and runs the SeedVR2 video VAE in a fraction of the memory with identical output
 <ul>
 <li><a href="getting-started/">Getting started</a>: installation, first runs, SeedVR2 upscaling, and Wan video.</li>
 <li><a href="api/">API and CLI</a>: command surface, router behavior, image-to-image modes, generative reframe, backend-specific outpaint, SeedVR2 sizing, Wan video sizes, capabilities, and Python entry points.</li>
+<li><a href="flux3/">FLUX.3 Image Klein</a>: access and license, scene-caption prompting, text-to-image, editing with one to ten references, quantization and prepared packages, LoRA adapters, measured memory and speed, and current limits.</li>
+<li><a href="flux3-quantization/">FLUX.3 Image Klein Quantization</a>: what the 8-bit, 4-bit and bfloat16 packages store, the width each layer takes for each <code>-q</code> (<code>-q 4</code> is a 6-bit transformer with a 4-bit text encoder; the autoencoder stays bfloat16), peak memory and speed per package with and without <code>--low-ram</code>, velocity error and same-seed image comparisons by width, a blind rating, the tests behind each figure, and limits.</li>
 <li><a href="image-edit-modes/">Image edit modes</a>: what latent img2img, edit-reference, multi-reference, generative reframe, and outpaint mean in practice, with examples.</li>
 <li><a href="wan-video/">Wan video</a>: practical Wan2.2 T2V/I2V sizing, plain and masked prompt-guided A14B video-to-video with included proof artifacts, the natively ported Wan2.1-VACE-1.3B route (reference-image object injection and learned mask conditioning), a measured motion-fidelity ladder (strength vs gesture preservation), broader A14B target size families, and 5-second M5 Max comparison clips.</li>
 <li><a href="minimax-h3/">MiniMax-H3 video with audio</a>: text-to-video and first-frame image-to-video with a generated stereo soundtrack, the three published packages, memory by machine size, prompting, sizing, and measured runtime.</li>

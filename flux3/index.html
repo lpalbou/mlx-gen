@@ -1,0 +1,2549 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Generative image and video runtimes for Apple Silicon (MLX).">
+      
+      
+      
+        <link rel="canonical" href="https://www.lpalbou.info/mlx-gen/flux3/">
+      
+      
+        <link rel="prev" href="../previews/">
+      
+      
+        <link rel="next" href="../flux3-quantization/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>FLUX.3 Image Klein - MLX-Gen</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#flux3-image-klein" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MLX-Gen" class="md-header__button md-logo" aria-label="MLX-Gen" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLX-Gen
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              FLUX.3 Image Klein
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/lpalbou/mlx-gen" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lpalbou/mlx-gen
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MLX-Gen" class="md-nav__button md-logo" aria-label="MLX-Gen" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLX-Gen
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/lpalbou/mlx-gen" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lpalbou/mlx-gen
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../documentation-index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../previews/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation Previews
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-get" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What You Get
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#access-and-license" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Access And License
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prompting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prompting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#text-to-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text-To-Image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-with-reference-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing With Reference Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-base-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Base Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quantization-and-prepared-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantization And Prepared Packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory-and-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory And Speed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#low-ram-mode-and-step-previews" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Low-RAM Mode And Step Previews
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adapters-lora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adapters (LoRA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replaying-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replaying A Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#refusals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refusals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-supported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not Supported
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-is-built" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How It Is Built
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../image-edit-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image Edit Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../edit-capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Edit Capabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../masked-editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masked Editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qwen-localized-editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qwen Localized Editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qwen-route-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qwen Route Matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reframe-outpaint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reframe & Outpaint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wan-video/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wan Video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wan-text-encoder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wan Prompt Encoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimax-h3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniMax-H3 Video With Audio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimax-h3-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniMax-H3 memory, speed and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upscaling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & Video Upscaling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../seedvr2-video-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SeedVR2 Video Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bernini/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bernini-R 1.3B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../huggingface-publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HuggingFace Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recommendations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recommendations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-get" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What You Get
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#access-and-license" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Access And License
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prompting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prompting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#text-to-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text-To-Image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-with-reference-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing With Reference Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-base-checkpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Base Checkpoint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quantization-and-prepared-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantization And Prepared Packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory-and-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory And Speed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#low-ram-mode-and-step-previews" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Low-RAM Mode And Step Previews
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adapters-lora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adapters (LoRA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replaying-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replaying A Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#refusals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refusals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-supported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not Supported
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-is-built" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How It Is Built
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="flux3-image-klein">FLUX.3 Image Klein<a class="headerlink" href="#flux3-image-klein" title="Permanent link">&para;</a></h1>
+<p>MLX-Gen runs Black Forest Labs' FLUX.3 Image Klein natively on Apple Silicon, from mlx-gen 0.41.0.
+One model generates an image from a scene caption and edits with one to ten reference images. Use
+this page for access, prompting, sizing, editing, quantization, adapters, memory and current
+limits; use
+<a href="../flux3-quantization/">FLUX.3 Image Klein Quantization</a> for what each published package stores
+and how each width compares with the bfloat16 weights,
+<a href="../api/">API and CLI</a> for the command surface shared with the other families,
+<a href="../model-management/">Model management</a> for the download and prepare contract, and
+<a href="../architecture/">Architecture</a> for how the model families fit together.</p>
+<h2 id="what-you-get">What You Get<a class="headerlink" href="#what-you-get" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Text-to-image</strong> (<code>text-to-image</code> public task, capability <code>flux3.text</code>).</li>
+<li><strong>Editing with one reference image</strong> (<code>image-to-image</code>, <code>edit-reference</code> mode, capability
+  <code>flux3.edit</code>): the result comes back at the size of the input unless you give a size.</li>
+<li><strong>Generation from two to ten reference images</strong> (<code>image-to-image</code>, <code>multi-reference</code> mode,
+  capability <code>flux3.multi-reference</code>).</li>
+<li><strong>LoRA adapters</strong> at run time on every route and both checkpoints (see
+  <a href="#adapters-lora">Adapters (LoRA)</a>).</li>
+<li><strong>Two checkpoints</strong> that share one architecture:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Alias</th>
+<th>Repository</th>
+<th>Kind</th>
+<th style="text-align: right;">Default <code>--steps</code></th>
+<th>Guidance</th>
+<th>Negative prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flux3-image-klein</code> (also <code>flux3-klein</code>, <code>flux-3-image-klein</code>)</td>
+<td><code>black-forest-labs/flux-3-image-klein</code></td>
+<td>step-distilled flow map, trained for 4 to 16 steps</td>
+<td style="text-align: right;">16</td>
+<td>none</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>flux3-image-klein-base</code> (also <code>flux3-klein-base</code>, <code>flux-3-image-klein-base</code>)</td>
+<td><code>black-forest-labs/flux-3-image-klein-base</code></td>
+<td>undistilled</td>
+<td style="text-align: right;">50</td>
+<td>classifier-free, <code>3.5</code> by default</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>The distilled checkpoint is the one to generate and edit with. The base checkpoint is slower (50
+steps, and two transformer passes per step when guidance is on) and accepts <code>--guidance</code> and
+<code>--negative-prompt</code>.</p>
+<p>Both checkpoints use the language tower of Qwen3-VL-4B as their text encoder (text only) and the
+FLUX.2 autoencoder. Sizes are multiples of 16 pixels; the default canvas is <code>1024x1024</code>.</p>
+<p>A model runs as FLUX.3 Image Klein when its name resolves to one of these two entries: an alias or
+repository id from the table, a repository or folder named after one (such as
+<code>flux-3-image-klein-8bit</code>), or any name given with <code>--base-model flux3-image-klein</code> or
+<code>--base-model flux3-image-klein-base</code>. Text such as <code>flux-3</code> elsewhere in a folder, repository or
+LoRA name (a <code>Flux-3D</code> adapter, for example) does not make a model FLUX.3. A name written with a
+dot, such as <code>black-forest-labs/FLUX.3-image-klein</code>, is not recognised on its own: add
+<code>--base-model flux3-image-klein</code>. The prompt upsampler <code>black-forest-labs/flux-3-image-klein-pup</code>
+and FLUX.3 Dev names are refused with a message that says what they are.</p>
+<h2 id="access-and-license">Access And License<a class="headerlink" href="#access-and-license" title="Permanent link">&para;</a></h2>
+<p>The official repositories are gated. Accept the license on the model page
+(<a href="https://huggingface.co/black-forest-labs/flux-3-image-klein">distilled</a>,
+<a href="https://huggingface.co/black-forest-labs/flux-3-image-klein-base">base</a>) with your Hugging Face
+account, sign in on the Mac (<code>hf auth login</code>, or <code>HF_TOKEN</code> in the environment), then download:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein
+</code></pre></div>
+<p>Each checkpoint is about 20 GB in the official component layout: transformer 11.1 GB, text encoder
+8.9 GB, autoencoder 0.34 GB. The text encoder and autoencoder files are the same in both
+repositories. <code>mlxgen download</code> fetches the weight, config and tokenizer files and the two license
+files: <code>LICENSE.md</code> (the FLUX Kommunity License) and <code>text_encoder/LICENSE</code> (the Apache-2.0 license
+of the text encoder).</p>
+<p>The weights are under the <strong>FLUX Kommunity License v1.0</strong>. In short: non-commercial use, and
+commercial use of outputs by organisations under US$5M in annual revenue, which must then filter
+generated content or review it before release, and disclose it as AI-generated where the law
+requires. The text encoder is under Apache-2.0. The license governs; read it on the model page
+before you use or distribute the weights or their outputs.</p>
+<h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
+<p>The model reads its prompt from a full scene caption, so a caption file is the practical input.
+Write <code>caption.txt</code> (see <a href="#prompting">Prompting</a>). The 8-bit package of the distilled checkpoint is
+a 9.9 GB download and runs without <code>-q</code>; its repository is gated like the official one (accept the
+license on its page and sign in first):</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png<span class="w"> </span>--metadata
+</code></pre></div>
+<p>The official repository runs the same model at bfloat16, or quantized at load with <code>-q</code>:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>-q<span class="w"> </span><span class="m">8</span><span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png
+</code></pre></div>
+<p>Inspect the routes first, without loading weights:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>capabilities<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit
+</code></pre></div>
+<h2 id="prompting">Prompting<a class="headerlink" href="#prompting" title="Permanent link">&para;</a></h2>
+<p>FLUX.3 Image Klein is trained on full scene captions: medium and style, the scene, lighting and
+camera, and each subject with its colours, materials and position in the frame. A short prompt sent
+as typed gives generic output. Write the caption in whole sentences, for example:</p>
+<div class="highlight"><pre><span></span><code>A wide-angle photograph of a white stone lighthouse on a rocky headland at dusk. The lighthouse
+stands slightly right of centre, its lantern room glowing warm yellow, a thin beam reaching out
+over the sea to the left. Dark granite rocks fill the foreground, wet and glistening, with low
+waves breaking into white foam between them. A narrow gravel path winds from the bottom left
+corner up to a small keeper's cottage with a slate roof at the foot of the tower. The sky fades
+from deep blue overhead to soft orange at the horizon, with a few thin clouds. Long exposure,
+smooth water, natural colours, sharp focus.
+</code></pre></div>
+<p>MLX-Gen encodes the text exactly as given. It does not run the prompt upsampler that Black Forest
+Labs publishes for this model (<code>black-forest-labs/flux-3-image-klein-pup</code>, a separate 9B language
+model under Apache-2.0 that expands a short request into such a caption). To start from a short
+request, have a language model of your choice write the caption first, then pass the result with
+<code>--prompt-file</code> or <code>--prompt</code>. A prompt is encoded up to 8192 tokens.</p>
+<p><strong>Layout with boxes</strong> is part of the caption text; there is no separate option. Tag each element
+in the prose with an id in angle brackets, then append a JSON list that places each id with a box
+<code>[top, left, bottom, right]</code> on a 0 to 1000 grid:</p>
+<div class="highlight"><pre><span></span><code>A flat graphic poster of a hot-air balloon &lt;balloon_1&gt; drifting over rolling green hills
+&lt;hills_1&gt; under a pale morning sky. Clean vector shapes, soft gradients, no text.
+[{"id": "hills_1", "bbox": [600, 0, 1000, 1000], "desc": "Rolling green hills in three overlapping bands."},
+ {"id": "balloon_1", "bbox": [120, 380, 520, 640], "desc": "A red and white striped hot-air balloon with a wicker basket."}]
+</code></pre></div>
+<p>Boxes guide placement and scale; they are not a mask, and an element can extend past its box.</p>
+<h2 id="text-to-image">Text-To-Image<a class="headerlink" href="#text-to-image" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>--width</code> and <code>--height</code> must be positive multiples of 16; without them the canvas is
+  <code>1024x1024</code>.</li>
+<li><code>--steps</code> defaults to 16 on the distilled checkpoint (trained for 4 to 16) and 50 on the base
+  one; at least 2 steps are required.</li>
+<li>Several seeds (<code>--seed 1 2 3</code> or <code>--auto-seeds N</code>) run one after another on the loaded model and
+  write one image per seed, as for every image family.</li>
+</ul>
+<h2 id="editing-with-reference-images">Editing With Reference Images<a class="headerlink" href="#editing-with-reference-images" title="Permanent link">&para;</a></h2>
+<p>Pass the references with <code>--image</code> (one) or <code>--images</code> (several) on <code>mlxgen generate</code>; the family
+command <code>mlxgen-generate-flux3</code> takes them as <code>--image-paths</code>. In the caption, the references are
+named <code>&lt;ref_image_0&gt;</code>, <code>&lt;ref_image_1&gt;</code>, ... in the order you pass them. Write the caption as a
+complete description of the result, with the change folded in.</p>
+<p><strong>One reference.</strong></p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--image<span class="w"> </span>reference.png<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-file<span class="w"> </span>edit_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>edit.png
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>The lighthouse scene from &lt;ref_image_0&gt;, with the same headland, rocks, keeper's cottage, framing
+and dusk light. The lighthouse tower is now painted in broad red and white horizontal bands, and
+its lantern room still glows warm yellow.
+</code></pre></div>
+<p>The reference is kept whole: it is downscaled only when it is larger than 4 megapixels or 4096
+pixels on a side, padded to the 16-pixel grid, and the result is cropped back to the reference's
+own size. An edit therefore comes back at the size of the input unless you pass <code>--width</code> and
+<code>--height</code>. Passing exactly that size (the one an edit's metadata records, for example
+<code>--width 500 --height 380</code> for a <code>500x380</code> reference) is accepted although it is off the 16-pixel
+grid, and gives the same canvas as passing no size.</p>
+<p><strong>Several references</strong> (two to ten):</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--images<span class="w"> </span>first.png<span class="w"> </span>second.png<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-file<span class="w"> </span>combine_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>combined.png
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>A photograph of the keeper's cottage from &lt;ref_image_0&gt; at dusk, seen from the same position. The
+wooden rowing boat from &lt;ref_image_1&gt;, painted dark blue with a white stripe, now rests on the
+gravel in front of the cottage door, its oars laid across the seats.
+</code></pre></div>
+<p>Each reference is fitted under 1 megapixel and centre-cropped to the 16-pixel grid. The canvas
+follows the first reference unless you give a size: for example, references of <code>700x520</code> and
+<code>1300x667</code> give a <code>688x512</code> result. Put the image whose framing you want first.</p>
+<p>A scale factor such as <code>--width 2x</code> sizes the output from the first reference; without a reference
+it is refused.</p>
+<h2 id="the-base-checkpoint">The Base Checkpoint<a class="headerlink" href="#the-base-checkpoint" title="Permanent link">&para;</a></h2>
+<p>The base checkpoint runs classifier-free guidance, 3.5 by default, and accepts a negative prompt.
+Guidance must be at least 1.0. At 1.0 the base checkpoint runs without classifier-free guidance
+(one transformer pass per step) and takes no negative prompt.</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein-base<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--width<span class="w"> </span><span class="m">512</span><span class="w"> </span>--height<span class="w"> </span><span class="m">512</span><span class="w"> </span>--output<span class="w"> </span>base.png
+
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein-base<span class="w"> </span>-q<span class="w"> </span><span class="m">8</span><span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--negative-prompt<span class="w"> </span><span class="s2">"blurry, low contrast, washed out colors"</span><span class="w"> </span>--guidance<span class="w"> </span><span class="m">4</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--width<span class="w"> </span><span class="m">512</span><span class="w"> </span>--height<span class="w"> </span><span class="m">512</span><span class="w"> </span>--output<span class="w"> </span>base.png
+</code></pre></div>
+<p>On the distilled checkpoint, a guidance other than 1.0 and a negative prompt are refused before any
+weight loads:</p>
+<div class="highlight"><pre><span></span><code>The distilled FLUX.3 Image Klein samples without classifier-free guidance: leave guidance unset (or 1.0), or use flux3-image-klein-base.
+</code></pre></div>
+<h2 id="quantization-and-prepared-packages">Quantization And Prepared Packages<a class="headerlink" href="#quantization-and-prepared-packages" title="Permanent link">&para;</a></h2>
+<p>Three packages of the distilled checkpoint are published, each gated on its own page under the
+FLUX Kommunity License and loaded by mlx-gen 0.41.0 or later:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th><code>-q</code></th>
+<th>Transformer</th>
+<th>Text encoder</th>
+<th>Autoencoder</th>
+<th style="text-align: right;">Weight files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td>8</td>
+<td>8 bits</td>
+<td>8 bits</td>
+<td>bfloat16</td>
+<td style="text-align: right;">9.9 GB</td>
+</tr>
+<tr>
+<td><code>AbstractFramework/flux-3-image-klein-4bit</code></td>
+<td>4</td>
+<td>6 bits</td>
+<td>4 bits</td>
+<td>bfloat16</td>
+<td style="text-align: right;">6.7 GB</td>
+</tr>
+<tr>
+<td><code>AbstractFramework/flux-3-image-klein-bf16</code></td>
+<td>none</td>
+<td>bfloat16</td>
+<td>bfloat16</td>
+<td>bfloat16</td>
+<td style="text-align: right;">18.5 GB</td>
+</tr>
+</tbody>
+</table>
+<p>The 8-bit package is the recommended one: its weights are closer to the bfloat16 weights than
+those of the 4-bit package. See
+<a href="../flux3-quantization/">FLUX.3 Image Klein Quantization</a> for what each package stores, its peak
+memory, and how each width compares with the bfloat16 weights.</p>
+<p>Run either checkpoint with <code>-q 3</code>, <code>-q 4</code>, <code>-q 5</code>, <code>-q 6</code> or <code>-q 8</code> to quantize at load, or prepare a
+package once and run it without <code>-q</code>:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>prepare<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>-q<span class="w"> </span><span class="m">8</span><span class="w"> </span>--path<span class="w"> </span>./flux-3-image-klein-8bit
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>./flux-3-image-klein-8bit<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png
+</code></pre></div>
+<p><code>-q</code> quantizes the linear layers of the transformer, and the linear layers and the token embedding
+of the text encoder. <code>-q 4</code> is a 6-bit transformer with a 4-bit text encoder; the other widths are
+uniform. The autoencoder is never quantized: released in float32, it is converted to bfloat16 and
+kept at bfloat16 at every <code>-q</code> setting.</p>
+<p>A quantized package (8-bit or 4-bit) loads at the widths stored in its own tensors, so it runs
+without <code>-q</code>; a <code>-q</code> that differs from the package's width is ignored with the warning
+<code>Model is pre-quantized at 8-bit. Ignoring -q 4 flag.</code> The bfloat16 package stores no quantization:
+with <code>-q</code> it is quantized at load, as the official repository is.</p>
+<p>A prepared package holds:</p>
+<ul>
+<li><code>transformer/</code>, <code>text_encoder/</code> (the 32 language-model layers the model reads, with the
+  tokenizer files) and <code>vae/</code>, in the MLX-Gen saved-weight layout;</li>
+<li><code>README.md</code>, a model card that names the official repository as its base model and states the
+  FLUX Kommunity License terms;</li>
+<li><code>NOTICE.md</code>, the license's attribution notice, a statement of how the weight files were modified
+  (converted, the text encoder cut to the layers the model reads, the autoencoder converted from
+  float32 to bfloat16, and the transformer and text encoder quantized when <code>-q</code> was given) and with
+  which mlx-gen version, a statement that the rights to use the model are granted
+  by Black Forest Labs directly to each recipient under the license, and a statement that the text
+  encoder is under the Apache License 2.0;</li>
+<li><code>LICENSE.md</code>, a copy of the FLUX Kommunity License from the source;</li>
+<li><code>text_encoder/LICENSE</code>, a copy of the Apache-2.0 license of the text encoder.</li>
+</ul>
+<p><code>mlxgen prepare</code> checks for <code>LICENSE.md</code> and <code>text_encoder/LICENSE</code> before any weight is downloaded
+or loaded. When the Hugging Face cache does not hold them, it fetches them from the official
+repository first; a local folder that lacks either is refused with a message that names the
+missing files, the <code>mlxgen download</code> command and the links to copy them from. Prepare each package
+into an empty folder. A folder named after its checkpoint (<code>flux-3-image-klein-8bit</code>,
+<code>flux-3-image-klein-base-8bit</code>) is identified from its name; for any other folder name, add
+<code>--base-model flux3-image-klein</code> or <code>--base-model flux3-image-klein-base</code>.</p>
+<p>When it loads a snapshot or a package, MLX-Gen checks the weights against the model:</p>
+<ul>
+<li>a distilled package loaded as the base checkpoint, or the reverse, is refused with the alias to
+  use;</li>
+<li>a component with missing tensors, or with tensors the model does not have, is refused with a
+  message that names the component and the tensors, for example
+  <code>The FLUX.3 Image Klein transformer weights at '&lt;path&gt;' do not match the model: 2 missing tensors (...)</code>,
+  and asks you to download the checkpoint or prepare the package again.</li>
+</ul>
+<p>Such an error ends the command with an error message and exit status 1; with <code>--json-events</code> it is
+also reported as a <code>failed</code> event.</p>
+<p>Publishing a package is a distribution under the license: keep <code>LICENSE.md</code>,
+<code>text_encoder/LICENSE</code> and <code>NOTICE.md</code> with it, and do not imply that Black Forest Labs endorses it.
+The published packages are <code>AbstractFramework/flux-3-image-klein-8bit</code>,
+<code>AbstractFramework/flux-3-image-klein-4bit</code> and <code>AbstractFramework/flux-3-image-klein-bf16</code>, all of
+the distilled checkpoint. No package of the base checkpoint is published: run
+<code>black-forest-labs/flux-3-image-klein-base</code> with <code>-q</code>, or prepare a package as above.</p>
+<h2 id="memory-and-speed">Memory And Speed<a class="headerlink" href="#memory-and-speed" title="Permanent link">&para;</a></h2>
+<p>Measured on an Apple M5 Max with 128 GB of memory, macOS, MLX 0.32.5. One process per run; wall
+time is the whole process, model load included; peak memory is the peak physical footprint of the
+process reported by <code>/usr/bin/time -l</code>. Every row runs a 114-word scene caption, or a 70-word edit
+caption for the edits, at seed 101. The distilled rows run 16 steps and are the median of three
+runs, with the lowest and highest peak; the base row is a single run. The distilled runs were made
+back to back, in series; the base run belongs to a faster series (see the step times under the
+table).</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Size</th>
+<th style="text-align: right;">Wall time</th>
+<th style="text-align: right;">Peak memory</th>
+<th>Lowest to highest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>distilled, official repository, bfloat16</td>
+<td>1024 x 1024</td>
+<td style="text-align: right;">40 s</td>
+<td style="text-align: right;">32.6 GB</td>
+<td>31.49 to 32.57 GB</td>
+</tr>
+<tr>
+<td>distilled, bfloat16 package</td>
+<td>1024 x 1024</td>
+<td style="text-align: right;">44 s</td>
+<td style="text-align: right;">32.6 GB</td>
+<td>31.69 to 32.61 GB</td>
+</tr>
+<tr>
+<td>distilled, bfloat16 package, <code>--low-ram</code></td>
+<td>1024 x 1024</td>
+<td style="text-align: right;">44 s</td>
+<td style="text-align: right;">12.6 GB</td>
+<td>12.58 to 12.63 GB</td>
+</tr>
+<tr>
+<td>distilled, 8-bit package</td>
+<td>1024 x 1024</td>
+<td style="text-align: right;">43 s</td>
+<td style="text-align: right;">23.7 GB</td>
+<td>23.68 to 23.71 GB</td>
+</tr>
+<tr>
+<td>distilled, 8-bit package, <code>--low-ram</code></td>
+<td>1024 x 1024</td>
+<td style="text-align: right;">44 s</td>
+<td style="text-align: right;">8.1 GB</td>
+<td>8.09 to 8.09 GB</td>
+</tr>
+<tr>
+<td>distilled, 4-bit package</td>
+<td>1024 x 1024</td>
+<td style="text-align: right;">45 s</td>
+<td style="text-align: right;">21.7 GB</td>
+<td>21.75 to 21.75 GB</td>
+</tr>
+<tr>
+<td>distilled, 4-bit package, <code>--low-ram</code></td>
+<td>1024 x 1024</td>
+<td style="text-align: right;">44 s</td>
+<td style="text-align: right;">8.0 GB</td>
+<td>6.89 to 7.96 GB</td>
+</tr>
+<tr>
+<td>distilled, bfloat16 package, edit with one 1024 x 768 reference</td>
+<td>1024 x 768</td>
+<td style="text-align: right;">68 s</td>
+<td style="text-align: right;">32.2 GB</td>
+<td>31.42 to 32.36 GB</td>
+</tr>
+<tr>
+<td>distilled, 8-bit package, edit with one 1024 x 768 reference</td>
+<td>1024 x 768</td>
+<td style="text-align: right;">66 s</td>
+<td style="text-align: right;">23.1 GB</td>
+<td>22.75 to 23.53 GB</td>
+</tr>
+<tr>
+<td>distilled, 4-bit package, edit with one 1024 x 768 reference</td>
+<td>1024 x 768</td>
+<td style="text-align: right;">69 s</td>
+<td style="text-align: right;">20.4 GB</td>
+<td>19.74 to 20.36 GB</td>
+</tr>
+<tr>
+<td>base, official repository, bfloat16, 50 steps, guidance 3.5</td>
+<td>512 x 512</td>
+<td style="text-align: right;">40 s</td>
+<td style="text-align: right;">27.6 GB</td>
+<td>one run</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The same request repeated differs by up to 1.1 GB of peak memory.</li>
+<li>In the table's distilled runs, a denoising step at <code>1024x1024</code> took 2.2 to 2.8 s at every width
+  (bfloat16, 8-bit and 4-bit), and about 4 s for the edit with a <code>1024x768</code> reference. Speed varied
+  from one series of runs to another: in another series, three runs of the official repository in
+  bfloat16 took 23 s, 23 s and 29 s for the whole process (1.1 to 1.5 s per step), and the base run
+  of the table, made right after them, took 0.72 s per step, its two passes included. No package
+  was timed in that series, and what made it faster was not measured.</li>
+<li>Disk: about 20 GB for the official component layout; weight files of 9.9 GB for the 8-bit
+  package, 6.7 GB for the 4-bit package and 18.5 GB for the bfloat16 package.</li>
+<li>Large canvases and large references cost time rather than memory. Each reference adds its tokens
+  to the sequence the transformer attends over at every step, and attention time grows with the
+  square of the token count. Attention memory does not: the fused attention call holds no
+  token-by-token score matrix, and measured at the model's head size (24 heads of 128) it used no
+  memory beyond its inputs at 4,096, 16,544 and 32,928 tokens.</li>
+</ul>
+<p>Image agreement for the same seed (PSNR):</p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th style="text-align: right;">PSNR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--low-ram</code> against the same text-to-image run without it</td>
+<td style="text-align: right;">identical pixels</td>
+</tr>
+<tr>
+<td>prepared 8-bit package against <code>-q 8</code> at load</td>
+<td style="text-align: right;">identical pixels</td>
+</tr>
+<tr>
+<td>prepared 4-bit package against <code>-q 4</code> at load</td>
+<td style="text-align: right;">identical pixels</td>
+</tr>
+</tbody>
+</table>
+<p>How far each package's image is from the bfloat16 image, velocity error by width and a blind
+rating are on <a href="../flux3-quantization/#quality-by-width">FLUX.3 Image Klein Quantization</a>. The 8-bit
+package is the recommended one: its weights are closer to the bfloat16 weights than those of the
+4-bit package.</p>
+<p>Agreement with the reference implementation (Diffusers 0.43.0 on PyTorch, both in bfloat16, same
+initial noise, 16 steps): 43.7 dB at <code>512x512</code>, 44.1 dB at <code>1024x1024</code>, 45.1 dB for a
+one-reference edit and 34.1 dB for a two-reference edit. For scale, the reference implementation in
+bfloat16 against itself in float32 gives 38.8, 43.7, 49.8 and 33.2 dB on the same four cases.</p>
+<h2 id="low-ram-mode-and-step-previews">Low-RAM Mode And Step Previews<a class="headerlink" href="#low-ram-mode-and-step-previews" title="Permanent link">&para;</a></h2>
+<p><code>--low-ram</code> releases the text encoder before the denoising loop and the transformer before the
+image is decoded. With the 8-bit package it brings a <code>1024x1024</code> text-to-image run from
+23.7 GB to 8.1 GB peak, and a text-to-image run gives the pixels of the default mode. An
+edit with <code>--low-ram</code> encodes its reference in tiles, so its image can differ slightly from the
+default mode (see <a href="../flux3-quantization/#summary">FLUX.3 Image Klein Quantization</a>).</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--low-ram<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png<span class="w"> </span>--stepwise-image-output-dir<span class="w"> </span>steps
+</code></pre></div>
+<p><code>--stepwise-image-output-dir</code> writes one preview per step. FLUX.3 shares the FLUX.2 latent space,
+so previews use the <code>madebyollin/taef2</code> tiny decoder when it is downloaded and the full autoencoder
+otherwise; see <a href="../previews/">Generation previews</a>. The final image is always decoded with the full
+autoencoder.</p>
+<h2 id="adapters-lora">Adapters (LoRA)<a class="headerlink" href="#adapters-lora" title="Permanent link">&para;</a></h2>
+<p>Both checkpoints take plain LoRA adapters for the transformer at run time, on every route: in
+bfloat16, with <code>-q</code> at load, and on a prepared package. Pass the files with <code>--lora-paths</code> and one
+scale per file with <code>--lora-scales</code> (1.0 for every file when omitted). Several files stack on the
+same layers:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>-q<span class="w"> </span><span class="m">8</span><span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--lora-paths<span class="w"> </span>loras/watercolor.safetensors<span class="w"> </span>loras/film-grain.safetensors<span class="w"> </span>--lora-scales<span class="w"> </span><span class="m">0</span>.8<span class="w"> </span><span class="m">0</span>.5<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse-watercolor.png
+</code></pre></div>
+<p>A path is a local <code>.safetensors</code> file or a downloaded adapter written <code>owner/repo:file.safetensors</code>;
+generation does not download adapters (see <a href="../lora/#download-adapters-explicitly">LoRA</a>). Adapter
+matrices are applied in bfloat16, the precision the model runs at.</p>
+<p><strong>Adapters run on the real weights.</strong> These published adapters were run at 16 steps, seed 7, with
+and without the adapter on <code>AbstractFramework/flux-3-image-klein-8bit</code>, and with the adapter on the
+official repository in bfloat16, except where the task names the base checkpoint. Each is a third-party
+repository under its own license.</p>
+<table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th>Task</th>
+<th style="text-align: right;">Scale</th>
+<th>Observed</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pandacooming/FLUX-3-Image-Klein-TrueRelight-LoRA</code></td>
+<td>edit, one reference</td>
+<td style="text-align: right;">1.0</td>
+<td>A directional warm relight with the objects kept (difference 20.7); the bfloat16 run makes the same edit, 33.4 dB from it. On the bfloat16 weights with the same initial noise, the image is 50.6 dB from the image of Diffusers with PEFT and the same adapter (45.8 dB without the adapter).</td>
+<td>validated on the 8-bit package</td>
+</tr>
+<tr>
+<td><code>akhaliq/flux-3-image-klein-angles-lora</code></td>
+<td>edit, one reference, prompt <code>&lt;mva&gt; left side view, elevated shot</code></td>
+<td style="text-align: right;">1.0</td>
+<td>An elevated left side view (difference 26.6); the bfloat16 run makes the same edit, 46.8 dB from it.</td>
+<td>validated on the 8-bit package</td>
+</tr>
+<tr>
+<td><code>jejunepixels/Hammershoi-Flux3-LoRA</code></td>
+<td>text-to-image, trigger <code>hmrsh style</code></td>
+<td style="text-align: right;">1.0</td>
+<td>A muted, painterly rendering (difference 19.7); the bfloat16 run is 35.8 dB from it.</td>
+<td>validated on the 8-bit package</td>
+</tr>
+<tr>
+<td><code>ausboss/FLUX-3-Image-Klein-Outpaint-LoRA</code></td>
+<td>edit of a padded canvas</td>
+<td style="text-align: right;">1.5</td>
+<td>Loads on 258 layers and fills the padded area, but on the scene tested the picture is redrawn rather than kept in place (difference 28.3 from the source in that area, 34.2 without the adapter). Diffusers with PEFT gives the same outcome on the bfloat16 weights (31.7 with the adapter and 30.2 without; MLX-Gen 32.3 and 30.0). From the same initial noise the two implementations are 44.8 dB apart at scale 1.0 and 19.3 dB at scale 1.5, where the objects sit in slightly different places.</td>
+<td>not validated</td>
+</tr>
+<tr>
+<td><code>Muinez/flux3-klein-distil-4step</code></td>
+<td>load on the base checkpoint</td>
+<td style="text-align: right;"></td>
+<td>Loads with 271 linear layers adapted (<code>lora_down</code> / <code>lora_up</code> names, an alpha per layer).</td>
+<td>loads; not validated</td>
+</tr>
+</tbody>
+</table>
+<p>Difference is the mean absolute difference, on the 0 to 255 scale, from the 8-bit package's image
+without the adapter (from the source image, for the kept area of the outpaint); dB is the PSNR
+between the bfloat16 run and the 8-bit run with the adapter. TrueRelight uses Diffusers / PEFT key
+names and the Outpaint adapter Black Forest Labs key names; each adapts 258 layers. Two adapters
+stacked run together (258 and 258 layers), and an adapter runs with <code>-q 4</code> at load.</p>
+<p>The <code>validated</code> status applies to <code>AbstractFramework/flux-3-image-klein-8bit</code>: its <code>flux3.text</code>
+and <code>flux3.edit</code> rows report <code>lora_status: "validated"</code>, with the validation profiles
+<code>lora_flux3_klein_q8_hammershoi_t2i_2026_12_01</code> and
+<code>lora_flux3_klein_q8_relight_angles_edit_2026_12_01</code> (read them with
+<code>mlxgen validation --model AbstractFramework/flux-3-image-klein-8bit --profile &lt;id&gt;</code>). The other
+packages, the official repositories and the 8-bit package's <code>flux3.multi-reference</code> row report
+<code>supports_lora: true</code> and <code>lora_status: "mapped-unvalidated"</code>, with <code>lora_validation_profile: null</code>:
+the adapter loads through the strict key mapping, and nothing more is recorded. Judge any other
+adapter by comparing the same seed with and without it.</p>
+<p><strong>Few-step adapters.</strong> The few-step adapter file of <code>NoiseToNova/Flux-3-Klein-turbo-pdd-4_8-steps</code>
+is refused before any weight loads, with the few-step adapter message of the table under Refused
+files below. There is no Lightning or Hyper adapter for FLUX.3 Image Klein: the distilled
+checkpoint is the few-step model, trained for 4 to 16 steps.</p>
+<p><strong>Which checkpoint.</strong> Black Forest Labs publishes the base checkpoint for fine-tuning and LoRA
+training and the distilled checkpoint for generation and editing (see the model cards linked in
+<a href="#access-and-license">Access And License</a>). Run an adapter trained on the base checkpoint on the
+distilled one; MLX-Gen accepts it on either. An adapter whose cached model card names a base model
+of another family is refused before loading (see <a href="../lora/#adapter-compatibility">LoRA</a>).</p>
+<p><strong>Key layouts.</strong> Two layouts are read, each with <code>lora_A</code> / <code>lora_B</code> or <code>lora_down</code> / <code>lora_up</code>
+names:</p>
+<table>
+<thead>
+<tr>
+<th>Layout</th>
+<th>Example key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diffusers / PEFT names</td>
+<td><code>transformer.single_transformer_blocks.0.attn.to_q.lora_A.weight</code></td>
+</tr>
+<tr>
+<td>Black Forest Labs / ai-toolkit / ComfyUI names</td>
+<td><code>diffusion_model.single_blocks.0.q_proj.lora_down.weight</code></td>
+</tr>
+</tbody>
+</table>
+<p>Before a key is matched, at most one of <code>base_model.model.model.</code>, <code>base_model.model.</code>,
+<code>lora_unet.</code> and <code>lora_transformer.</code> is removed from its start, then at most one of <code>transformer.</code>
+and <code>diffusion_model.</code>; nothing else is removed. One adapter name may sit between <code>lora_A</code> /
+<code>lora_B</code> and <code>.weight</code> (as in <code>lora_A.default.weight</code>). Every key must name exactly one matrix of
+one transformer layer: a key that matches no layer (an adapter for the text encoder, for example),
+two keys for the same matrix, and a down matrix without its up matrix are refused.</p>
+<p><strong>Strength.</strong> Each file's matrices are applied at <code>scale x alpha / rank</code>:</p>
+<ul>
+<li>When the file holds per-layer <code>.alpha</code> tensors, each layer uses its own alpha (one finite
+  positive number); a layer without one uses a factor of 1, and the file's metadata is not read.</li>
+<li>Otherwise the PEFT configuration stored in the file's <code>lora_adapter_metadata</code> decides: its
+  <code>lora_alpha</code> divided by the rank of the matrices. The configuration is read from its entries
+  prefixed <code>transformer.</code> when it has any, otherwise from its unprefixed entries. A declared <code>r</code>
+  must equal that rank, and a <code>lora_alpha</code> needs one rank for all layers. Without <code>lora_alpha</code> the
+  factor is 1.</li>
+<li>Nothing else in the metadata sets the strength.</li>
+</ul>
+<p>For example, a rank-16 PEFT file with <code>lora_alpha</code> 32 at <code>--lora-scales 0.5</code> changes each layer by
+<code>0.5 x 32 / 16 = 1.0</code> times its low-rank product.</p>
+<p><strong>Refused files.</strong> The kind of a file, its metadata and its tensor types are checked before any
+model weight loads; its keys are matched once the model is loaded, and every file is checked before
+the first layer changes. A refused file changes nothing, and the command ends with the message and
+exit status 1 (a <code>failed</code> event under <code>--json-events</code>). Each message starts with
+<code>LoRA file &lt;path&gt;</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Reason given</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a few-step adapter that carries its own output heads and schedule</td>
+<td><code>it is a few-step adapter with its own output heads and schedule, not a plain LoRA; it cannot be loaded with --lora-paths</code></td>
+</tr>
+<tr>
+<td>a distillation extract (the difference between the distilled and base weights)</td>
+<td><code>it is a distillation extract: use the distilled model flux3-image-klein instead</code></td>
+</tr>
+<tr>
+<td>a LoKr or DoRA adapter</td>
+<td><code>LoKr / DoRA adapters are not supported</code></td>
+</tr>
+<tr>
+<td>the flat kohya layout (keys that start with <code>lora_unet_</code> or <code>lora_transformer_</code>)</td>
+<td><code>the flat kohya layout is not supported for FLUX.3; re-export with dotted names</code></td>
+</tr>
+<tr>
+<td>an adapter for the target-timestep embedder, on the base checkpoint</td>
+<td><code>it adapts the target-time embedder of the distilled model, which flux3-image-klein-base does not have; run it on flux3-image-klein</code></td>
+</tr>
+<tr>
+<td>a PEFT file with <code>alpha_pattern</code>, <code>rank_pattern</code>, <code>use_rslora</code> or <code>use_dora</code></td>
+<td><code>... sets a different alpha for some layers (alpha_pattern in lora_adapter_metadata), which is not supported.</code> and the like for each setting</td>
+</tr>
+<tr>
+<td>a matrix of another type than F16, BF16 or F32 (F64, for example)</td>
+<td><code>... is of type F64; the matrices of a FLUX.3 LoRA are of type F16, BF16 or F32</code></td>
+</tr>
+<tr>
+<td>keys that match no layer</td>
+<td><code>... key(s) match no layer of this model: ...</code> followed by the two layouts read</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Packages and saving.</strong> Adapters are applied at run time only. <code>mlxgen prepare --lora-paths</code> is
+refused, and a model with adapters loaded cannot be saved (<code>save_model</code> raises
+<code>A FLUX.3 Image Klein model with adapters loaded cannot be saved: ...</code>). Prepare the package
+without adapters, then pass them when you generate.</p>
+<p><strong>Metadata.</strong> <code>--metadata</code> records <code>lora_paths</code>, the <code>lora_scales</code> you gave, and for each file how
+many keys matched and how many layers it changed (<code>lora_application_reports</code>,
+<code>lora_applied_file_count</code>, <code>lora_applied_target_count</code>). A replay with <code>-C</code> applies the recorded
+adapters at the recorded scales.</p>
+<h2 id="python">Python<a class="headerlink" href="#python" title="Permanent link">&para;</a></h2>
+<p>One loaded instance serves text-to-image and editing:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">mflux.models.common.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mflux.models.flux3.variants</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flux3Klein</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Flux3Klein</span><span class="p">(</span><span class="n">quantize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">model_config</span><span class="o">=</span><span class="n">ModelConfig</span><span class="o">.</span><span class="n">flux3_image_klein</span><span class="p">())</span>
+
+<span class="n">caption</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"caption.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate_image</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">prompt</span><span class="o">=</span><span class="n">caption</span><span class="p">,</span> <span class="n">num_inference_steps</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+<span class="n">image</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"lighthouse.png"</span><span class="p">)</span>
+
+<span class="n">edit_caption</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"edit_caption.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+<span class="n">edited</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate_image</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">prompt</span><span class="o">=</span><span class="n">edit_caption</span><span class="p">,</span> <span class="n">image_paths</span><span class="o">=</span><span class="p">[</span><span class="s2">"reference.png"</span><span class="p">])</span>
+<span class="n">edited</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"edit.png"</span><span class="p">)</span>
+</code></pre></div>
+<p><code>generate_image(seed, prompt, num_inference_steps=None, height=None, width=None, guidance=None,
+image_paths=None, negative_prompt=None)</code> returns a <code>GeneratedImage</code>. Use
+<code>ModelConfig.flux3_image_klein_base()</code> for the base checkpoint, <code>model_path=...</code> for a prepared
+package, and
+<code>Flux3Klein(model_config=ModelConfig.from_name("AbstractFramework/flux-3-image-klein-8bit"))</code> for a
+published package. Adapters are constructor arguments, applied for the life of the instance:
+<code>Flux3Klein(quantize=8, model_config=ModelConfig.flux3_image_klein(),
+lora_paths=["loras/watercolor.safetensors"], lora_scales=[0.8])</code>. Missing model files raise
+<code>DownloadRequiredError</code> with the download command. A request the model refuses (guidance, negative
+prompt, size, step count, number of references) raises <code>ValueError</code> before any work starts; a
+refused adapter file raises <code>LoRAApplicationError</code> (a <code>ValueError</code>). A model configuration that is
+not FLUX.3, and weights that do not match the model, raise <code>ModelConfigError</code> (a <code>ValueError</code>).</p>
+<p>The route-resolved runtime knows the family as well: <code>load_generation_model(model=...,
+image_count=...)</code> and <code>resolve_generation_runtime(...)</code> resolve FLUX.3 names to handler
+<code>flux3.generate</code> (runtime <code>flux3.klein</code>) and capability <code>flux3.text</code>, <code>flux3.edit</code> (exactly one
+image) or <code>flux3.multi-reference</code> (2 to 10). See <a href="../python-integration/">Python integration</a>.</p>
+<h2 id="replaying-a-run">Replaying A Run<a class="headerlink" href="#replaying-a-run" title="Permanent link">&para;</a></h2>
+<p><code>--metadata</code> writes a JSON record next to the image. Pass it back with <code>-C</code>
+(<code>--config-from-metadata</code>) to run the same request again:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>-C<span class="w"> </span>edit.metadata.json<span class="w"> </span>--output<span class="w"> </span>edit-again.png
+</code></pre></div>
+<p>The replay restores the recorded model, prompt, negative prompt, seed, steps, guidance,
+quantization, reference images and adapters with their scales; any option you give on the command
+line wins over the record, except <code>--lora-paths</code> and <code>--lora-scales</code>, which add to the recorded
+adapters.
+The size is not restored: give <code>--width</code> and <code>--height</code> again when the run used a size other than
+the default. For a one-reference edit, the size its metadata records is accepted as is (see
+<a href="#editing-with-reference-images">Editing With Reference Images</a>).</p>
+<h2 id="refusals">Refusals<a class="headerlink" href="#refusals" title="Permanent link">&para;</a></h2>
+<p>These requests stop with a usage error (exit status 2) before any weight loads. The messages are
+those of <code>mlxgen generate</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--guidance</code> other than 1.0 on the distilled checkpoint</td>
+<td><code>The distilled FLUX.3 Image Klein samples without classifier-free guidance: leave guidance unset (or 1.0), or use flux3-image-klein-base.</code></td>
+</tr>
+<tr>
+<td><code>--negative-prompt</code> on the distilled checkpoint</td>
+<td><code>--negative-prompt is not supported on flux3.text for flux3-image-klein. FLUX.3 Image Klein distilled weights run no classifier-free guidance branch to steer; flux3-image-klein-base accepts it. Drop --negative-prompt.</code></td>
+</tr>
+<tr>
+<td><code>--guidance</code> below 1.0 on the base checkpoint</td>
+<td><code>FLUX.3 Image Klein base needs guidance of at least 1.0 (1.0 runs without classifier-free guidance), got 0.5.</code></td>
+</tr>
+<tr>
+<td><code>--negative-prompt</code> with <code>--guidance 1</code> on the base checkpoint</td>
+<td><code>A negative prompt needs guidance other than 1.0 on FLUX.3 Image Klein base.</code></td>
+</tr>
+<tr>
+<td>more than 10 reference images</td>
+<td><code>FLUX.3 multi-reference image-to-image accepts at most 10 input images, got 11.</code></td>
+</tr>
+<tr>
+<td><code>--images</code> with no path</td>
+<td><code>argument --images/--input-images/--image-paths: expected at least one argument</code></td>
+</tr>
+<tr>
+<td>a reference file that does not exist</td>
+<td><code>FLUX.3 reference image not found: missing.png</code></td>
+</tr>
+<tr>
+<td>a width or height that is not a multiple of 16</td>
+<td><code>FLUX.3 Image Klein width must be a positive multiple of 16, got 1000.</code></td>
+</tr>
+<tr>
+<td><code>--steps 1</code></td>
+<td><code>FLUX.3 Image Klein got 1 inference steps: FlowMatchEulerDiscreteScheduler requires at least 2 inference steps.</code></td>
+</tr>
+<tr>
+<td><code>--steps 0</code></td>
+<td><code>--steps must be greater than zero.</code></td>
+</tr>
+<tr>
+<td>a scale-factor size such as <code>2x</code> without a reference</td>
+<td><code>A scale factor such as 2x sizes the output from the first reference image: give --image-paths, or --width and --height in pixels.</code></td>
+</tr>
+<tr>
+<td><code>--scheduler</code> other than the default</td>
+<td><code>FLUX.3 Image Klein samples with one schedule (flow_match_euler_discrete); drop --scheduler.</code></td>
+</tr>
+<tr>
+<td><code>--canvas-policy exact-resize</code></td>
+<td><code>FLUX.3 Image Klein follows the first reference's canvas, or --width and --height when given; drop --canvas-policy.</code></td>
+</tr>
+<tr>
+<td><code>--lora-scales</code> without <code>--lora-paths</code></td>
+<td><code>--lora-scales requires --lora-paths.</code></td>
+</tr>
+<tr>
+<td><code>--lora-style</code></td>
+<td><code>--lora-style selects a FLUX.1 in-context adapter and does not apply to FLUX.3 Image Klein; give the adapter file with --lora-paths.</code></td>
+</tr>
+<tr>
+<td><code>--image-strength</code></td>
+<td><code>--image-strength is only supported for latent image-to-image mode.</code></td>
+</tr>
+<tr>
+<td><code>--i2i-mode latent</code></td>
+<td><code>FLUX.3 does not support latent image-to-image generation.</code></td>
+</tr>
+<tr>
+<td><code>--mask-path</code></td>
+<td><code>--mask-path is only supported for image-to-image modes with mask support.</code></td>
+</tr>
+<tr>
+<td><code>--reframe-padding</code></td>
+<td><code>--reframe-padding is only supported for image-to-image edit models with generative reframe support.</code></td>
+</tr>
+<tr>
+<td><code>--outpaint-padding</code></td>
+<td><code>--outpaint-padding is only supported for image-to-image modes with outpaint support.</code></td>
+</tr>
+<tr>
+<td><code>--model black-forest-labs/flux-3-image-klein-pup</code></td>
+<td><code>black-forest-labs/flux-3-image-klein-pup is the FLUX.3 Image Klein prompt upsampler, a language model that rewrites prompts, not an image checkpoint, and MLX-Gen does not run it. Use flux3-image-klein or flux3-image-klein-base to generate images.</code></td>
+</tr>
+<tr>
+<td>a FLUX.3 Dev name, such as <code>black-forest-labs/FLUX.3-dev</code></td>
+<td><code>black-forest-labs/FLUX.3-dev names FLUX.3 Dev, which is not released and has no MLX-Gen configuration. MLX-Gen runs FLUX.3 Image Klein: flux3-image-klein or flux3-image-klein-base.</code></td>
+</tr>
+</tbody>
+</table>
+<p>The family command <code>mlxgen-generate-flux3</code>, run directly, prints the same messages where it has the
+option, with three differences: more than 10 references read
+<code>FLUX.3 Image Klein takes at most 10 reference images, got 11.</code>; a negative prompt on the distilled
+checkpoint reads
+<code>The distilled FLUX.3 Image Klein takes no negative prompt; use flux3-image-klein-base for one.</code>; and
+a model that is not FLUX.3 is refused, for example
+<code>'black-forest-labs/FLUX.2-klein-4B' is not a FLUX.3 Image Klein model. Use 'flux3-image-klein' or 'flux3-image-klein-base' (for a local folder: --base-model flux3-image-klein).</code>
+It has no strength, mask, reframe or outpaint options.</p>
+<p>Adapter files that cannot be applied end the command with exit status 1; see
+<a href="#adapters-lora">Adapters (LoRA)</a>.</p>
+<h2 id="not-supported">Not Supported<a class="headerlink" href="#not-supported" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The prompt upsampler: MLX-Gen encodes the caption you give.</li>
+<li>Adapters other than plain LoRA (LoKr, DoRA, few-step adapters with their own output heads and
+  schedule, distillation extracts), adapters for the text encoder, and adapters merged into a
+  prepared package.</li>
+<li>A layout-box option: boxes are written in the caption.</li>
+<li>Masked edits, strength-based image-to-image, reframe and outpaint.</li>
+<li>Other schedules and canvas policies: FLUX.3 samples with one schedule, and the canvas follows the
+  rules in <a href="#editing-with-reference-images">Editing With Reference Images</a>. <code>--scheduler</code> and
+  <code>--canvas-policy</code> with a value other than their default are refused.</li>
+<li>FLUX.3 Video and FLUX.3 Image (full) are not open-weight releases; nothing in FLUX.3 Image Klein
+  produces audio.</li>
+</ul>
+<h2 id="how-it-is-built">How It Is Built<a class="headerlink" href="#how-it-is-built" title="Permanent link">&para;</a></h2>
+<p>FLUX.3 Image Klein is composed mostly from modules MLX-Gen already ships. The transformer adds two
+classes of its own, <code>Flux3Block</code> and <code>Flux3Transformer</code>; its rotary position embedding, timestep
+embedder, modulation, attention, feed-forward and output norm are the FLUX.2 modules. The text
+encoder is the shared Qwen3 language tower (32 layers read), whose encodings go through the bounded
+prompt cache shared with FLUX.2 Klein (the eight most recent prompts of a loaded model), the
+autoencoder is the FLUX.2 autoencoder, and sampling uses the shared flow-match scheduler with a
+constant shift of 6.93. The
+autoencoder encodes each reference image into tokens that the transformer reads beside the text and
+the image being generated, each reference at its own position layer. Adapters go through the
+shared LoRA loader, with a FLUX.3 key mapping for the two layouts. See
+<a href="../architecture/#model-families">Architecture</a> for how the families fit the router and runtime.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

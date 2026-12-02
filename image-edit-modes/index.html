@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://www.lpalbou.info/mlx-gen/image-edit-modes/">
       
       
-        <link rel="prev" href="../previews/">
+        <link rel="prev" href="../flux3-quantization/">
       
       
         <link rel="next" href="../edit-capabilities/">
@@ -405,6 +405,62 @@
     
   
     Generation Previews
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
   
 
     
@@ -1727,7 +1783,10 @@ mlxgen<span class="w"> </span>generate<span class="w"> </span><span class="se">\
 <h2 id="multi-reference">Multi-Reference<a class="headerlink" href="#multi-reference" title="Permanent link">&para;</a></h2>
 <p>Use <code>multi-reference</code> when you want one image to provide structure and another image to provide a
 different cue such as style, material, or lighting.</p>
-<p>In MLX-Gen, the first <code>--image</code> is the geometry anchor. Later images act as additional references.</p>
+<p>In MLX-Gen, the first <code>--image</code> is the geometry anchor. Later images act as additional references.
+FLUX.3 Image Klein accepts two to ten references, names them <code>&lt;ref_image_0&gt;</code>, <code>&lt;ref_image_1&gt;</code>, ... in
+the caption, and sizes the canvas from the first one; see
+<a href="../flux3/#editing-with-reference-images">FLUX.3 Image Klein</a>.</p>
 <p>This mode is best for:</p>
 <ul>
 <li>one image for composition plus one image for style;</li>

@@ -419,6 +419,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1225,8 +1281,8 @@ Diffusers/Transformers model formats, and the broader open-source Python and App
 ecosystem.</p>
 <p>The project routes or prepares model families from these upstream communities and model owners:</p>
 <ul>
-<li>Black Forest Labs for FLUX.1 and FLUX.2 Klein model families, including fill, depth, Redux,
-  Kontext, ControlNet, and Klein routes where supported.</li>
+<li>Black Forest Labs for FLUX.1, FLUX.2 Klein, and FLUX.3 Image Klein model families, including fill,
+  depth, Redux, Kontext, ControlNet, and Klein routes where supported.</li>
 <li>Qwen / Alibaba Tongyi for Qwen Image, Qwen Image Edit, Qwen Image Edit 2509, and Qwen Image Edit
   2511.</li>
 <li>Wan-AI / Alibaba Tongyi for Wan2.2 TI2V-5B and Wan2.2 A14B T2V/I2V video models.</li>
@@ -1239,6 +1295,10 @@ ecosystem.</p>
 <li>InstantX, JasperAI, CatVTON, and Apple Depth Pro for optional control, upscaling, fill, virtual
   try-on, and depth-related model components used by inherited mflux routes.</li>
 </ul>
+<p>The FLUX.3 Image Klein reference-image sizing rules (how one reference is kept whole and padded to
+the 16-pixel grid, and how several are fitted and centre-cropped) follow the FLUX.3 image processor
+of <a href="https://github.com/huggingface/diffusers">Diffusers</a>, Copyright Black Forest Labs and The
+HuggingFace Team, licensed under the Apache License 2.0.</p>
 <p>Optimized model variants published under the AbstractFramework Hugging Face organization remain
 derivative MLX-Gen/mflux saved-weight layouts of their respective source repositories. Model
 weights, licenses, access restrictions, and attribution requirements remain governed by the original

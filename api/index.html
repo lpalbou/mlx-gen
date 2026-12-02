@@ -423,6 +423,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1932,6 +1988,10 @@ source, with no trigger word; 0.8 is the scale it was validated at.</p>
 supports FLUX.2 Klein 4B/9B, so that adapter is rejected for Klein routes. The number of
 <code>--lora-scales</code> values must match the number of <code>--lora-paths</code> values exactly. See
 <a href="../lora/">LoRA</a> for the source/no-LoRA/with-LoRA validation method.</p>
+<p>FLUX.3 Image Klein loads plain LoRA adapters on every route and checks each file strictly
+(<code>lora_status: "validated"</code> on the <code>flux3.text</code> and <code>flux3.edit</code> rows of
+<code>AbstractFramework/flux-3-image-klein-8bit</code>, <code>"mapped-unvalidated"</code> elsewhere); its key layouts, strength rule and refused file kinds are in
+<a href="../flux3/#adapters-lora">FLUX.3 Image Klein: Adapters</a>.</p>
 <p>Wan video LoRA is route-specific. Exact validated q8 rows exist
 for TI2V-5B text-to-video, TI2V-5B first-frame image-to-video, T2V-A14B text-to-video, and
 I2V-A14B first-frame image-to-video. A14B requests still require explicit
@@ -1952,6 +2012,11 @@ above 1.0; omit <code>--guidance</code> with a negative prompt and the base defa
 Klein weights are step-distilled and have no guidance branch, so <code>mlxgen generate</code> rejects
 <code>--negative-prompt</code> for them before loading weights. Every capability row publishes
 <code>supports_negative_prompt</code>, so an application can tell the two apart without trying.</p>
+<p>FLUX.3 Image Klein follows the same split. <code>flux3-image-klein-base</code> runs classifier-free guidance
+(3.5 by default) and accepts a negative prompt with a guidance other than 1.0. The distilled
+<code>flux3-image-klein</code> refuses <code>--negative-prompt</code> and any <code>--guidance</code> other than 1.0 before loading
+weights, and its capability rows publish <code>supports_guidance: false</code> as well as
+<code>supports_negative_prompt: false</code>. See <a href="../flux3/#the-base-checkpoint">FLUX.3 Image Klein</a>.</p>
 <p>Use <code>mlxgen validation</code> when you need exact release evidence for a model/package:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>validation<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/qwen-image-edit-2509-8bit
 mlxgen<span class="w"> </span>validation<span class="w"> </span>--model<span class="w"> </span>bernini-r-1.3b
@@ -2187,6 +2252,14 @@ of a model share its default.</p>
 </tr>
 <tr>
 <td><code>flux2-klein-base-4b</code>, <code>flux2-klein-base-9b</code></td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr>
+<td><code>flux3-image-klein</code></td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td><code>flux3-image-klein-base</code></td>
 <td style="text-align: right;">50</td>
 </tr>
 <tr>
@@ -2594,7 +2667,7 @@ not published yet; send those by route.</p>
 </tr>
 <tr>
 <td><code>measured_runs</code></td>
-<td>Measured runs, each with <code>outcome</code> (<code>completed</code> or <code>killed</code>), <code>footprint_bytes</code> (the highest process footprint observed: a peak for a completed run, a lower bound for a killed one), <code>mlx_peak_bytes</code>, <code>terminated_at</code>, and the conditions that make the number reproducible: <code>quantize</code> (<code>null</code> for the unquantized weights), <code>width</code>, <code>height</code>, <code>frames</code>, <code>steps</code>, <code>cache_limit_bytes</code>, <code>low_ram</code>, <code>stream_blocks</code>, <code>machine_total_ram_bytes</code>. <code>release_text_encoder</code> is also present on each run and carries the same value as <code>low_ram</code>. Killed runs are published too, because a run that did not fit is what a host most needs to know.</td>
+<td>Measured runs, each with <code>outcome</code> (<code>completed</code> or <code>killed</code>), <code>footprint_bytes</code> (the highest process footprint observed: a peak for a completed run, a lower bound for a killed one), <code>mlx_peak_bytes</code>, <code>terminated_at</code>, and the conditions that make the number reproducible: <code>quantize</code> (<code>null</code> for the unquantized weights), <code>width</code>, <code>height</code>, <code>frames</code>, <code>steps</code>, <code>cache_limit_bytes</code>, <code>low_ram</code>, <code>stream_blocks</code>, <code>machine_total_ram_bytes</code>. <code>release_text_encoder</code> is also present on each run and carries the same value as <code>low_ram</code>. Killed runs are published too, because a run that did not fit is what a host most needs to know. The MiniMax-H3 rows publish runs per mode. FLUX.3 Image Klein's <code>flux3.text</code> and <code>flux3.edit</code> rows, for the distilled checkpoint and for any package of it, publish the runs of the published packages (<code>quantize</code> is the package's <code>-q</code>: 8, 4, or <code>null</code> for the bfloat16 package; 16 steps; median of three runs); <code>flux3.multi-reference</code> and the base checkpoint's rows publish none, and no FLUX.3 row publishes <code>weight_precision</code>, <code>recommended_quantize</code> or <code>validated_quantization_bits</code>.</td>
 </tr>
 <tr>
 <td><code>max_validated_frames</code></td>
@@ -2672,7 +2745,7 @@ capability field.</p>
 <p>For Wan, omitting the option uses the model's official default negative prompt. Pass
 <code>--negative ""</code> or <code>--negative-prompt ""</code> to intentionally run without a negative prompt.</p>
 <p><code>--family</code> checks the model family; it does not identify a model. <code>mlxgen generate --family</code>
-accepts <code>qwen</code>, <code>flux2</code>, <code>fibo</code>, <code>z-image</code>, <code>ernie-image</code>, <code>wan</code>, and <code>bonsai</code>. <code>mlxgen
+accepts <code>qwen</code>, <code>flux2</code>, <code>flux3</code>, <code>fibo</code>, <code>z-image</code>, <code>ernie-image</code>, <code>wan</code>, and <code>bonsai</code>. <code>mlxgen
 capabilities --family</code> accepts those values plus <code>minimax-h3</code>, <code>seedvr2</code>, and <code>swiftvr</code>. A value
 that differs from the family resolved from <code>--model</code> is a usage error. For a local folder or custom
 repository name, state the model with <code>--base-model</code>:</p>
@@ -2688,7 +2761,7 @@ repository name, state the model with <code>--base-model</code>:</p>
 MacBook running on battery: when the charge is at or below the limit, the run prints <code>Battery below
 5% threshold: &lt;charge&gt;%</code> before denoising, writes no image, and exits with status <code>0</code>. Wan video
 routes accept the option and do not act on it.</p>
-<p>Use <code>--config-from-metadata</code> / <code>-C</code> when you want the router to read fields such as <code>model</code>, <code>image_path</code>, or <code>image_paths</code> from an existing metadata file.</p>
+<p>Use <code>--config-from-metadata</code> / <code>-C</code> when you want the router to read fields such as <code>model</code>, <code>image_path</code>, or <code>image_paths</code> from an existing metadata file. Options given on the command line win over the record. The recorded negative prompt is restored when the command line gives none, on the FLUX.1, FLUX.2 Klein, FLUX.3, Z-Image, ERNIE and FIBO commands; the Qwen Image commands read it from the command line only. The family commands <code>mflux-generate-flux2-edit</code> and <code>mflux-generate-qwen-edit</code> still need <code>--image-paths</code> on the command line when run directly; <code>mlxgen generate -C</code> passes the recorded images to them.</p>
 <p>Bonsai Image routes through the same text-to-image command surface. The ternary checkpoint
 (below) and the binary one (<code>prism-ml/bonsai-image-binary-4B-mlx-1bit</code>) are already low-bit packed,
 so omit <code>--quantize</code>:</p>
@@ -2706,6 +2779,20 @@ so omit <code>--quantize</code>:</p>
 rejected before model execution. Bonsai LoRA is also rejected today: the packed ternary runtime does
 not expose the ordinary replaceable linear-module boundary that MLX-Gen's current LoRA loader
 requires.</p>
+<p>FLUX.3 Image Klein routes through the same command surface, for text-to-image and for editing with
+one reference (<code>flux3.edit</code>) or two to ten (<code>flux3.multi-reference</code>). It expects a full scene caption,
+so pass it with <code>--prompt-file</code>:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--images<span class="w"> </span>first.png<span class="w"> </span>second.png<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-file<span class="w"> </span>combine_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>combined.png
+</code></pre></div>
+<p><code>mlxgen generate</code> routes FLUX.3 to the family command <code>mlxgen-generate-flux3</code>, which takes the
+references as <code>--image-paths</code>. Sizes are multiples of 16; an edit with no <code>--width</code> / <code>--height</code>
+follows the first reference. A published package (<code>AbstractFramework/flux-3-image-klein-8bit</code>,
+<code>-4bit</code>, <code>-bf16</code>) runs without <code>-q</code>. <code>--image-strength</code>, masks, reframe, outpaint, a
+<code>--scheduler</code> other than the default and <code>--canvas-policy exact-resize</code> are refused. A replay with
+<code>-C</code> restores the recorded references and negative prompt. See <a href="../flux3/">FLUX.3 Image Klein</a> for
+prompting, canvas rules, packages and measured costs, and
+<a href="../flux3-quantization/">FLUX.3 Image Klein Quantization</a> for what each package stores.</p>
 <p>ERNIE Image Turbo routes through the same command surface:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--model<span class="w"> </span>baidu/ERNIE-Image-Turbo<span class="w"> </span><span class="se">\</span>

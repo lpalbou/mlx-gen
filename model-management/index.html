@@ -425,6 +425,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1658,6 +1714,23 @@ to run. The ternary 2-bit checkpoint and, from 0.40.4, the binary 1-bit checkpoi
 a cache without them still generates. From Python, <code>BonsaiImage(model_path=...)</code> without
 a <code>model_config</code> names the checkpoint by the width it stores (1 bit: the binary repository,
 otherwise the ternary one).</p>
+<p>FLUX.3 Image Klein downloads as a published package of the distilled checkpoint
+(<code>AbstractFramework/flux-3-image-klein-8bit</code>, <code>-4bit</code> or <code>-bf16</code>), or from its official
+repositories, and prepares like the ordinary families. Every one of these repositories is gated on
+its own page: accept the license there and sign in first.</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein
+mlxgen<span class="w"> </span>prepare<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>-q<span class="w"> </span><span class="m">8</span><span class="w"> </span>--path<span class="w"> </span>./flux-3-image-klein-8bit
+</code></pre></div>
+<p>From an official repository, <code>mlxgen download</code> fetches the weights, configs and tokenizer files
+(about 20 GB per checkpoint) and the two license files, <code>LICENSE.md</code> and <code>text_encoder/LICENSE</code>. <code>mlxgen prepare</code> checks for both
+license files before any weight is downloaded or loaded, fetches them when the Hugging Face cache
+does not hold them, refuses a source folder that lacks either, and writes <code>LICENSE.md</code>,
+<code>text_encoder/LICENSE</code>, <code>NOTICE.md</code> and the model card into the package; prepare into an empty
+folder. A package folder named after its checkpoint, such as <code>flux-3-image-klein-8bit</code> or <code>flux-3-image-klein-base-8bit</code>, is identified from
+its name; any other name needs <code>--base-model flux3-image-klein</code> or
+<code>--base-model flux3-image-klein-base</code>. See
+<a href="../flux3/#quantization-and-prepared-packages">FLUX.3 Image Klein</a>.</p>
 <p>ERNIE Image Turbo can be downloaded from the source repo or converted into local BF16, q8, or q4
 MLX-Gen packages:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>baidu/ERNIE-Image-Turbo

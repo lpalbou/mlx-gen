@@ -575,6 +575,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1611,6 +1667,17 @@ mlxgen<span class="w"> </span>generate<span class="w"> </span><span class="se">\
 <span class="w">  </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>bonsai.png
 </code></pre></div>
+<p>Run FLUX.3 Image Klein, which takes a full scene caption (write it into <code>caption.txt</code>; see
+<a href="../flux3/#prompting">Prompting</a>), from its 8-bit package (9.9 GB). Its repository is gated: accept
+the license on the package's Hugging Face page and sign in before the download.</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit
+
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png
+</code></pre></div>
+<p>Add <code>--low-ram</code> to bring that run's peak from 23.7 GB to 8.1 GB. See
+<a href="../flux3/">FLUX.3 Image Klein</a> for the base checkpoint, editing, packages and measured costs, and
+<a href="../flux3-quantization/">FLUX.3 Image Klein Quantization</a> for the 4-bit and bfloat16 packages.</p>
 <h2 id="generate-several-outputs">Generate Several Outputs<a class="headerlink" href="#generate-several-outputs" title="Permanent link">&para;</a></h2>
 <p>Every public generative command accepts one or more explicit seeds through <code>--seed</code>. <code>mlxgen
 generate</code> and <code>mlxgen upscale</code> also accept <code>--auto-seeds N</code> for random batches. Each seed produces
@@ -1680,6 +1747,13 @@ are preserved. <code>--image-strength</code> cannot be combined with a mask. See
 <a href="../masked-editing/">Masked editing</a> for the model matrix and per-family behavior.</p>
 <p>If you are choosing between latent restyle, instruction edit, masked edit, multi-reference
 composition, generative reframe, and outpaint, see <a href="../image-edit-modes/">Image Edit Modes</a>.</p>
+<p>FLUX.3 Image Klein edits with one reference (<code>--image</code>) or combines two to ten (<code>--images</code>), from a
+caption that names them <code>&lt;ref_image_0&gt;</code>, <code>&lt;ref_image_1&gt;</code>, and so on:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--image<span class="w"> </span>reference.png<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-file<span class="w"> </span>edit_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>edit.png
+</code></pre></div>
+<p>With one reference the result keeps the input's size; with several, the canvas follows the first
+image. See <a href="../flux3/#editing-with-reference-images">Editing With Reference Images</a>.</p>
 <p>LoRA support is route-specific. Use the same capabilities command before LoRA runs. LoRA adapters
 must match the selected model family and route, and a visible source/no-LoRA/with-LoRA comparison
 is required before treating an adapter as validated. See <a href="../lora/">LoRA</a> for the current contract.</p>
@@ -2043,6 +2117,7 @@ weights out of memory.</p>
 <li>See <a href="../model-management/">Model Management</a> for the full download, prepare, and runtime failure contract.</li>
 <li>See <a href="../api/">API And CLI</a> for the supported command surface and Python integration notes.</li>
 <li>See <a href="../examples/spaceship-snow/">Spaceship Snow Workflow</a> for a reproducible image and Wan A14B video example with included assets.</li>
+<li>See <a href="../flux3/">FLUX.3 Image Klein</a> for scene-caption prompting, editing with up to ten references, and measured memory and speed.</li>
 <li>See <a href="../wan-video/">Wan Video</a> for practical Wan2.2 sizing and 5-second comparison assets.</li>
 <li>See <a href="../bernini/">Bernini-R 1.3B</a> for reference-guided video generation/editing and its proof bundle.</li>
 <li>See <a href="../quantization/">Quantization</a> for q4/q8 behavior, Bonsai low-bit packed support, Qwen/ERNIE mixed q4/q8 policies, and Wan mixed q8/BF16 packages.</li>

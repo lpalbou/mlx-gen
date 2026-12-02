@@ -425,6 +425,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -980,6 +1036,17 @@
     <span class="md-ellipsis">
       
         MiniMax-H3 LoRA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flux3-image-klein-lora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FLUX.3 Image Klein LoRA
       
     </span>
   </a>
@@ -1545,6 +1612,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#flux3-image-klein-lora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FLUX.3 Image Klein LoRA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#wan-video-lora" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1681,6 +1759,10 @@ yet passed a visible accepted-adapter A/B proof.</p>
 <td><code>flux2.outpaint</code></td>
 </tr>
 <tr>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td><code>flux3.text</code>, <code>flux3.edit</code></td>
+</tr>
+<tr>
 <td><code>AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit</code></td>
 <td><code>wan.text-video</code>, <code>wan.first-frame</code></td>
 </tr>
@@ -1699,7 +1781,11 @@ yet passed a visible accepted-adapter A/B proof.</p>
 <li><code>AbstractFramework/qwen-image-2512-8bit</code> latent img2img is not validated yet.</li>
 <li>Distilled FLUX.2 Klein LoRA support is not promoted as a general public surface. The exact
   current FLUX.2 claim is the three rows listed above and nothing broader.</li>
-<li>SeedVR2, FIBO, and Bonsai are not public LoRA families today.</li>
+<li>FLUX.3 Image Klein loads plain LoRA adapters on every route. The <code>flux3.text</code> and <code>flux3.edit</code>
+  rows of <code>AbstractFramework/flux-3-image-klein-8bit</code> are validated; the other packages, the
+  official repositories and the <code>flux3.multi-reference</code> rows report
+  <code>lora_status: "mapped-unvalidated"</code>. See <a href="#flux3-image-klein-lora">FLUX.3 Image Klein LoRA</a>.</li>
+<li>SeedVR2, FIBO, and Bonsai are not public LoRA families.</li>
 </ul>
 <h2 id="published-proof-bundles">Published Proof Bundles<a class="headerlink" href="#published-proof-bundles" title="Permanent link">&para;</a></h2>
 <p>The current exact image-route completion bundle is:</p>
@@ -1887,6 +1973,58 @@ Turbo file alongside yours. The scale rule (metadata <code>alpha</code>, kohya <
 when a PEFT file carries neither) and the one refused layout (DiffSynth-Studio's interleaved fused
 QKV) are documented in <a href="../minimax-h3/#adapters">MiniMax-H3: Adapters</a>, with the character-adapter
 evidence clips.</p>
+<h2 id="flux3-image-klein-lora">FLUX.3 Image Klein LoRA<a class="headerlink" href="#flux3-image-klein-lora" title="Permanent link">&para;</a></h2>
+<p>FLUX.3 Image Klein loads plain LoRA adapters for its transformer on both checkpoints, in bfloat16,
+with <code>-q</code> at load and on a prepared package; several files stack. It reads two key layouts:
+Diffusers / PEFT names (<code>transformer.single_transformer_blocks.0.attn.to_q.lora_A.weight</code>) and
+Black Forest Labs / ai-toolkit / ComfyUI names
+(<code>diffusion_model.single_blocks.0.q_proj.lora_down.weight</code>). Each file is applied at
+<code>scale x alpha / rank</code>, with alpha from per-layer <code>.alpha</code> tensors or, without them, from the PEFT
+<code>lora_alpha</code> in the file's metadata. Run an adapter trained on the base checkpoint on the distilled
+one.</p>
+<p>FLUX.3 checks every file strictly: a key that matches no layer is refused, and so are few-step
+adapters with their own output heads and schedule, distillation extracts, LoKr and DoRA adapters,
+the flat kohya layout, an adapter for the target-timestep embedder on the base checkpoint, and PEFT
+files that use <code>alpha_pattern</code>, <code>rank_pattern</code>, rsLoRA or DoRA. A refused file changes nothing.
+Adapters are applied at run time only: <code>mlxgen prepare --lora-paths</code> is refused, and a model with
+adapters loaded cannot be saved.</p>
+<p>Published adapters run on <code>AbstractFramework/flux-3-image-klein-8bit</code> at 16 steps, seed 7, with
+and without the adapter (third-party repositories, each under its own license):</p>
+<table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th>Task</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pandacooming/FLUX-3-Image-Klein-TrueRelight-LoRA</code></td>
+<td>edit, one reference, scale 1.0</td>
+<td>validated on the 8-bit package; on the bfloat16 weights, 50.6 dB from Diffusers with PEFT and the same adapter</td>
+</tr>
+<tr>
+<td><code>akhaliq/flux-3-image-klein-angles-lora</code></td>
+<td>edit, one reference, scale 1.0</td>
+<td>validated on the 8-bit package</td>
+</tr>
+<tr>
+<td><code>jejunepixels/Hammershoi-Flux3-LoRA</code></td>
+<td>text-to-image, scale 1.0</td>
+<td>validated on the 8-bit package</td>
+</tr>
+<tr>
+<td><code>ausboss/FLUX-3-Image-Klein-Outpaint-LoRA</code></td>
+<td>edit of a padded canvas, scale 1.5</td>
+<td>not validated: on the scene tested it fills the padded area but redraws the picture instead of keeping it in place, as Diffusers with PEFT does with the same adapter</td>
+</tr>
+</tbody>
+</table>
+<p>The few-step adapter file of <code>NoiseToNova/Flux-3-Klein-turbo-pdd-4_8-steps</code> is refused before any
+weight loads. There is no Lightning or Hyper adapter for FLUX.3 Image Klein: the distilled
+checkpoint is the few-step model, trained for 4 to 16 steps. What each adapter changed, the rules,
+the messages and an example are in <a href="../flux3/#adapters-lora">FLUX.3 Image Klein: Adapters</a>.</p>
 <h2 id="wan-video-lora">Wan Video LoRA<a class="headerlink" href="#wan-video-lora" title="Permanent link">&para;</a></h2>
 <p>Wan video LoRA is now exact-route validated on the current q8 public rows.</p>
 <p>TI2V-5B:</p>

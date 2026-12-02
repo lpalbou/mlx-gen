@@ -419,6 +419,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../image-edit-modes/" class="md-nav__link">
         
   
@@ -1432,11 +1488,11 @@ outside chat history.</p>
 </tr>
 <tr>
 <td>Proposed</td>
-<td style="text-align: right;">48</td>
+<td style="text-align: right;">73</td>
 </tr>
 <tr>
 <td>Completed</td>
-<td style="text-align: right;">69</td>
+<td style="text-align: right;">72</td>
 </tr>
 <tr>
 <td>Deprecated</td>
@@ -1448,7 +1504,7 @@ outside chat history.</p>
 </tr>
 </tbody>
 </table>
-<p>Counts are item files (recounted 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
+<p>Counts are item files (recounted 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
 2026-07-25 release hygiene had moved 0093-0095, 0097-0099, and release
 item 0101 to completed/), including topic-track items under
 <code>planned/memory/</code>; the completed <code>planned/runtime_contracts/</code> track holds only its index.
@@ -1792,6 +1848,20 @@ memory follow-up state.</p>
    memory; the failure behind that conversion was the MLX <code>quantized_matmul</code> fault above 32,767
    rows (MLX before 0.32.0), which item 0117 already repairs for MiniMax-H3 with row chunks.
    Validate Wan with its block linears kept 8-bit, starting with the 1280x720, 41-frame case.</li>
+<li>FLUX.3 Image Klein shipped with 0.41.0 as completed item
+   <a href="../completed/0138_flux3_image_klein_family/">0138</a>. Its follow-ups are items 0139-0155; LoRA
+   adapters (<a href="../completed/0142_flux3_lora_adapters/">0142</a>) completed for the same release, with
+   follow-ups 0156-0160 (shared saver, shared loader options, saving with adapters, few-step
+   adapters, per-layer and non-plain adapter forms). The published 8-bit, 4-bit and bfloat16
+   packages of the distilled checkpoint (<a href="../completed/0139_flux3_published_packages/">0139</a>)
+   completed for the same release, with follow-ups 0161-0165 (base-checkpoint packages, edited
+   images across the packages, adapters beyond the 8-bit package, quantization fields on the capability
+   rows, adapter keys checked before the weights load). The first candidates are the committed numeric fixture
+   (<a href="../proposed/0143_flux3_transformer_numeric_fixture/">0143</a>) before any change to the FLUX.3
+   transformer, and the slow-test reference image decided together with item 0137
+   (<a href="../proposed/0144_flux3_slow_test_reference_image/">0144</a>). Items 0151-0155 are small
+   identity, metadata, replay, preview and packaging fixes that can ride with the next change to
+   those areas.</li>
 </ol>
 <table>
 <thead>
@@ -2217,6 +2287,156 @@ memory follow-up state.</p>
 <td><a href="../proposed/0137_flux2_klein_4b_reference_image_test_fails_on_mlx_0_32/">The FLUX.2 Klein 4B reference-image test fails on MLX 0.32</a></td>
 <td>Tests, reference images, FLUX.2 Klein, MLX version</td>
 <td>Promote before the next release that changes FLUX.2 Klein generation: 67.0% of elements differ from the reference on an M5 Max with MLX 0.32.5, while 0.24.0 to 0.40.4 produce pixel-identical images in that environment.</td>
+</tr>
+<tr>
+<td>0140</td>
+<td><a href="../proposed/0140_flux3_autoencoder_precision/">Autoencoder precision for FLUX.3 Image Klein</a></td>
+<td>FLUX.3, autoencoder, precision, editing</td>
+<td>Promote if edit fidelity to references is reported weak: bfloat16 decode is 50.2 / 52.3 dB from float32, and reference tokens differ by 2.2 to 3.0 % where the reference implementation differs by 0.2 %.</td>
+</tr>
+<tr>
+<td>0141</td>
+<td><a href="../proposed/0141_low_memory_autoencoder_decode/">Low-memory autoencoder decode for the FLUX.2 latent space</a></td>
+<td>FLUX.2, Bonsai, FLUX.3, memory, decode</td>
+<td>Promote when a default-settings run at <code>1024x1024</code> or above runs out of memory: the decode sets the peak (about 32 GB against 28.6 GB while denoising, unquantized FLUX.3).</td>
+</tr>
+<tr>
+<td>0143</td>
+<td><a href="../proposed/0143_flux3_transformer_numeric_fixture/">A committed numeric fixture for the FLUX.3 transformer</a></td>
+<td>FLUX.3, tests, parity</td>
+<td>Promote before the next change to the FLUX.3 transformer or the FLUX.2 modules it uses: the tiny random-weight comparison passes at 5.6e-7 but runs outside the fast suite.</td>
+</tr>
+<tr>
+<td>0144</td>
+<td><a href="../proposed/0144_flux3_slow_test_reference_image/">A reference image for the slow FLUX.3 test</a></td>
+<td>FLUX.3, tests, reference images</td>
+<td>Promote with the decision on item 0137, so all slow image tests follow one rule.</td>
+</tr>
+<tr>
+<td>0145</td>
+<td><a href="../proposed/0145_flux3_step_speed/">FLUX.3 step speed</a></td>
+<td>FLUX.3, performance, compile</td>
+<td>Promote when FLUX.3 speed is requested: the step is not compiled (2.2 to 2.5 s at <code>1024x1024</code> in bfloat16 in runs made back to back), and base recomputes step-independent streams at both passes of all 50 steps.</td>
+</tr>
+<tr>
+<td>0146</td>
+<td><a href="../proposed/0146_shared_attention_single_rounding/">Single rounding of queries and keys in the shared attention helper</a></td>
+<td>FLUX.2, FLUX.3, attention, parity</td>
+<td>Promote if a real-weight parity gap points at it: on a random model the effect is not measurable (3.2e-3 to 4.1e-3 either way).</td>
+</tr>
+<tr>
+<td>0147</td>
+<td><a href="../proposed/0147_prompt_cache_size_bound/">Bound the prompt cache by size for long captions</a></td>
+<td>FLUX.3, FLUX.2, memory, prompt cache</td>
+<td>Promote when a host keeps FLUX.3 loaded across many long captions: the shared <code>PromptCache</code> keeps 8 entries per model, which hold about 2.7 GB of FLUX.3 embeddings at the 8192-token cap.</td>
+</tr>
+<tr>
+<td>0148</td>
+<td><a href="../proposed/0148_terminal_progress_event_on_loop_failure/">A terminal progress event when the denoising loop fails</a></td>
+<td>Progress events, all image families</td>
+<td>Promote when a host relies on model-level subscriptions without the wrapper: an exception in the loop ends the run with no <code>failed</code> event for direct subscribers.</td>
+</tr>
+<tr>
+<td>0149</td>
+<td><a href="../proposed/0149_flux2_attention_rmsnorm_epsilon/">RMSNorm epsilon in FLUX.2 attention</a></td>
+<td>FLUX.2, parity</td>
+<td>Promote with the next FLUX.2 Klein parity work: <code>Flux2Attention</code> uses 1e-5 where the Klein configs declare 1e-6.</td>
+</tr>
+<tr>
+<td>0150</td>
+<td><a href="../proposed/0150_family_option_choices/">Align the <code>--family</code> choices of <code>generate</code> and <code>capabilities</code></a></td>
+<td>Router, CLI</td>
+<td>Promote with the next router change or new family: <code>generate --family</code> refuses <code>minimax-h3</code>, which <code>capabilities --family</code> accepts.</td>
+</tr>
+<tr>
+<td>0151</td>
+<td><a href="../proposed/0151_flux3_dotted_names_need_base_model/">FLUX.3 names written with a dot need <code>--base-model</code></a></td>
+<td>FLUX.3, model identity, router</td>
+<td>Promote with the next change to FLUX.3 identity or name resolution: <code>black-forest-labs/FLUX.3-image-klein</code> is routed to the FLUX.2 command and ends with a <code>Cannot infer base_model</code> traceback; it works with <code>--base-model flux3-image-klein</code>.</td>
+</tr>
+<tr>
+<td>0152</td>
+<td><a href="../proposed/0152_metadata_base_model_recorded_as_none_text/">Image metadata records the base model as the text "None"</a></td>
+<td>Metadata contract, router, replay</td>
+<td>Promote with the next metadata change: a run without a base model records <code>"None"</code>, the router replays it as <code>--base-model None</code>, and a replay with <code>--model</code> pointed at a local package ends with <code>InvalidBaseModel</code>.</td>
+</tr>
+<tr>
+<td>0153</td>
+<td><a href="../proposed/0153_edit_commands_replay_needs_image_paths/">Replay from metadata on the FLUX.2 and Qwen edit commands needs <code>--image-paths</code></a></td>
+<td>CLI, replay, FLUX.2, Qwen</td>
+<td>Promote with the next change to either edit command: <code>--image-paths</code> is required by argparse before the record is read; <code>mlxgen generate -C</code> is not affected.</td>
+</tr>
+<tr>
+<td>0154</td>
+<td><a href="../proposed/0154_flux3_edit_previews_on_padded_canvas/">FLUX.3 edit step previews are written on the padded canvas</a></td>
+<td>FLUX.3, step previews</td>
+<td>Promote when previews are used to judge FLUX.3 edits: a <code>500x380</code> edit writes <code>512x384</code> previews with reflected borders.</td>
+</tr>
+<tr>
+<td>0155</td>
+<td><a href="../proposed/0155_flux3_licence_check_independent_of_downloads/">An early FLUX.3 license check that does not depend on downloads being allowed</a></td>
+<td>FLUX.3, packaging, prepare</td>
+<td>Promote with the next change to <code>mlxgen prepare</code> or FLUX.3 loading: outside <code>mlxgen prepare</code> the license check runs only after all weights are loaded, and inside it the refusal ends with a traceback.</td>
+</tr>
+<tr>
+<td>0156</td>
+<td><a href="../proposed/0156_saver_leaves_earlier_shards_in_place/">A save into a folder that holds an earlier save leaves its weight shards in place</a></td>
+<td>Saving, prepare, all families</td>
+<td>Promote with the next change to <code>ModelSaver</code> or <code>mlxgen prepare</code>: the saver removes nothing before writing <code>0.safetensors</code>, <code>1.safetensors</code>, ..., and the loader reads every <code>*.safetensors</code> in a component folder, so shards of an earlier, larger save are loaded with the new ones.</td>
+</tr>
+<tr>
+<td>0157</td>
+<td><a href="../proposed/0157_strict_lora_loading_for_other_families/">Strict adapter loading and the adapter precision cast for other families</a></td>
+<td>LoRA, shared loader</td>
+<td>Promote with the next LoRA change on another family: <code>strict=True</code> and <code>adapter_dtype</code> exist in the shared loader and only FLUX.3 uses them; validated rows must load unchanged under strict mode first.</td>
+</tr>
+<tr>
+<td>0158</td>
+<td><a href="../proposed/0158_align_saving_a_model_with_adapters/">Align how a model with adapters loaded is saved</a></td>
+<td>LoRA, saving, model card, FLUX.2, FLUX.3</td>
+<td>Promote with the next change to <code>ModelSaver</code> or the card: FLUX.2 Klein bakes loaded adapters into a save without stating it in the card; FLUX.3 refuses the save.</td>
+</tr>
+<tr>
+<td>0159</td>
+<td><a href="../proposed/0159_flux3_few_step_adapter_schedule/">Few-step adapters with their own output heads and schedule for FLUX.3</a></td>
+<td>FLUX.3, MiniMax-H3, LoRA, schedules</td>
+<td>Promote when a user asks for one: measure the base checkpoint with the adapter against the distilled checkpoint at equal step counts before building a second sampling path.</td>
+</tr>
+<tr>
+<td>0160</td>
+<td><a href="../proposed/0160_flux3_per_layer_rank_alpha_rslora_dora_lokr/">Per-layer rank or alpha patterns, rsLoRA, DoRA and LoKr on FLUX.3</a></td>
+<td>FLUX.3, LoRA, shared loader</td>
+<td>Promote when a user brings a FLUX.3 adapter in one of these forms; all are refused before any weight loads.</td>
+</tr>
+<tr>
+<td>0161</td>
+<td><a href="../proposed/0161_flux3_base_checkpoint_packages/">Published packages of the FLUX.3 Image Klein base checkpoint</a></td>
+<td>FLUX.3, quantization, packaging, Hugging Face</td>
+<td>Promote when an application asks for the base checkpoint by package id: the <code>-q</code> widths apply to base unchanged but nothing was measured on it; measure the transformer's velocity error first.</td>
+</tr>
+<tr>
+<td>0162</td>
+<td><a href="../proposed/0162_flux3_edited_images_across_packages/">Whole edited images compared across the FLUX.3 packages</a></td>
+<td>FLUX.3, editing, quantization</td>
+<td>Promote when edit quality of the 4-bit package is questioned: on six edits the area outside the change is 4.71 of 255 from the source at the 4-bit package's widths against 4.48 with the 8-bit package, the 4-bit package itself is not run on edits, and whole edited images are not compared; the 6-bit transformer's velocity error on edits is 0.039 against 0.016 at 8 bits.</td>
+</tr>
+<tr>
+<td>0163</td>
+<td><a href="../proposed/0163_flux3_adapters_on_real_weights/">FLUX.3 LoRA adapters beyond the 8-bit package</a></td>
+<td>FLUX.3, LoRA, validation</td>
+<td>Promote when a user reports an outpaint adapter result or a host needs <code>validated</code> rows beyond the <code>flux3.text</code> and <code>flux3.edit</code> rows of the 8-bit package: the Outpaint adapter is not validated (kept area not preserved, in MLX-Gen as in Diffusers with PEFT; the two implementations are 19.3 dB apart at scale 1.5), the other packages and the multi-reference rows are <code>mapped-unvalidated</code>, and the torch CUDA route has not run.</td>
+</tr>
+<tr>
+<td>0164</td>
+<td><a href="../proposed/0164_flux3_quantization_fields_on_capability_rows/"><code>validated_quantization_bits</code> and <code>recommended_quantize</code> on FLUX.3 rows</a></td>
+<td>FLUX.3, capability schema, host integration</td>
+<td>Promote when a host asks for a FLUX.3 default width: the rows publish <code>measured_runs</code> only; <code>validated_quantization_bits</code> would narrow the widths hosts accept at load.</td>
+</tr>
+<tr>
+<td>0165</td>
+<td><a href="../proposed/0165_lora_key_check_before_weights_load/">Check adapter keys and shapes before the weights load</a></td>
+<td>LoRA, FLUX.3, shared loader</td>
+<td>Promote with item 0157 or a report of a slow refusal: kind, metadata and types are checked before the load, keys and shapes only after every weight file is read.</td>
 </tr>
 </tbody>
 </table>
@@ -2714,6 +2934,27 @@ memory follow-up state.</p>
 <td>MiniMax-H3, memory, block streaming, quantization, packaging, capability schema 17, release 0.40.0</td>
 <td>2026-11-23</td>
 <td>The conditioner is read from disk for the length of an encode, the AdaLN projections become per-schedule modulation tables, the VAEs are read at first use, and <code>--stream-blocks</code> reads each transformer block for the length of its call. Peak at <code>960x544</code>, 124 frames: 37.0 GiB with the 8-bit package (26.3 GiB with <code>--low-ram</code>, 11.1 GiB streamed) and 54.4 GiB with the released 16-bit weights (44.0 GiB, 11.7 GiB), byte-identical clips in every mode. Locked-RAM runs completed at 48 / 36 / 24 GB (8-bit), 96 / 64 / 32 GB (16-bit) and 32 GB (mixed 4-bit). 8-bit levels are chosen on the stored grid; <code>minimax-h3-8bit</code> was rebuilt and <code>minimax-h3-bf16</code> (115 GiB) published. <code>mlxgen prepare</code> writes one component at a time. Follow-up 0131.</td>
+</tr>
+<tr>
+<td>0138</td>
+<td><a href="../completed/0138_flux3_image_klein_family/">FLUX.3 Image Klein family</a></td>
+<td>FLUX.3, image generation, editing, quantization, packaging, release 0.41.0</td>
+<td>2026-11-30</td>
+<td>Family <code>flux3</code> with the distilled and base checkpoints: text-to-image, one-reference edit and 2 to 10 references, composed from FLUX.2 modules with two new transformer classes. <code>1024x1024</code> peaks at 32.6 GB in bfloat16 on an M5 Max; <code>--low-ram</code> on text-to-image and the prepared 8-bit package give pixels identical to their counterparts; 43.7 to 45.1 dB against the reference implementation (34.1 dB for two references). Packages carry <code>LICENSE.md</code>, <code>text_encoder/LICENSE</code> and <code>NOTICE.md</code>. FLUX.3 identity read from the resolved catalog entry; FLUX.3 names no longer classed as FLUX.2 or FLUX.1. Follow-ups 0139-0155.</td>
+</tr>
+<tr>
+<td>0142</td>
+<td><a href="../completed/0142_flux3_lora_adapters/">LoRA adapters for FLUX.3 Image Klein</a></td>
+<td>FLUX.3, LoRA, shared loader, release 0.41.0</td>
+<td>2026-12-01</td>
+<td>Plain LoRA at run time on both checkpoints, at bfloat16, <code>-q</code> and on prepared packages, in the Diffusers / PEFT and Black Forest Labs / ai-toolkit / ComfyUI layouts; strict per-file checks with refusals by kind before any weight loads; rows <code>mapped-unvalidated</code>. 131 FLUX.3 LoRA tests and 63 shared-loader tests pass; real-weights validation of published adapters is tracked separately. Follow-ups 0156-0160.</td>
+</tr>
+<tr>
+<td>0139</td>
+<td><a href="../completed/0139_flux3_published_packages/">Published MLX packages for FLUX.3 Image Klein</a></td>
+<td>FLUX.3, quantization, packaging, Hugging Face, release 0.41.0</td>
+<td>2026-12-02</td>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code> (9.9 GB), <code>-4bit</code> (6.7 GB: 6-bit transformer, 4-bit text encoder, the shape <code>-q 4</code> gives) and <code>-bf16</code> (18.5 GB), gated, autoencoder bfloat16 in all three. Measured runs and package sizes live once in code and feed the cards and the <code>flux3.text</code> / <code>flux3.edit</code> rows. The 4-bit shape is measured: 6 bits cost 0.042 of velocity error against 0.158 at 4 bits, 4/8 mixes recover little, and the 4-bit package's widths score level with the 8-bit package's in a blind rating of 16 images per row by two vision-language models (images decoded with the autoencoder's attention projections quantized as well). Follow-ups 0161-0165.</td>
 </tr>
 </tbody>
 </table>

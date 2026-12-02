@@ -425,6 +425,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1663,6 +1719,30 @@ caller omits it, MLX-Gen applies the official blank negative-prompt behavior for
 <span class="p">)</span>
 <span class="n">image</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"sketch.png"</span><span class="p">)</span>
 </code></pre></div>
+<p>FLUX.3 Image Klein resolves through the same planner. One runtime class (<code>flux3.klein</code>, handler
+<code>flux3.generate</code>) serves text-to-image and every reference count; the image count picks the
+capability:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mlxgen</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_generation_plan</span><span class="p">,</span> <span class="n">resolve_generation_runtime</span>
+
+<span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+    <span class="n">plan</span> <span class="o">=</span> <span class="n">resolve_generation_plan</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"flux3-image-klein"</span><span class="p">,</span> <span class="n">image_count</span><span class="o">=</span><span class="n">count</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">plan</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="n">plan</span><span class="o">.</span><span class="n">capability_id</span><span class="p">)</span>
+<span class="c1"># 0 text-only flux3.text</span>
+<span class="c1"># 1 edit-reference flux3.edit</span>
+<span class="c1"># 2 multi-reference flux3.multi-reference</span>
+
+<span class="n">runtime</span> <span class="o">=</span> <span class="n">resolve_generation_runtime</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"black-forest-labs/flux-3-image-klein"</span><span class="p">,</span> <span class="n">image_count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">runtime</span><span class="o">.</span><span class="n">runtime_id</span><span class="p">)</span>
+<span class="c1"># flux3.klein</span>
+</code></pre></div>
+<p>More than ten images raise <code>TaskInferenceError</code> (<code>FLUX.3 multi-reference image-to-image accepts at
+most 10 input images, got 11.</code>), and so do the prompt upsampler
+(<code>black-forest-labs/flux-3-image-klein-pup</code>) and FLUX.3 Dev names, each with a message that says
+what the name is. The direct class is <code>Flux3Klein</code> in <code>mflux.models.flux3.variants</code>;
+its <code>generate_image(...)</code> takes <code>image_paths=[...]</code> for references and <code>negative_prompt=...</code> on the
+base checkpoint only. LoRA adapters are loading arguments: <code>lora_paths=[...]</code> and <code>lora_scales=[...]</code>
+on <code>Flux3Klein(...)</code> or on <code>load_generation_model(...)</code>. See
+<a href="../flux3/#python">FLUX.3 Image Klein</a> and <a href="../flux3/#adapters-lora">its adapter rules</a>.</p>
 <p>Contradictions fail early:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">mlxgen</span><span class="w"> </span><span class="kn">import</span> <span class="n">TaskInferenceError</span><span class="p">,</span> <span class="n">resolve_task</span>
 

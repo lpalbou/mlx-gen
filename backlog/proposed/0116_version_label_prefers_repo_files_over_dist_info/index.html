@@ -419,6 +419,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../image-edit-modes/" class="md-nav__link">
         
   
@@ -1343,6 +1399,11 @@ identity label that can disagree with the running code inverts its purpose.</p>
 <ul>
 <li>0.30.0 release audit (2026-08-19): <code>.venv/bin/python</code> label <code>0.30.0 (2026-08-18)</code> vs
   <code>importlib.metadata.version('mlx-gen')</code> returning <code>0.29.0</code> in the same interpreter.</li>
+<li><code>VersionUtil._scan_pyproject</code> (<code>src/mflux/utils/version_util.py</code>) returns the <code>[project].version</code>
+  of the first <code>pyproject.toml</code> above the module without checking the project name, so an installed
+  package in a virtual environment under any other project's folder reports that project's version
+  (read from the code on 2026-12-01; a clean install for a release check needs a folder with no
+  <code>pyproject.toml</code> above it).</li>
 </ul>
 
 

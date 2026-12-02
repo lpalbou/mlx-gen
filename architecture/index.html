@@ -423,6 +423,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1115,6 +1171,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#model-families" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Families
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#package-shape" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1346,6 +1413,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#model-families" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Families
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#package-shape" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1440,7 +1518,7 @@
     R --&gt; TI[Task inference and capability planner]
     P --&gt; TI
     TI --&gt;|generation plan: task, mode, capability, handler| B[Backend command and runtime selection]
-    B --&gt; M[Model runtime variants&lt;br/&gt;FLUX.2 Klein, Qwen, Z-Image, ERNIE, FIBO, Bonsai, Wan, MiniMax-H3, SeedVR2]
+    B --&gt; M[Model runtime variants&lt;br/&gt;FLUX.2 Klein, FLUX.3 Image Klein, Qwen, Z-Image, ERNIE, FIBO, Bonsai, Wan, MiniMax-H3, SeedVR2]
     M --&gt; W[Weight loading&lt;br/&gt;single or factored pinned sources / local packages]
     M --&gt; CB[Progress callbacks and runtime memory telemetry]
     M --&gt; O[Saved images and videos with metadata]</code></pre>
@@ -1452,6 +1530,81 @@ helpers, so embedded applications make identical routing decisions before loadin
 Reference images remain a distinct role: they are never silently reinterpreted as first-frame
 image-to-video inputs. This durable boundary is recorded in
 <a href="../adr/0007_role_aware_reference_conditioning_and_factored_model_sources/">ADR 0007</a>.</p>
+<h2 id="model-families">Model Families<a class="headerlink" href="#model-families" title="Permanent link">&para;</a></h2>
+<p>The router knows each family by a family id, the value <code>mlxgen capabilities</code> reports as <code>family</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Family id</th>
+<th>Models</th>
+<th>Public tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flux2</code></td>
+<td>FLUX.2 Klein 4B/9B, distilled and base</td>
+<td>text-to-image, image-to-image</td>
+</tr>
+<tr>
+<td><code>flux3</code></td>
+<td>FLUX.3 Image Klein, distilled and base</td>
+<td>text-to-image, image-to-image (one reference or 2 to 10)</td>
+</tr>
+<tr>
+<td><code>qwen</code></td>
+<td>Qwen Image, Qwen Image 2512, Qwen Image Edit (original, 2509, 2511)</td>
+<td>text-to-image, image-to-image</td>
+</tr>
+<tr>
+<td><code>z-image</code></td>
+<td>Z-Image, Z-Image Turbo</td>
+<td>text-to-image, image-to-image</td>
+</tr>
+<tr>
+<td><code>ernie-image</code></td>
+<td>ERNIE Image Turbo</td>
+<td>text-to-image, image-to-image</td>
+</tr>
+<tr>
+<td><code>fibo</code></td>
+<td>FIBO</td>
+<td>text-to-image</td>
+</tr>
+<tr>
+<td><code>bonsai</code></td>
+<td>Bonsai Image ternary and binary</td>
+<td>text-to-image</td>
+</tr>
+<tr>
+<td><code>wan</code></td>
+<td>Wan2.2 TI2V-5B, T2V-A14B, I2V-A14B, Wan2.1 VACE 1.3B, Bernini-R 1.3B</td>
+<td>text-, image- and video-to-video</td>
+</tr>
+<tr>
+<td><code>minimax-h3</code></td>
+<td>MiniMax-H3</td>
+<td>text-to-video, image-to-video, with audio</td>
+</tr>
+<tr>
+<td><code>seedvr2</code>, <code>swiftvr</code></td>
+<td>SeedVR2 3B/7B, SwiftVR</td>
+<td>restoration through <code>mlxgen upscale</code></td>
+</tr>
+</tbody>
+</table>
+<p>Families share modules rather than copying them. FLUX.3 Image Klein is the clearest case: its
+transformer adds two classes (<code>Flux3Block</code>, <code>Flux3Transformer</code>) and takes its rotary position
+embedding, timestep embedder, modulation, attention, feed-forward and output norm from FLUX.2; it
+uses the FLUX.2 autoencoder, the shared Qwen3 text tower and the shared flow-match scheduler. See
+<a href="../flux3/#how-it-is-built">FLUX.3 Image Klein</a>.</p>
+<pre class="mermaid"><code>flowchart LR
+    TXT[Qwen3 text tower&lt;br/&gt;shared with FLUX.2] --&gt; T3[Flux3Transformer&lt;br/&gt;Flux3Block + FLUX.2 attention,&lt;br/&gt;feed-forward, modulation, RoPE]
+    REF[Reference images] --&gt; VAE[FLUX.2 autoencoder]
+    VAE --&gt;|reference tokens| T3
+    SCH[Shared flow-match scheduler] --&gt; T3
+    T3 --&gt;|latents| VAE
+    VAE --&gt; IMG[Image]</code></pre>
 <h2 id="package-shape">Package Shape<a class="headerlink" href="#package-shape" title="Permanent link">&para;</a></h2>
 <ul>
 <li>PyPI distribution: <code>mlx-gen</code></li>

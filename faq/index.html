@@ -423,6 +423,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1308,6 +1364,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#does-flux3-image-klein-support-lora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Does FLUX.3 Image Klein Support LoRA?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-should-i-prompt-flux3-image-klein" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How Should I Prompt FLUX.3 Image Klein?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#can-mlx-gen-run-flux3-video-or-the-full-flux3-image-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Can MLX-Gen Run FLUX.3 Video Or The Full FLUX.3 Image Model?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#can-i-treat-mlx-gen-q8-packages-like-third-party-fp8-checkpoints-for-lightning-loras" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1907,6 +1996,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#does-flux3-image-klein-support-lora" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Does FLUX.3 Image Klein Support LoRA?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-should-i-prompt-flux3-image-klein" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How Should I Prompt FLUX.3 Image Klein?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#can-mlx-gen-run-flux3-video-or-the-full-flux3-image-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Can MLX-Gen Run FLUX.3 Video Or The Full FLUX.3 Image Model?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#can-i-treat-mlx-gen-q8-packages-like-third-party-fp8-checkpoints-for-lightning-loras" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2392,6 +2514,29 @@ list the Turbo file alongside yours with a scale for each:</p>
 </code></pre></div>
 <p>The scale rule, the one refused layout (DiffSynth-Studio) and the included with/without evidence
 clips are in <a href="../minimax-h3/#adapters">MiniMax-H3: Adapters</a>.</p>
+<h2 id="does-flux3-image-klein-support-lora">Does FLUX.3 Image Klein Support LoRA?<a class="headerlink" href="#does-flux3-image-klein-support-lora" title="Permanent link">&para;</a></h2>
+<p>Yes, plain LoRA adapters, at run time, on both checkpoints and every route, in bfloat16, with <code>-q</code>
+and on a prepared package. Pass them with <code>--lora-paths</code> and <code>--lora-scales</code>; several files stack.
+The <code>flux3.text</code> and <code>flux3.edit</code> rows of <code>AbstractFramework/flux-3-image-klein-8bit</code> report
+<code>lora_status: "validated"</code>, from published adapters run on that package; the other packages, the
+official repositories and the <code>flux3.multi-reference</code> rows report <code>"mapped-unvalidated"</code>: the files
+load through a strict key mapping, so compare the same seed with and without the adapter. Run an
+adapter trained on the base checkpoint on the distilled one.</p>
+<p>Few-step adapters with their own output heads and schedule, distillation extracts, LoKr and DoRA
+adapters, and the flat kohya layout are refused with a message that says why, and adapters cannot
+be merged into a prepared package. The key layouts, the strength rule and the refusals are in
+<a href="../flux3/#adapters-lora">FLUX.3 Image Klein: Adapters</a>.</p>
+<h2 id="how-should-i-prompt-flux3-image-klein">How Should I Prompt FLUX.3 Image Klein?<a class="headerlink" href="#how-should-i-prompt-flux3-image-klein" title="Permanent link">&para;</a></h2>
+<p>With a full scene caption: medium and style, the scene, lighting and camera, and each subject with
+its colours, materials and position. A short prompt gives generic output. MLX-Gen encodes the text
+as given and does not run the prompt upsampler Black Forest Labs publishes for the model, so write
+the caption yourself or with a language model of your choice, and pass it with <code>--prompt-file</code>.
+For edits, describe the whole result and name the references <code>&lt;ref_image_0&gt;</code>, <code>&lt;ref_image_1&gt;</code>, ...
+Layout boxes are part of the caption text. See <a href="../flux3/#prompting">Prompting</a>.</p>
+<h2 id="can-mlx-gen-run-flux3-video-or-the-full-flux3-image-model">Can MLX-Gen Run FLUX.3 Video Or The Full FLUX.3 Image Model?<a class="headerlink" href="#can-mlx-gen-run-flux3-video-or-the-full-flux3-image-model" title="Permanent link">&para;</a></h2>
+<p>No. FLUX.3 Video and FLUX.3 Image (full) are available through Black Forest Labs' API only, not as
+open weights. MLX-Gen runs the open FLUX.3 Image Klein checkpoints, which produce images and no
+audio.</p>
 <h2 id="can-i-treat-mlx-gen-q8-packages-like-third-party-fp8-checkpoints-for-lightning-loras">Can I Treat MLX-Gen q8 Packages Like Third-Party FP8 Checkpoints For Lightning LoRAs?<a class="headerlink" href="#can-i-treat-mlx-gen-q8-packages-like-third-party-fp8-checkpoints-for-lightning-loras" title="Permanent link">&para;</a></h2>
 <p>No.</p>
 <p>The current MLX-Gen recommendation is to use the validated <code>AbstractFramework/*-8bit</code> q8 package
@@ -2588,6 +2733,9 @@ classifier-free guidance against it (pass <code>--guidance</code> above 1.0, or 
 of 4.0 applies); distilled models are step-distilled and reject <code>--negative</code> /
 <code>--negative-prompt</code> before loading weights. The <code>supports_negative_prompt</code> capability field says
 which you have.</p>
+<p>FLUX.3 Image Klein splits the same way: <code>flux3-image-klein-base</code> accepts a negative prompt with a
+guidance other than 1.0 (3.5 by default), and the distilled <code>flux3-image-klein</code> refuses both a
+negative prompt and a guidance other than 1.0 before loading weights.</p>
 <h2 id="should-integrations-call-mflux-generate-commands-directly">Should Integrations Call <code>mflux-generate-*</code> Commands Directly?<a class="headerlink" href="#should-integrations-call-mflux-generate-commands-directly" title="Permanent link">&para;</a></h2>
 <p>No. New integrations should call the public <code>mlxgen</code> commands instead:</p>
 <ul>

@@ -1,0 +1,2638 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Generative image and video runtimes for Apple Silicon (MLX).">
+      
+      
+      
+        <link rel="canonical" href="https://www.lpalbou.info/mlx-gen/flux3-quantization/">
+      
+      
+        <link rel="prev" href="../flux3/">
+      
+      
+        <link rel="next" href="../image-edit-modes/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>FLUX.3 Image Klein Quantization - MLX-Gen</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#flux3-image-klein-quantization" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MLX-Gen" class="md-header__button md-logo" aria-label="MLX-Gen" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLX-Gen
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              FLUX.3 Image Klein Quantization
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/lpalbou/mlx-gen" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lpalbou/mlx-gen
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MLX-Gen" class="md-nav__button md-logo" aria-label="MLX-Gen" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLX-Gen
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/lpalbou/mlx-gen" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lpalbou/mlx-gen
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../documentation-index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../previews/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation Previews
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-package-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Each Package Stores
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-a-width-is-decided" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where A Width Is Decided
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory-and-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory And Speed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quality-by-width" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quality By Width
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quality By Width">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#velocity-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Velocity Error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-4-bit-package-against-48-mixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The 4-Bit Package Against 4/8 Mixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#same-seed-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Same-Seed Images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blind-rating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blind Rating
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-results-are-validated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How The Results Are Validated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../image-edit-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image Edit Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../edit-capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Edit Capabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../masked-editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masked Editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qwen-localized-editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qwen Localized Editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qwen-route-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qwen Route Matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reframe-outpaint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reframe & Outpaint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wan-video/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wan Video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wan-text-encoder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wan Prompt Encoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimax-h3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniMax-H3 Video With Audio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimax-h3-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniMax-H3 memory, speed and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upscaling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & Video Upscaling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../seedvr2-video-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SeedVR2 Video Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bernini/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bernini-R 1.3B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../huggingface-publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HuggingFace Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recommendations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recommendations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-package-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Each Package Stores
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-a-width-is-decided" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where A Width Is Decided
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory-and-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory And Speed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quality-by-width" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quality By Width
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Quality By Width">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#velocity-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Velocity Error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-4-bit-package-against-48-mixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The 4-Bit Package Against 4/8 Mixes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#same-seed-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Same-Seed Images
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blind-rating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blind Rating
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-results-are-validated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How The Results Are Validated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="flux3-image-klein-quantization">FLUX.3 Image Klein Quantization<a class="headerlink" href="#flux3-image-klein-quantization" title="Permanent link">&para;</a></h1>
+<p>FLUX.3 Image Klein runs an 11.1 GB transformer and a 7.2 GB text encoder (the 32 layers the model
+reads) at bfloat16. This page explains what the three published packages of the distilled
+checkpoint store, where MLX-Gen decides the width of each layer, how much memory each package
+needs, how far each width moves the output from the bfloat16 weights, and which tests stand behind
+every figure. For commands, prompting,
+editing and adapters see <a href="../flux3/">FLUX.3 Image Klein</a>; for the quantization policy of every model
+family see <a href="../quantization/">Quantization</a>; for the license files a package carries see
+<a href="../huggingface-publishing/#license-and-access-wording">Hugging Face Publishing</a>.</p>
+<p>Every measurement on this page uses the distilled checkpoint (<code>black-forest-labs/flux-3-image-klein</code>)
+on an Apple M5 Max with 128 GB of unified memory and MLX 0.32.5, at 16 steps. Sizes are in GB
+(10^9 bytes).</p>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th><code>-q</code></th>
+<th>Transformer</th>
+<th>Text encoder</th>
+<th>Autoencoder</th>
+<th style="text-align: right;">Weight files</th>
+<th style="text-align: right;">Peak, <code>1024x1024</code></th>
+<th style="text-align: right;">With <code>--low-ram</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AbstractFramework/flux-3-image-klein-bf16</code></td>
+<td>none</td>
+<td>bfloat16</td>
+<td>bfloat16</td>
+<td>bfloat16</td>
+<td style="text-align: right;">18.5 GB</td>
+<td style="text-align: right;">32.6 GB</td>
+<td style="text-align: right;">12.6 GB</td>
+</tr>
+<tr>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td>8</td>
+<td>8 bits</td>
+<td>8 bits</td>
+<td>bfloat16</td>
+<td style="text-align: right;">9.9 GB</td>
+<td style="text-align: right;">23.7 GB</td>
+<td style="text-align: right;">8.1 GB</td>
+</tr>
+<tr>
+<td><code>AbstractFramework/flux-3-image-klein-4bit</code></td>
+<td>4</td>
+<td>6 bits</td>
+<td>4 bits</td>
+<td>bfloat16</td>
+<td style="text-align: right;">6.7 GB</td>
+<td style="text-align: right;">21.7 GB</td>
+<td style="text-align: right;">8.0 GB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Same pixels as the official repository.</strong> Each package gives the image of the official
+  repository at the same width (<code>-q</code> at load for the two quantized packages): identical pixels for
+  all three.</li>
+<li><strong><code>--low-ram</code>.</strong> A text-to-image run with <code>--low-ram</code> gives the image of the default mode
+  (identical pixels on the 8-bit and the 4-bit package). An edit with <code>--low-ram</code> encodes its
+  reference in tiles, so its image can differ slightly from the default mode: one edit of a
+  <code>1024x1024</code> reference, run with an adapter on the 8-bit package, differs by a mean absolute
+  difference of 2.2 of 255 (largest 69).</li>
+<li><strong>Same-seed images.</strong> For the same prompt and seed, the 4-bit package's image differs from the
+  bfloat16 image: median PSNR 18.8 dB over 8 text-to-image images (lowest 16.6 dB), against 31.9 dB
+  for the 8-bit package. With a 4-bit text encoder the same seed can give another composition; for
+  scale, two different seeds of the bfloat16 model on one prompt are 11.1 to 13.0 dB apart. Fine
+  detail stays at 0.92 to 1.05 times the bfloat16 image's. See
+  <a href="#same-seed-images">Same-Seed Images</a>.</li>
+<li><strong>Blind rating.</strong> Two independent judges, both vision-language models, rated 16 text-to-image
+  images per row blind. The 4-bit package's widths score level with the 8-bit package's (0.920 and
+  0.936 against 0.920 and 0.940); of the 16 pairs with the same prompt and seed, 14 score the same,
+  1 higher and 1 lower. The rated 8-bit images come from an 8-bit package with the autoencoder's
+  attention projections also at 8 bits, and the 4-bit ones from quantization at load with those
+  projections quantized as well; the published packages keep them at bfloat16, and their own
+  images of the same prompts and seeds are 44.99 dB or more from the rated ones. See
+  <a href="#blind-rating">Blind Rating</a>.</li>
+<li><strong>Which package.</strong> The 8-bit package is the recommended one: its weights are closer to the
+  bfloat16 weights than those of the 4-bit package (velocity error of the transformer 0.0186
+  against 0.0421, of the text encoder 0.0091 against 0.0241; see
+  <a href="#velocity-error">Velocity Error</a>). Whole edited images are not compared.</li>
+</ul>
+<h2 id="what-each-package-stores">What Each Package Stores<a class="headerlink" href="#what-each-package-stores" title="Permanent link">&para;</a></h2>
+<p><code>mlxgen prepare</code> writes each package from the official repository:</p>
+<pre class="mermaid"><code>flowchart LR
+    src["black-forest-labs/flux-3-image-klein"]
+    subgraph pbf16["flux-3-image-klein-bf16"]
+        bt["Transformer&lt;br/&gt;bfloat16, 11.10 GB"]
+        be["Text encoder, 32 layers&lt;br/&gt;bfloat16, 7.24 GB"]
+        ba["Autoencoder&lt;br/&gt;bfloat16, 0.17 GB"]
+    end
+    subgraph p8["flux-3-image-klein-8bit"]
+        et["Transformer&lt;br/&gt;8 bits, 5.90 GB"]
+        ee["Text encoder, 32 layers&lt;br/&gt;8 bits, 3.85 GB"]
+        ea["Autoencoder&lt;br/&gt;bfloat16, 0.17 GB"]
+    end
+    subgraph p4["flux-3-image-klein-4bit"]
+        ft["Transformer&lt;br/&gt;6 bits, 4.51 GB"]
+        fe["Text encoder, 32 layers&lt;br/&gt;4 bits, 2.04 GB"]
+        fa["Autoencoder&lt;br/&gt;bfloat16, 0.17 GB"]
+    end
+    src -- "prepare" --&gt; pbf16
+    src -- "prepare -q 8" --&gt; p8
+    src -- "prepare -q 4" --&gt; p4</code></pre>
+<p>Size of each component at each width:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Quantized layers</th>
+<th style="text-align: right;">bfloat16</th>
+<th style="text-align: right;">8 bits</th>
+<th style="text-align: right;">6 bits</th>
+<th style="text-align: right;">4 bits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformer</td>
+<td>all linear layers</td>
+<td style="text-align: right;">11.10 GB</td>
+<td style="text-align: right;">5.90 GB</td>
+<td style="text-align: right;">4.51 GB</td>
+<td style="text-align: right;">3.12 GB</td>
+</tr>
+<tr>
+<td>Text encoder</td>
+<td>the linear layers of its 32 layers and the token embedding</td>
+<td style="text-align: right;">7.24 GB</td>
+<td style="text-align: right;">3.85 GB</td>
+<td style="text-align: right;">2.94 GB</td>
+<td style="text-align: right;">2.04 GB</td>
+</tr>
+<tr>
+<td>Autoencoder</td>
+<td>none</td>
+<td style="text-align: right;">0.17 GB</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The text encoder is the language tower of Qwen3-VL-4B. The model reads the hidden states of its
+  first 32 layers, so a package stores those 32 layers and leaves out the last four.</li>
+<li>The autoencoder is not quantized: its eight attention projections would save 2 to 3 MB and move a
+  decode to about 45 dB from the unquantized one (45.5 dB at 8 bits, 44.9 dB at 4 bits, the lowest
+  PSNR of five decodes of recorded latents). It is released in float32 and stored in bfloat16, the precision it
+  runs at.</li>
+<li>The bfloat16 package holds the released transformer and text encoder values, with the text
+  encoder cut to the 32 layers the model reads.</li>
+<li>Every package also holds the tokenizer files, a model card, <code>NOTICE.md</code>, <code>LICENSE.md</code> (the FLUX
+  Kommunity License) and <code>text_encoder/LICENSE</code> (Apache-2.0).</li>
+</ul>
+<h2 id="where-a-width-is-decided">Where A Width Is Decided<a class="headerlink" href="#where-a-width-is-decided" title="Permanent link">&para;</a></h2>
+<p>Every quantizable layer of the model belongs to exactly one family, and <code>-q</code> sets a width for each
+family:</p>
+<pre class="mermaid"><code>flowchart TD
+    official["Official repository&lt;br/&gt;transformer and text encoder bfloat16, autoencoder float32"]
+    bf16["bfloat16 package&lt;br/&gt;the three components at bfloat16"]
+    package["8-bit or 4-bit package&lt;br/&gt;its shards record the package width"]
+    asked{"-q N given?"}
+    asis["No quantization&lt;br/&gt;the three components at bfloat16"]
+    families["Every quantizable layer belongs to one family&lt;br/&gt;13 in the transformer, 3 in the text encoder, 1 in the autoencoder"]
+    uniform["N = 3, 5, 6 or 8&lt;br/&gt;transformer and text-encoder families at N"]
+    recipe["N = 4&lt;br/&gt;transformer families at 6, text-encoder families at 4"]
+    kept["Autoencoder family&lt;br/&gt;bfloat16 at every N"]
+    memory["Model in memory"]
+    stored["Each layer at the width its stored tensors hold&lt;br/&gt;read from their shapes; a layer stored without scales stays bfloat16"]
+    ignored["A different -q is ignored with a warning"]
+    official --&gt; asked
+    bf16 --&gt; asked
+    asked -- "no" --&gt; asis --&gt; memory
+    asked -- "yes" --&gt; families
+    families --&gt; uniform --&gt; memory
+    families --&gt; recipe --&gt; memory
+    families --&gt; kept --&gt; memory
+    memory -- "mlxgen prepare -q N writes shards, card, NOTICE.md" --&gt; package
+    memory -- "mlxgen prepare without -q" --&gt; bf16
+    package --&gt; stored --&gt; memory
+    package -. "run with -q" .-&gt; ignored</code></pre>
+<ul>
+<li><code>-q 3</code>, <code>-q 5</code>, <code>-q 6</code> and <code>-q 8</code> put every transformer and text-encoder family at that width.</li>
+<li><code>-q 4</code> puts the transformer families at 6 bits and the text-encoder families at 4 bits.</li>
+<li>The autoencoder family stays at bfloat16 at every width.</li>
+<li>An 8-bit or 4-bit package loads each layer at the width its own tensors hold, read from their
+  shapes, so it runs without <code>-q</code>. A <code>-q</code> that differs from the package's width is ignored with a
+  warning, for example <code>Model is pre-quantized at 8-bit. Ignoring -q 4 flag.</code> A tensor whose shape
+  fits no width is refused with its name.</li>
+<li>The bfloat16 package stores no quantization: with <code>-q</code> it is quantized at load as the official
+  repository is.</li>
+</ul>
+<p>The families:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Family</th>
+<th>Layers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformer</td>
+<td><code>single_attn_qk</code></td>
+<td>query and key projections of the 28 single-stream blocks</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>single_attn_v</code></td>
+<td>value projections of the single-stream blocks</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>single_attn_out</code></td>
+<td>attention output projections of the single-stream blocks</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>single_ff_in</code></td>
+<td>feed-forward input layers of the single-stream blocks</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>single_ff_out</code></td>
+<td>feed-forward output layers of the single-stream blocks</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>image_blocks</code></td>
+<td>the five blocks of the image being generated</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>image_cond_blocks</code></td>
+<td>the five blocks of the reference images</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>txt_blocks</code></td>
+<td>the five blocks of the text</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>context_embedder</code></td>
+<td>the text input projection</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>modulations</code></td>
+<td>the modulation projections of the blocks</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>output</code></td>
+<td>the modulation projection of the output norm, and the output layer</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>timestep_embedders</code></td>
+<td>the timestep embedders</td>
+</tr>
+<tr>
+<td>Transformer</td>
+<td><code>x_embedders</code></td>
+<td>the input projections of the image and of the references</td>
+</tr>
+<tr>
+<td>Text encoder</td>
+<td><code>te_embed</code></td>
+<td>the token embedding</td>
+</tr>
+<tr>
+<td>Text encoder</td>
+<td><code>te_attn</code></td>
+<td>the attention projections of the 32 layers</td>
+</tr>
+<tr>
+<td>Text encoder</td>
+<td><code>te_mlp</code></td>
+<td>the feed-forward projections of the 32 layers</td>
+</tr>
+<tr>
+<td>Autoencoder</td>
+<td><code>vae</code></td>
+<td>the eight attention projections of the encoder and decoder</td>
+</tr>
+</tbody>
+</table>
+<h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
+<p>Each package repository is gated on its own page: accept the FLUX Kommunity License there with your
+Hugging Face account and sign in on the Mac (<code>hf auth login</code>, or <code>HF_TOKEN</code>) before the download.
+Write the scene caption into <code>caption.txt</code> (see <a href="../flux3/#prompting">Prompting</a>).</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># The 8-bit package.</span>
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png
+
+<span class="c1"># The 4-bit package with less memory.</span>
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-4bit<span class="w"> </span>--low-ram<span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png
+
+<span class="c1"># An edit with one reference.</span>
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--image<span class="w"> </span>reference.png<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-file<span class="w"> </span>edit_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>edit.png
+
+<span class="c1"># The official repository, quantized at load: the widths of the 4-bit package.</span>
+mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>-q<span class="w"> </span><span class="m">4</span><span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png
+
+<span class="c1"># Prepare a package yourself, each into an empty folder.</span>
+mlxgen<span class="w"> </span>prepare<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>--path<span class="w"> </span>./flux-3-image-klein-bf16
+mlxgen<span class="w"> </span>prepare<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>-q<span class="w"> </span><span class="m">4</span><span class="w"> </span>--path<span class="w"> </span>./flux-3-image-klein-4bit
+
+<span class="c1"># The routes of a package, without loading weights.</span>
+mlxgen<span class="w"> </span>capabilities<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-4bit
+</code></pre></div>
+<p>The three package ids resolve to the distilled checkpoint. From Python:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">mflux.models.common.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelConfig</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mflux.models.flux3.variants</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flux3Klein</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Flux3Klein</span><span class="p">(</span><span class="n">model_config</span><span class="o">=</span><span class="n">ModelConfig</span><span class="o">.</span><span class="n">from_name</span><span class="p">(</span><span class="s2">"AbstractFramework/flux-3-image-klein-4bit"</span><span class="p">))</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate_image</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">prompt</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"caption.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(),</span> <span class="n">width</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
+<span class="n">image</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"lighthouse.png"</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="memory-and-speed">Memory And Speed<a class="headerlink" href="#memory-and-speed" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Mode</th>
+<th>Size</th>
+<th style="text-align: right;">Peak (median of 3)</th>
+<th>Lowest to highest</th>
+<th style="text-align: right;">Wall time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bfloat16</td>
+<td>default</td>
+<td><code>1024x1024</code></td>
+<td style="text-align: right;">32.6 GB</td>
+<td>31.69 to 32.61 GB</td>
+<td style="text-align: right;">44 s</td>
+</tr>
+<tr>
+<td>bfloat16</td>
+<td><code>--low-ram</code></td>
+<td><code>1024x1024</code></td>
+<td style="text-align: right;">12.6 GB</td>
+<td>12.58 to 12.63 GB</td>
+<td style="text-align: right;">44 s</td>
+</tr>
+<tr>
+<td>8-bit</td>
+<td>default</td>
+<td><code>1024x1024</code></td>
+<td style="text-align: right;">23.7 GB</td>
+<td>23.68 to 23.71 GB</td>
+<td style="text-align: right;">43 s</td>
+</tr>
+<tr>
+<td>8-bit</td>
+<td><code>--low-ram</code></td>
+<td><code>1024x1024</code></td>
+<td style="text-align: right;">8.1 GB</td>
+<td>8.09 to 8.09 GB</td>
+<td style="text-align: right;">44 s</td>
+</tr>
+<tr>
+<td>4-bit</td>
+<td>default</td>
+<td><code>1024x1024</code></td>
+<td style="text-align: right;">21.7 GB</td>
+<td>21.75 to 21.75 GB</td>
+<td style="text-align: right;">45 s</td>
+</tr>
+<tr>
+<td>4-bit</td>
+<td><code>--low-ram</code></td>
+<td><code>1024x1024</code></td>
+<td style="text-align: right;">8.0 GB</td>
+<td>6.89 to 7.96 GB</td>
+<td style="text-align: right;">44 s</td>
+</tr>
+<tr>
+<td>bfloat16</td>
+<td>default, edit of one <code>1024x768</code> reference</td>
+<td><code>1024x768</code></td>
+<td style="text-align: right;">32.2 GB</td>
+<td>31.42 to 32.36 GB</td>
+<td style="text-align: right;">68 s</td>
+</tr>
+<tr>
+<td>8-bit</td>
+<td>default, edit of one <code>1024x768</code> reference</td>
+<td><code>1024x768</code></td>
+<td style="text-align: right;">23.1 GB</td>
+<td>22.75 to 23.53 GB</td>
+<td style="text-align: right;">66 s</td>
+</tr>
+<tr>
+<td>4-bit</td>
+<td>default, edit of one <code>1024x768</code> reference</td>
+<td><code>1024x768</code></td>
+<td style="text-align: right;">20.4 GB</td>
+<td>19.74 to 20.36 GB</td>
+<td style="text-align: right;">69 s</td>
+</tr>
+</tbody>
+</table>
+<p>Peak memory is the peak physical footprint of the whole <code>mlxgen generate</code> process, model load
+included, as <code>/usr/bin/time -l</code> reports it; each cell is the median of three runs, one process per
+run, and wall time is that of the whole process. <code>--low-ram</code> releases the text encoder before
+denoising and the transformer before decoding. The same request repeated differs by up to
+1.1 GB, so a difference between two rows smaller than that does not separate them. The runs were
+made back to back, at 2.2 to 2.8 s per denoising step at <code>1024x1024</code> and about 4 s for the edits.
+Speed varied between series of runs: the official repository in bfloat16 took 40 s in such a series
+and 23 s in another, in which no package was timed. For that, for the official repository at
+bfloat16 and for the base checkpoint, see
+<a href="../flux3/#memory-and-speed">FLUX.3 Image Klein: Memory And Speed</a>.</p>
+<h2 id="quality-by-width">Quality By Width<a class="headerlink" href="#quality-by-width" title="Permanent link">&para;</a></h2>
+<p>Quantization changes the weights, so it can change the image. Two measurements compare each width
+with the bfloat16 weights.</p>
+<p><strong>Velocity error.</strong> The bfloat16 model runs five scenes: three text-to-image scenes (a still life
+of three objects on a kitchen table, a bakery storefront with two painted signs, and a portrait of
+a beekeeper in an orchard), an edit with one reference and an edit with two references. Its
+transformer inputs are recorded at steps 1, 6, 12 and 16, 20 inputs in all. Each width then
+predicts the velocity on those same inputs, and the result is compared with the bfloat16 prediction
+as a relative RMS error. The unit of comparison is the error of the bfloat16 model itself when its
+prompt embedding is changed by 0.1%: 0.0082. It shows how much the prediction moves for a change far
+smaller than any quantization.</p>
+<p><strong>Whole images.</strong> Images of the same prompt and seed are compared with the bfloat16 image, and rated
+blind.</p>
+<h3 id="velocity-error">Velocity Error<a class="headerlink" href="#velocity-error" title="Permanent link">&para;</a></h3>
+<p>Transformer width, with the text encoder at bfloat16:</p>
+<table>
+<thead>
+<tr>
+<th>Transformer</th>
+<th style="text-align: right;">Size</th>
+<th style="text-align: right;">Mean velocity error</th>
+<th style="text-align: right;">In units of the 0.1% change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bfloat16</td>
+<td style="text-align: right;">11.10 GB</td>
+<td style="text-align: right;">reference</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>8 bits</td>
+<td style="text-align: right;">5.90 GB</td>
+<td style="text-align: right;">0.0186</td>
+<td style="text-align: right;">2.3</td>
+</tr>
+<tr>
+<td>6 bits</td>
+<td style="text-align: right;">4.51 GB</td>
+<td style="text-align: right;">0.0421</td>
+<td style="text-align: right;">5.1</td>
+</tr>
+<tr>
+<td>5 bits</td>
+<td style="text-align: right;">3.81 GB</td>
+<td style="text-align: right;">0.0800</td>
+<td style="text-align: right;">9.8</td>
+</tr>
+<tr>
+<td>4 bits</td>
+<td style="text-align: right;">3.12 GB</td>
+<td style="text-align: right;">0.1578</td>
+<td style="text-align: right;">19.3</td>
+</tr>
+</tbody>
+</table>
+<p>By scene:</p>
+<table>
+<thead>
+<tr>
+<th>Transformer</th>
+<th style="text-align: right;">Still life</th>
+<th style="text-align: right;">Storefront</th>
+<th style="text-align: right;">Portrait</th>
+<th style="text-align: right;">Edit, one reference</th>
+<th style="text-align: right;">Edit, two references</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 bits</td>
+<td style="text-align: right;">0.0180</td>
+<td style="text-align: right;">0.0230</td>
+<td style="text-align: right;">0.0190</td>
+<td style="text-align: right;">0.0164</td>
+<td style="text-align: right;">0.0163</td>
+</tr>
+<tr>
+<td>6 bits</td>
+<td style="text-align: right;">0.0432</td>
+<td style="text-align: right;">0.0447</td>
+<td style="text-align: right;">0.0452</td>
+<td style="text-align: right;">0.0388</td>
+<td style="text-align: right;">0.0386</td>
+</tr>
+<tr>
+<td>4 bits</td>
+<td style="text-align: right;">0.1663</td>
+<td style="text-align: right;">0.1618</td>
+<td style="text-align: right;">0.1709</td>
+<td style="text-align: right;">0.1449</td>
+<td style="text-align: right;">0.1452</td>
+</tr>
+</tbody>
+</table>
+<p>Text-encoder width, with the transformer at bfloat16:</p>
+<table>
+<thead>
+<tr>
+<th>Text encoder</th>
+<th style="text-align: right;">Size</th>
+<th style="text-align: right;">Mean velocity error it causes</th>
+<th>Text-to-image scenes</th>
+<th>Edit scenes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bfloat16</td>
+<td style="text-align: right;">7.24 GB</td>
+<td style="text-align: right;">0.0000</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>8 bits</td>
+<td style="text-align: right;">3.85 GB</td>
+<td style="text-align: right;">0.0091</td>
+<td>0.0097 to 0.0104</td>
+<td>0.0077 to 0.0081</td>
+</tr>
+<tr>
+<td>6 bits</td>
+<td style="text-align: right;">2.94 GB</td>
+<td style="text-align: right;">0.0133</td>
+<td>0.0135 to 0.0215</td>
+<td>0.0077 to 0.0079</td>
+</tr>
+<tr>
+<td>4 bits</td>
+<td style="text-align: right;">2.04 GB</td>
+<td style="text-align: right;">0.0241</td>
+<td>0.0299 to 0.0365</td>
+<td>0.0098 to 0.0107</td>
+</tr>
+</tbody>
+</table>
+<p>The mean is over the five scenes; the two right-hand columns give the lowest and highest scene of
+each kind.</p>
+<h3 id="the-4-bit-package-against-48-mixes">The 4-Bit Package Against 4/8 Mixes<a class="headerlink" href="#the-4-bit-package-against-48-mixes" title="Permanent link">&para;</a></h3>
+<p>A 4/8 mix keeps some families at 8 bits and puts the others at 4. Transformer velocity error of the
+uniform widths and of such mixes, with the text encoder at bfloat16:</p>
+<table>
+<thead>
+<tr>
+<th>Transformer</th>
+<th style="text-align: right;">Size</th>
+<th style="text-align: right;">Mean velocity error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 bits</td>
+<td style="text-align: right;">5.90 GB</td>
+<td style="text-align: right;">0.0186</td>
+</tr>
+<tr>
+<td>6 bits (the 4-bit package's transformer)</td>
+<td style="text-align: right;">4.51 GB</td>
+<td style="text-align: right;">0.0421</td>
+</tr>
+<tr>
+<td>5 bits</td>
+<td style="text-align: right;">3.81 GB</td>
+<td style="text-align: right;">0.0800</td>
+</tr>
+<tr>
+<td>4 bits</td>
+<td style="text-align: right;">3.12 GB</td>
+<td style="text-align: right;">0.1578</td>
+</tr>
+<tr>
+<td>4 bits, the first and last 2 single-stream blocks at 8</td>
+<td style="text-align: right;">3.37 GB</td>
+<td style="text-align: right;">0.1467</td>
+</tr>
+<tr>
+<td>4 bits, the first and last 4 single-stream blocks at 8</td>
+<td style="text-align: right;">3.61 GB</td>
+<td style="text-align: right;">0.1320</td>
+</tr>
+<tr>
+<td>8 bits, <code>single_attn_qk</code> at 4</td>
+<td style="text-align: right;">5.63 GB</td>
+<td style="text-align: right;">0.0330</td>
+</tr>
+<tr>
+<td>8 bits, <code>single_attn_v</code> at 4</td>
+<td style="text-align: right;">5.76 GB</td>
+<td style="text-align: right;">0.0454</td>
+</tr>
+<tr>
+<td>8 bits, <code>single_attn_out</code> at 4</td>
+<td style="text-align: right;">5.76 GB</td>
+<td style="text-align: right;">0.0373</td>
+</tr>
+<tr>
+<td>8 bits, <code>single_ff_in</code> at 4</td>
+<td style="text-align: right;">5.10 GB</td>
+<td style="text-align: right;">0.0860</td>
+</tr>
+<tr>
+<td>8 bits, <code>single_ff_out</code> at 4</td>
+<td style="text-align: right;">5.50 GB</td>
+<td style="text-align: right;">0.0516</td>
+</tr>
+<tr>
+<td>8 bits, <code>image_blocks</code> at 4</td>
+<td style="text-align: right;">5.59 GB</td>
+<td style="text-align: right;">0.0336</td>
+</tr>
+<tr>
+<td>8 bits, <code>image_cond_blocks</code> at 4</td>
+<td style="text-align: right;">5.59 GB</td>
+<td style="text-align: right;">0.0199</td>
+</tr>
+<tr>
+<td>8 bits, <code>txt_blocks</code> at 4</td>
+<td style="text-align: right;">5.59 GB</td>
+<td style="text-align: right;">0.0234</td>
+</tr>
+<tr>
+<td>8 bits, <code>context_embedder</code> at 4</td>
+<td style="text-align: right;">5.86 GB</td>
+<td style="text-align: right;">0.0199</td>
+</tr>
+<tr>
+<td>8 bits, <code>modulations</code> at 4</td>
+<td style="text-align: right;">5.81 GB</td>
+<td style="text-align: right;">0.0401</td>
+</tr>
+<tr>
+<td>8 bits, <code>output</code> at 4</td>
+<td style="text-align: right;">5.89 GB</td>
+<td style="text-align: right;">0.0725</td>
+</tr>
+<tr>
+<td>8 bits, <code>timestep_embedders</code> at 4</td>
+<td style="text-align: right;">5.89 GB</td>
+<td style="text-align: right;">0.0332</td>
+</tr>
+<tr>
+<td>8 bits, <code>x_embedders</code> at 4</td>
+<td style="text-align: right;">5.90 GB</td>
+<td style="text-align: right;">0.0629</td>
+</tr>
+<tr>
+<td>8 bits, <code>single_ff_out</code>, <code>image_cond_blocks</code>, <code>txt_blocks</code>, <code>single_attn_qk</code> and <code>single_attn_out</code> at 4</td>
+<td style="text-align: right;">4.49 GB</td>
+<td style="text-align: right;">0.0699</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>6 bits cost 0.042 where 4 bits cost 0.158, for 1.39 GB more.</li>
+<li>Keeping the first and last two or four single-stream blocks at 8 bits recovers little: 0.147 and
+  0.132.</li>
+<li>Five families each cost more at 4 bits alone than the whole transformer costs at 6 bits: value
+  projection 0.045, feed-forward output 0.052, input projections 0.063, output layer 0.073,
+  feed-forward input 0.086.</li>
+<li>Errors of separate parts add in quadrature: the square of the 8-bit error plus what each
+  one-family row adds to that square predicts 0.1577 for 4 bits throughout, and 0.1578 is
+  measured.</li>
+<li>The 4/8 mix of the last row has the size of the 6-bit transformer (4.49 GB against 4.51 GB) and
+  measures 0.0699, against 0.0421 at 6 bits.</li>
+</ul>
+<h3 id="same-seed-images">Same-Seed Images<a class="headerlink" href="#same-seed-images" title="Permanent link">&para;</a></h3>
+<p>Two prompts (the bakery storefront with two painted signs, and the beekeeper portrait) at four seeds
+each, <code>1024x1024</code>, against the bfloat16 image of the same prompt and seed. PSNR is on 8-bit RGB;
+fine detail is the variance of the Laplacian as a multiple of the bfloat16 image's.</p>
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th style="text-align: right;">Weight size</th>
+<th style="text-align: right;">Images</th>
+<th style="text-align: right;">PSNR median</th>
+<th style="text-align: right;">Lowest</th>
+<th>Fine detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8-bit transformer, 8-bit text encoder (the 8-bit package's widths)</td>
+<td style="text-align: right;">9.9 GB</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">31.9 dB</td>
+<td style="text-align: right;">21.3 dB</td>
+<td>0.96 to 1.04</td>
+</tr>
+<tr>
+<td>8-bit transformer, 4-bit text encoder (a 4/8 mix)</td>
+<td style="text-align: right;">8.1 GB</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">18.9 dB</td>
+<td style="text-align: right;">16.4 dB</td>
+<td>0.96 to 1.04</td>
+</tr>
+<tr>
+<td>6-bit transformer, 4-bit text encoder (the 4-bit package's widths)</td>
+<td style="text-align: right;">6.7 GB</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">18.8 dB</td>
+<td style="text-align: right;">16.6 dB</td>
+<td>0.92 to 1.05</td>
+</tr>
+<tr>
+<td>4 bits throughout</td>
+<td style="text-align: right;">5.3 GB</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">17.1 dB</td>
+<td style="text-align: right;">12.8 dB</td>
+<td>0.90 to 1.33</td>
+</tr>
+</tbody>
+</table>
+<p>The images of this table were decoded with the autoencoder's attention projections quantized as
+well: at 8 bits in the first two rows, at 6 bits in the third and at 4 bits in the last. Against
+the bfloat16 decode, the lowest PSNR of five decodes of recorded latents is 45.5 dB with those
+projections at 8 bits and 44.9 dB at 4 bits; a decode at 6 bits is not measured. The packages keep
+the autoencoder at bfloat16. Their own images, on the same two prompts and four seeds: the 8-bit
+package at a median of 31.9 dB (lowest 21.3 dB), fine detail 0.96 to 1.04; the 4-bit package at a
+median of 18.8 dB (lowest 16.6 dB), fine detail 0.92 to 1.05.</p>
+<ul>
+<li>PSNR measures how far two images of one seed diverge, not which is better.</li>
+<li>With a 4-bit text encoder the same seed can give another composition: those rows are at a median of
+  18.9 and 18.8 dB from the bfloat16 image, and the 4-bit package's own images at 18.8 dB, where
+  two different seeds of the bfloat16 model on one prompt are 11.1 to 13.0 dB apart (12 pairs,
+  median 12.1 dB).</li>
+<li>With the text encoder at 4 bits, a 6-bit transformer is as far from the bfloat16 image as an
+  8-bit one (18.8 against 18.9 dB) in a package 1.39 GB smaller, and 4 bits throughout is further
+  (17.1 dB, lowest 12.8 dB).</li>
+</ul>
+<h3 id="blind-rating">Blind Rating<a class="headerlink" href="#blind-rating" title="Permanent link">&para;</a></h3>
+<p>Two independent judges, both vision-language models, rate the images. Each judge rates its own
+shuffled copy of the set, under random codes. The prompts are the storefront and the portrait at
+four seeds, and a chalkboard menu with a title and three priced lines, a row of five traffic cones,
+a pocket-watch dial and a dragonfly on a reed at two seeds: 16 text-to-image images per row. The
+score is the mean of the elements the prompt requires and the accuracy of its text, from 0 to 1;
+artefacts are the sum of four scales from 0 to 2 (anatomy, geometry, texture, seams or banding),
+lower is better.</p>
+<p>The rated 8-bit images come from an 8-bit package with the autoencoder's attention projections
+also at 8 bits; the other two rows were quantized at load, with the autoencoder's attention
+projections quantized as well. The published packages keep those projections at bfloat16.</p>
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th style="text-align: right;">Images</th>
+<th style="text-align: right;">Score, judge A</th>
+<th style="text-align: right;">Score, judge B</th>
+<th style="text-align: right;">Artefacts A</th>
+<th style="text-align: right;">Artefacts B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8-bit transformer, 8-bit text encoder (the 8-bit package's widths)</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.940</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+<tr>
+<td>6-bit transformer, 4-bit text encoder (the 4-bit package's widths)</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.936</td>
+<td style="text-align: right;">0.38</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+<tr>
+<td>4 bits throughout</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.911</td>
+<td style="text-align: right;">0.921</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: right;">0.69</td>
+</tr>
+</tbody>
+</table>
+<p>The bfloat16 weights are rated on the storefront and the portrait only. On those 8 images:</p>
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th style="text-align: right;">Images</th>
+<th style="text-align: right;">Score, judge A</th>
+<th style="text-align: right;">Score, judge B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bfloat16</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.964</td>
+</tr>
+<tr>
+<td>8-bit transformer, 8-bit text encoder</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.964</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The 4-bit package's widths score level with the 8-bit package's (0.920 and 0.936 against 0.920
+  and 0.940). Of the 16 pairs with the same prompt and seed, compared by the mean of the two
+  judges' scores, 14 score the same, 1 higher and 1 lower.</li>
+<li>4 bits throughout scores 0.911 and 0.921; of its 16 pairs with the 8-bit row, 12 score the same
+  and 4 lower.</li>
+<li>On the 8 images of the storefront and the portrait, the 8-bit row scores what the bfloat16
+  weights score.</li>
+<li>Every requested text string is read back exactly by OCR in every row (macOS Vision, language
+  correction off, on the image or on a copy enlarged twice: the two sign strings at four seeds, and
+  the menu's title and three priced lines at two seeds). The same holds for the images of the 8-bit
+  and the 4-bit package.</li>
+<li>The two judges give the same score to 92% of the required elements; their image scores correlate
+  at 0.91.</li>
+</ul>
+<h3 id="editing">Editing<a class="headerlink" href="#editing" title="Permanent link">&para;</a></h3>
+<p>On the two edit scenes the transformer's velocity error is 0.039 at 6 bits against 0.016 at 8 bits.
+A quantized text encoder causes 0.0077 to 0.0081 on these scenes at 8 and 6 bits, and 0.0098 to
+0.0107 at 4 bits.</p>
+<p>Six edits (three edit captions on two source images, two seeds each, <code>768x512</code>) are measured
+against their source image, outside the rectangle the caption changes and a 16-pixel band around
+it. The mean absolute difference from the source there is 4.48 of 255 with the 8-bit package, 4.71
+with the 4-bit package's widths and 5.96 with 4 bits throughout (per edit: 3.5 to 5.9, 3.5 to 6.5
+and 4.9 to 7.3). The last two rows were quantized at load with the autoencoder's attention
+projections quantized as well (at 6 and 4 bits), which in an edit also encode the reference; the
+4-bit package, which keeps them at bfloat16, is not measured on edits. Each rectangle is fixed on
+the source image, independently of any result. Whole edited images are not compared across widths,
+and edits are not rated.</p>
+<h2 id="how-the-results-are-validated">How The Results Are Validated<a class="headerlink" href="#how-the-results-are-validated" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every quantizable layer falls in exactly one family, on the released key lists</td>
+<td><code>tests/flux3/test_flux3_quantization_policy.py</code>: <code>test_every_quantizable_module_falls_in_exactly_one_family</code>, <code>test_the_families_cover_the_linears_of_the_released_checkpoint</code></td>
+</tr>
+<tr>
+<td><code>-q 3</code>, <code>5</code>, <code>6</code> and <code>8</code> are uniform, and the autoencoder keeps bfloat16 at every width</td>
+<td>same file: <code>test_the_empty_table_quantizes_every_module_but_the_autoencoder_at_the_requested_width</code>, <code>test_the_autoencoder_keeps_its_precision_at_every_width_unless_a_table_names_it</code></td>
+</tr>
+<tr>
+<td><code>-q 4</code> is a 6-bit transformer with a 4-bit text encoder</td>
+<td>same file: <code>test_the_shipped_four_bit_recipe_keeps_the_transformer_at_six_bits</code>, <code>test_a_filled_table_changes_4_bits_only</code></td>
+</tr>
+<tr>
+<td>A package loads at its stored widths; a tensor whose shape fits no width is refused by name</td>
+<td>same file: <code>test_a_filled_table_sets_the_widths_at_load_and_a_package_keeps_them_when_the_table_changes</code>, <code>test_the_stored_width_is_read_from_the_shapes</code>, <code>test_a_package_with_a_tensor_that_fits_no_width_is_refused_naming_it</code></td>
+</tr>
+<tr>
+<td>A package gives the output of load-time quantization</td>
+<td><code>tests/flux3/test_flux3_weights.py</code>: <code>test_a_complete_tree_loads_saves_and_reloads_with_the_same_transformer_output</code>; on the real weights, the 8-bit and the 4-bit package each give the image of the same <code>-q</code> at load, pixel for pixel</td>
+</tr>
+<tr>
+<td>A different <code>-q</code> on a package is ignored with a warning</td>
+<td><code>tests/resolution/test_quantization_resolution.py</code>: <code>test_prequantized_conflicting_request_uses_stored</code>, <code>test_prequantized_conflicting_request_warns</code></td>
+</tr>
+<tr>
+<td><code>--low-ram</code> releases the text encoder and the transformer around the denoising loop; a reference wider than one 512-pixel tile is encoded in overlapping tiles, within 0.01 of the untiled tokens</td>
+<td><code>tests/flux3/test_flux3_klein.py</code>: <code>test_the_text_encoder_and_transformer_can_be_dropped_around_the_loop</code>, <code>test_the_tiled_reference_encode_of_low_ram_gives_the_untiled_tokens</code>; on the real weights, the text-to-image memory runs of each package with and without <code>--low-ram</code> (8-bit: identical; 4-bit: identical)</td>
+</tr>
+<tr>
+<td>The card and <code>NOTICE.md</code> state the widths the tensors hold; the size and memory table and the fidelity sentence come from the measured values in the code; the card's commands parse</td>
+<td><code>tests/flux3/test_flux3_model_card.py</code>: <code>test_a_mixed_package_card_and_notice_list_the_widths_of_its_tensors</code>, <code>test_measured_runs_render_a_size_and_memory_table_of_the_measured_packages</code>, <code>test_the_size_column_reads_the_published_weight_bytes</code>, <code>test_measured_fidelity_is_rendered_only_for_its_package</code>, <code>test_no_fidelity_sentence_holds_a_phrase_ruled_out</code>, <code>test_every_example_command_parses_with_the_real_cli</code>; <code>tests/flux3/test_flux3_prepare.py</code></td>
+</tr>
+<tr>
+<td>The capability rows of <code>mlxgen capabilities</code> publish the measured runs of their own route, and the measured values describe the published packages</td>
+<td><code>tests/flux3/test_flux3_registry.py</code>: <code>test_each_row_publishes_the_runs_of_its_own_capability_and_no_precision_fields</code>, <code>test_a_package_publishes_the_runs_measured_on_its_source_row_by_row</code>, <code>test_the_published_measurements_describe_the_published_packages</code></td>
+</tr>
+<tr>
+<td>The measuring tool quantizes through the predicate the product uses</td>
+<td><code>tests/flux3/test_flux3_quantization_policy.py</code>: <code>test_the_product_and_an_explicit_table_quantize_through_one_predicate</code>; <code>tests/flux3/test_flux3_quant_probe.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>tools/flux3_quant_probe.py</code> produces the velocity errors and the same-seed images of this page. It
+is in the source repository and is not installed with the package. <code>capture</code> runs the bfloat16
+model on a list of scenes and records the transformer inputs and velocity; <code>transformer</code> measures
+the velocity error of a list of widths and 4/8 mixes on those recordings (a mix is written as, for
+example, <code>q8:single_ff_out=4,image_cond_blocks=4</code>); <code>text-encoder</code> measures how far a list of
+text-encoder widths moves the prompt embedding, and with <code>--velocity</code> the velocity error of the
+bfloat16 transformer on those embeddings; <code>vae</code> measures the decode PSNR of a quantized
+autoencoder; <code>e2e</code> writes whole images for a list of prompts and seeds, from a width or from a
+package folder; <code>report</code> merges the results.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The measurements cover the distilled checkpoint. The base checkpoint
+  (<code>black-forest-labs/flux-3-image-klein-base</code>) takes the same <code>-q</code> widths, and nothing on this page
+  was measured on it; no package of the base checkpoint is published.</li>
+<li>One machine (Apple M5 Max, 128 GB) and one MLX version (0.32.5). Another MLX version changes the
+  arithmetic slightly, so the same seed can give different pixels.</li>
+<li>Sample sizes: velocity error on 20 recorded inputs from five scenes at one seed; same-seed images
+  on 8 images per row from two prompts; the blind rating on 16 images per row from six prompts (8
+  for bfloat16, from two); memory on three runs per cell; a package against the official
+  repository on one image per package; <code>--low-ram</code> against the default mode on one text-to-image
+  request per quantized package and one edit; edits against their source on six images.</li>
+<li><code>-q 5</code> is measured by velocity error only, and <code>-q 3</code> is not measured.</li>
+<li>Whole edited images are not compared across widths.</li>
+<li>Prepare a package into an empty folder. <code>mlxgen prepare</code> into a folder that holds an earlier
+  package with more weight files leaves the extra files in place.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
