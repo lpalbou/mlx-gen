@@ -61,6 +61,8 @@ user's request, save it to a file, and pass `--prompt-file`. Up to 8192 tokens.
 
 - References are named `<ref_image_0>`, `<ref_image_1>`, ... in the order passed. An edit caption
   describes the whole result with the change folded in.
+- Editing an image this model generated: use a seed other than the one that made it. The same seed
+  at the same size starts from the same noise and returns almost the same picture.
 - Layout boxes are caption text, not an option: tag elements in the prose (`a red kite <kite_1>`),
   then append `[{"id": "kite_1", "bbox": [top, left, bottom, right], "desc": "..."}]` on a 0 to
   1000 grid. Boxes guide placement; they are not a mask.
@@ -74,11 +76,11 @@ mlxgen generate --model "AbstractFramework/flux-3-image-klein-8bit" --prompt-fil
 
 # Edit one image: the result keeps the input's size unless --width/--height are given
 mlxgen generate --model "AbstractFramework/flux-3-image-klein-8bit" --image "<reference.png>" \
-  --prompt-file "<edit_caption.txt>" --seed 7 --steps 16 --output "<EDIT.png>"
+  --prompt-file "<edit_caption.txt>" --seed 11 --steps 16 --output "<EDIT.png>"
 
 # Combine 2 to 10 images: the canvas follows the first one
 mlxgen generate --model "AbstractFramework/flux-3-image-klein-8bit" --images "<first.png>" "<second.png>" \
-  --prompt-file "<combine_caption.txt>" --seed 7 --steps 16 --output "<COMBINED.png>"
+  --prompt-file "<combine_caption.txt>" --seed 11 --steps 16 --output "<COMBINED.png>"
 
 # The official repository, quantized at load
 mlxgen generate --model "black-forest-labs/flux-3-image-klein" -q 8 --prompt-file "<caption.txt>" \
@@ -218,7 +220,7 @@ image = model.generate_image(
     seed=7, prompt=Path("<caption.txt>").read_text(), num_inference_steps=16, width=1024, height=1024,
 )
 image.save("<OUT.png>")
-edited = model.generate_image(seed=7, prompt=Path("<edit_caption.txt>").read_text(), image_paths=["<reference.png>"])
+edited = model.generate_image(seed=11, prompt=Path("<edit_caption.txt>").read_text(), image_paths=["<reference.png>"])
 ```
 
 `generate_image(seed, prompt, num_inference_steps=None, height=None, width=None, guidance=None,

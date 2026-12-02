@@ -176,7 +176,7 @@ mlxgen generate --model AbstractFramework/flux-3-image-klein-4bit --low-ram --pr
 
 # An edit with one reference.
 mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --image reference.png \
-  --prompt-file edit_caption.txt --seed 7 --steps 16 --output edit.png
+  --prompt-file edit_caption.txt --seed 11 --steps 16 --output edit.png
 
 # The official repository, quantized at load: the widths of the 4-bit package.
 mlxgen generate --model black-forest-labs/flux-3-image-klein -q 4 --prompt-file caption.txt --seed 7 --output lighthouse.png

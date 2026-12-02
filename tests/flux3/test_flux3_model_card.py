@@ -177,6 +177,36 @@ class _Card:
         joined = "\n".join(_Card.blocks(card, "bash")).replace("\\\n", " ")
         return [shlex.split(line) for line in joined.splitlines() if line.strip()]
 
+    @staticmethod
+    def option(command: list[str], flag: str) -> list[str]:
+        if flag not in command:
+            return []
+        values = command[command.index(flag) + 1 :]
+        return values[: next((i for i, value in enumerate(values) if value.startswith("--")), len(values))]
+
+    @staticmethod
+    def python_seeds(block: str, path: str) -> tuple[set[int], list[int]]:
+        # The seeds of the calls whose image is saved to `path`, and of the calls that take `path` as a reference.
+        tree = ast.parse(block)
+        seeds = {}
+        readers = []
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Assign)
+                and getattr(getattr(node.value, "func", None), "attr", None) == "generate_image"
+            ):
+                keywords = {keyword.arg: keyword.value for keyword in node.value.keywords}
+                seeds[node.targets[0].id] = keywords["seed"].value
+                references = keywords.get("image_paths")
+                if references is not None and path in [element.value for element in references.elts]:
+                    readers.append(keywords["seed"].value)
+        writers = {
+            seeds[node.func.value.id]
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "save" and node.args[0].value == path
+        }
+        return writers, readers
+
 
 @pytest.mark.fast
 @pytest.mark.parametrize(
@@ -707,6 +737,30 @@ def test_the_python_example_uses_the_api_with_the_cli_defaults(tmp_path, source,
         assert {k: keywords[k].value for k in defaults} == defaults
         assert ("guidance" in keywords) is (source == BASE)
     assert "image_paths" in {keyword.arg for keyword in generate[1].keywords}
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize(("source", "bits"), PACKAGES)
+def test_an_edit_of_the_generated_image_uses_another_seed_than_the_one_that_made_it(tmp_path, source, bits):
+    card = _Card.render(tmp_path, source, bits)
+    generates = [command for command in _Card.commands(card) if command[:2] == ["mlxgen", "generate"]]
+    writers = {
+        _Card.option(command, "--seed")[0]
+        for command in generates
+        if _Card.option(command, "--output") == ["harbour.png"]
+    }
+    readers = [
+        _Card.option(command, "--seed")[0]
+        for command in generates
+        if "harbour.png" in _Card.option(command, "--image") + _Card.option(command, "--images")
+    ]
+    (block,) = _Card.blocks(card, "python")
+    python_writers, python_readers = _Card.python_seeds(block, "harbour.png")
+
+    assert writers and len(readers) == 2
+    assert not writers & set(readers)
+    assert python_writers and len(python_readers) == 1
+    assert not python_writers & set(python_readers)
 
 
 @pytest.mark.fast
