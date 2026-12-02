@@ -37,7 +37,11 @@ for path in site.rglob("*.md"):
     if path.name in ("index.md", "changelog.md"):
         updated = updated.replace("](docs/", "](")
     if path.name == "index.md":
-        updated = updated.replace("](ACKNOWLEDGEMENTS.md", "](acknowledgements.md")
+        updated = (
+            updated.replace("](ACKNOWLEDGEMENTS.md", "](acknowledgements.md")
+            .replace("](CHANGELOG.md", "](changelog.md")
+            .replace("](skills/", "](https://github.com/lpalbou/mlx-gen/blob/main/skills/")
+        )
     if path.name == "documentation-index.md":
         root_blob = "https://github.com/lpalbou/mlx-gen/blob/main/"
         updated = (
@@ -47,6 +51,7 @@ for path in site.rglob("*.md"):
             .replace("](../CONTRIBUTING.md", f"]({root_blob}CONTRIBUTING.md")
             .replace("](../SECURITY.md", f"]({root_blob}SECURITY.md")
             .replace("](../CODE_OF_CONDUCT.md", f"]({root_blob}CODE_OF_CONDUCT.md")
+            .replace("](../skills/", f"]({root_blob}skills/")
         )
     if updated != text:
         path.write_text(updated, encoding="utf-8")

@@ -786,7 +786,7 @@ so pass it with `--prompt-file`:
 
 ```sh
 mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --images first.png second.png \
-  --prompt-file combine_caption.txt --seed 7 --steps 16 --output combined.png
+  --prompt-file combine_caption.txt --seed 11 --steps 16 --output combined.png
 ```
 
 `mlxgen generate` routes FLUX.3 to the family command `mlxgen-generate-flux3`, which takes the

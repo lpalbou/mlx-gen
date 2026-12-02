@@ -234,7 +234,7 @@ caption that names them `<ref_image_0>`, `<ref_image_1>`, and so on:
 
 ```sh
 mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --image reference.png \
-  --prompt-file edit_caption.txt --seed 7 --steps 16 --output edit.png
+  --prompt-file edit_caption.txt --seed 11 --steps 16 --output edit.png
 ```
 
 With one reference the result keeps the input's size; with several, the canvas follows the first

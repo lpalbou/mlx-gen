@@ -5,7 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.41.1] - 2026-12-02
+
+The documentation gains a comparison of FLUX.3 Image Klein with the other image models and with
+itself at fewer steps, and the rule for seeds when editing a generated picture. Generation is
+unchanged for every model family.
+
+### Documentation
+
+- [FLUX.3 Image Klein Comparison](docs/flux3-comparison.md) compares FLUX.3 Image Klein (8-bit,
+  16 steps) with FLUX.2 Klein 9B, Z-Image Turbo and Qwen Image 2512 with its Lightning adapter, and
+  for edits with FLUX.2 Klein 9B and Qwen Image Edit 2511 with its Lightning adapter, each from its
+  8-bit package, on 14 prompts and 6 edit tasks at four seeds. It gives the verdicts of a rule
+  fixed in advance, scores by dimension, by prompt and by edit task with contact sheets, the area
+  each edit keeps, the time for one picture and peak memory, and limits. The captions, edit
+  sources, required elements and per-picture scores are in `docs/assets/flux3/comparison/`, with
+  the commands and scoring snippets to run the comparison again or on your own prompts.
+- The same page scores FLUX.3 Image Klein at 16, 8 and 4 steps: 8 steps shows no clear difference
+  from 16 on any dimension, with its largest gap on counting, and 4 steps is a draft setting.
+  [FLUX.3 Image Klein](docs/flux3.md) says when to pass `--steps 8`.
+- [FLUX.3 Image Klein](docs/flux3.md) shows, with pictures and measured differences, how an edit
+  behaves at the seed that generated its reference and at another seed; the
+  [FAQ](docs/faq.md) and [Troubleshooting](docs/troubleshooting.md) answer "my edit returns almost
+  the same picture". [Model recommendations](docs/recommendations.md) lists the peak memory of the
+  comparison runs at `1024x1024`.
+
+### Changed
+
+- The model card `mlxgen prepare` writes for a FLUX.3 Image Klein package gives its edit examples a
+  seed other than the one of its generation example, and says why. The three published cards read
+  the same.
 
 ## [0.41.0] - 2026-12-02
 

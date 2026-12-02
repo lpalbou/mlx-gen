@@ -12,8 +12,9 @@
 - `docs/getting-started.md`: install, first download, model preparation, image generation (including FLUX.3 Image Klein from a caption file), image editing, SeedVR2 image/video restoration and upscaling, and Wan video examples.
 - `docs/architecture.md`: system overview and model-file lifecycle diagrams, the model-family table with the FLUX.3 composition diagram, package shape, command boundaries, runtime failure contract, quantization policy, and the Python integration boundary.
 - `docs/api.md`: public CLI, generation routing, public tasks and internal modes, image/video/reference input roles, the `--outpaint-fill`/`--outpaint-fill-color`/`--outpaint-passes` conditioning-canvas options, Bernini R2V/RV2V/V2V options, Wan video controls, SeedVR2 and SwiftVR restoration, runtime events, metadata, and the capability schema (`schema_version` 17, including reference-image bounds, the `restoration` route rows, generated-audio and duration fields, prompt-section descriptors, per-entry defaults, the outpaint fill and pass contracts, and the MiniMax-H3 memory contract with `supports_block_streaming` and measured runs per mode).
-- `docs/flux3.md`: FLUX.3 Image Klein (mlx-gen 0.41.0+), distilled and base: gated access and the FLUX Kommunity License, full scene-caption prompting with no prompt upsampler, layout boxes as caption text, text-to-image, editing with one reference or 2 to 10 (`<ref_image_n>` naming, canvas rules), which names run as FLUX.3, quantization at load (`-q 4` as a 6-bit transformer with a 4-bit text encoder; the autoencoder kept at bfloat16) and prepared packages loaded at their stored widths, the published `AbstractFramework/flux-3-image-klein-8bit`, `-4bit` and `-bf16` packages of the distilled checkpoint, with `LICENSE.md`, `text_encoder/LICENSE` and `NOTICE.md` and load-time weight checks, measured M5 Max memory and speed, PSNR against the reference implementation, `--low-ram`, step previews, LoRA adapters at run time (key layouts, strength rule, refused file kinds), Python usage, replay from metadata, refusals with their messages, limits, and how the family is composed from shared modules.
+- `docs/flux3.md`: FLUX.3 Image Klein (mlx-gen 0.41.0+), distilled and base: gated access and the FLUX Kommunity License, full scene-caption prompting with no prompt upsampler, layout boxes as caption text, text-to-image, editing with one reference or 2 to 10 (`<ref_image_n>` naming, canvas rules, the seed to use when editing a picture the model made), which names run as FLUX.3, quantization at load (`-q 4` as a 6-bit transformer with a 4-bit text encoder; the autoencoder kept at bfloat16) and prepared packages loaded at their stored widths, the published `AbstractFramework/flux-3-image-klein-8bit`, `-4bit` and `-bf16` packages of the distilled checkpoint, with `LICENSE.md`, `text_encoder/LICENSE` and `NOTICE.md` and load-time weight checks, measured M5 Max memory and speed, PSNR against the reference implementation, a summary of the comparison with other image models, `--low-ram`, step previews, LoRA adapters at run time (key layouts, strength rule, refused file kinds), Python usage, replay from metadata, refusals with their messages, limits, and how the family is composed from shared modules.
 - `docs/flux3-quantization.md`: FLUX.3 Image Klein quantization: what the 8-bit, 4-bit and bfloat16 packages of the distilled checkpoint store, where each layer's width is decided (`-q 4` a 6-bit transformer with a 4-bit text encoder, the other widths uniform, the autoencoder bfloat16, a package at its stored widths), usage, peak memory and speed per package with and without `--low-ram`, velocity error by width, same-seed PSNR against bfloat16, a blind rating, the tests behind the figures, and limits.
+- `docs/flux3-comparison.md`: FLUX.3 Image Klein compared with FLUX.2 Klein 9B, Z-Image Turbo and Qwen Image 2512 with its Lightning adapter (and Qwen Image Edit 2511 for edits), each from its 8-bit package, on 14 prompts and 6 edit tasks at four seeds, and with itself at 16, 8 and 4 steps: the rule and its verdicts, scores by dimension, by prompt, by edit task and by step count with contact sheets, kept area of edits, the time for one picture and peak memory from one series of runs, the captions, edit sources, required elements and per-picture scores under `docs/assets/flux3/comparison/`, commands and scoring snippets to run it again, and limits.
 - `docs/image-edit-modes.md`: plain-language guide to latent img2img, edit-reference, masked edit/inpaint, structured control, multi-reference, generative reframe, and outpaint with its per-side padding and selectable conditioning canvas, including what each mode preserves and what to expect from the output.
 - `docs/masked-editing.md`: canonical masked-edit reference — request contract, per-model route matrix with proof grades (Qwen edit/base, Z-Image Turbo, FLUX.2 Klein, video masks; non-turbo Z-Image masked edit is withdrawn for now), per-family behavior including the tunable base-Qwen `--mask-strength` warm start and `effective_steps` metadata, and route selection advice.
 - `docs/qwen-route-matrix.md`: current MLX-Gen route truth for Qwen Image and Qwen Image Edit, mapping public `mlxgen` capability ids to the upstream Diffusers Qwen pipeline families and to the proof surfaces that already exist.
@@ -29,14 +30,14 @@
 - `docs/minimax-h3.md`: MiniMax-H3 text-to-video and first-frame image-to-video (`--image-path`) with a synchronized stereo AAC soundtrack in one MP4: `minimax-h3`, `minimax-h3-turbo`, `minimax-h3-turbo-544p`, lightx2v Turbo adapters, the structured prompt sections, frame and canvas rules, the published `AbstractFramework/minimax-h3-bf16`, `AbstractFramework/minimax-h3-8bit` and `AbstractFramework/minimax-h3-4bit` packages, the default, `--low-ram` and `--stream-blocks --low-ram` modes, the released 16-bit weights without `--quantize`, load-time `--quantize 8` / `--quantize 4`, measured M5 Max runtime and peak memory by mode and machine size, the `audio_*` metadata contract, Python usage, verification summary, and current limits, and community LoRA adapters in the original-checkpoint key layout stacked on the Turbo adapter with `--lora-paths`, with the included with/without evidence clips.
 - `docs/minimax-h3-memory.md`: how MiniMax-H3 runs in a fraction of the memory its weights occupy: what stays in memory and what is read from disk when needed, the `--low-ram` and `--stream-blocks` modes, peak memory and speed per mode, the machine sizes from 24 GB to 96 GB emulated on a 128 GB Mac, the quantized packages compared with the released 16-bit weights, how the 8-bit levels are chosen, the validation behind every figure, and limits.
 - `docs/bernini.md`: experimental Bernini-R 1.3B reference-to-video and video-edit routes, pinned BF16 runtime setup and download sizes, the committed official public parity bundle with full prompts and contact sheets per upstream example row, and task-specific recipes for many-reference binding and structure-changing edits.
-- `docs/recommendations.md`: conservative model recommendations for `18 GB`, `24 GB`, `32 GB`, `64 GB`, and `128+ GB` Macs based on published MLX-Gen memory measurements, including FLUX.3 Image Klein's 8-bit and 4-bit packages with and without `--low-ram` and MiniMax-H3 video with sound from `24 GB`.
+- `docs/recommendations.md`: conservative model recommendations for `18 GB`, `24 GB`, `32 GB`, `64 GB`, and `128+ GB` Macs based on published MLX-Gen memory measurements, including FLUX.3 Image Klein's 8-bit and 4-bit packages with and without `--low-ram`, MiniMax-H3 video with sound from `24 GB`, and the peak memory of the FLUX.3 Image Klein comparison runs at `1024x1024`.
 - `docs/examples/spaceship-snow.md`: complete model-backed workflow across T2I, I2I edit, multi-reference I2I, T2V A14B, and I2V A14B.
 - `docs/model-management.md`: explicit `download` and `prepare`, FLUX.3 gated download and the license files of its packages, local packages, how a local path is identified (its own folder name, never a parent directory), factored Bernini setup and disk preflight, matching Hugging Face handle resolution, and `DownloadRequiredError`.
 - `docs/quantization.md`: published package matrix, model-specific q8/q4/BF16 policies, the measured MiniMax-H3 packages (16-bit; 8-bit; mixed 4-bit with a 6-bit transformer; memory by mode and machine size), Wan storage/runtime behavior, FLUX.3 Image Klein load-time and prepared quantization (`-q 4` as a 6-bit transformer with a 4-bit text encoder, the autoencoder kept at bfloat16, packages loaded at their stored widths) with its three published packages and their measured memory, Bernini's BF16-only gate, and Bonsai ternary 2-bit and binary 1-bit support.
 - `docs/huggingface-publishing.md`: generated model cards (including the FLUX Kommunity License wording and the `NOTICE.md`, `LICENSE.md` and `text_encoder/LICENSE` of FLUX.3 packages) and AbstractFramework Hugging Face upload guidance.
 - `docs/python-integration.md`: embedding MLX-Gen, route-resolved runtime loading (including FLUX.3 plans and the `flux3.klein` runtime), `model_kwargs` constructor passthrough (resident text encoder, prompt-cache opt-out), runtime memory defaults for hosts (`MFLUX_MLX_CACHE_LIMIT_GB`, `-1` unlimited opt-out, host-managed `mx.set_cache_limit` detection, `MFLUX_NO_WEIGHT_PREFETCH`), Wan `last_image_path`, `context_image_paths`/`context_noise`, and `denoising_step_list` generation kwargs, `save_kwargs` including `validate_health=False`, serial multi-output reuse for unified `mlxgen generate` families, overwrite/collision behavior, the outpaint/reframe pipeline (`run_outpaint`, `prepare_outpaint`, `prepare_reframe`, and the `post_process` before-save hook on `generate_outputs`), SeedVR2's direct-model boundary, progress callbacks, AbstractVision/AbstractCore integration, and threading behavior.
-- `docs/faq.md`: common conceptual questions, I2I mode selection and output sizing, SeedVR2 image/video sizing and default audio-preservation behavior, Qwen edit variants, negative prompts, FLUX.3 prompting, LoRA adapters on FLUX.3 and API-only FLUX.3 models, reframe/outpaint, Wan resolutions, long image-to-video shot guidance (81-frame budget and continuation routes), why Wan results for a given seed differ from 0.40.1 and why a new prompt's first run is slower, prompting guidance, usage limits, and why MLX-Gen q8 Lightning guidance should not be generalized to arbitrary FP8 checkpoints.
-- `docs/troubleshooting.md`: user-facing failure symptoms, diagnostics, fixes including FLUX.3 gated downloads, FLUX.3 names read as FLUX.2 or FLUX.1 before 0.41.0 and names written with a dot, FLUX.3 `prepare` without its license files, checkpoint-kind mismatches and weights that do not match the model, FLUX.3 adapter files that are refused, how to choose the outpaint conditioning canvas when the padded area continues the border texture, Bonsai Image generation stopping before the first step and step previews stopping on SeedVR2 and FIBO up to 0.40.3, and legacy `mflux-generate-*` migration guidance.
+- `docs/faq.md`: common conceptual questions, I2I mode selection and output sizing, SeedVR2 image/video sizing and default audio-preservation behavior, Qwen edit variants, negative prompts, FLUX.3 prompting, how FLUX.3 Image Klein compares with FLUX.2 Klein, Z-Image and Qwen Image, FLUX.3 step counts, an edit that returns almost the same picture, LoRA adapters on FLUX.3 and API-only FLUX.3 models, reframe/outpaint, Wan resolutions, long image-to-video shot guidance (81-frame budget and continuation routes), why Wan results for a given seed differ from 0.40.1 and why a new prompt's first run is slower, prompting guidance, usage limits, and why MLX-Gen q8 Lightning guidance should not be generalized to arbitrary FP8 checkpoints.
+- `docs/troubleshooting.md`: user-facing failure symptoms, diagnostics, fixes including FLUX.3 gated downloads, FLUX.3 names read as FLUX.2 or FLUX.1 before 0.41.0 and names written with a dot, FLUX.3 `prepare` without its license files, checkpoint-kind mismatches and weights that do not match the model, a FLUX.3 edit that returns almost the same picture, FLUX.3 adapter files that are refused, how to choose the outpaint conditioning canvas when the padded area continues the border texture, Bonsai Image generation stopping before the first step and step previews stopping on SeedVR2 and FIBO up to 0.40.3, and legacy `mflux-generate-*` migration guidance.
 - `docs/release.md`: release and publishing process.
 - `ACKNOWLEDGEMENTS.md`: upstream mflux credit and model/community acknowledgements.
 - `CONTRIBUTING.md`: local development and pull-request expectations.
@@ -964,18 +965,32 @@ mlxgen download --model AbstractFramework/flux-3-image-klein-8bit
 mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --prompt-file caption.txt \
   --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
 mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --image reference.png \
-  --prompt-file edit_caption.txt --seed 7 --steps 16 --output edit.png
+  --prompt-file edit_caption.txt --seed 11 --steps 16 --output edit.png
 mlxgen generate --model AbstractFramework/flux-3-image-klein-8bit --images first.png second.png \
-  --prompt-file combine_caption.txt --seed 7 --steps 16 --output combined.png
+  --prompt-file combine_caption.txt --seed 11 --steps 16 --output combined.png
 mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --prompt-file caption.txt \
   --seed 7 --steps 16 --width 1024 --height 1024 --output lighthouse.png
 ```
+
+Steps: the distilled checkpoint is the few-step model (trained for 4 to 16 steps, 16 by default).
+`--steps 8` takes 30 s instead of 57 s for a `1024x1024` picture and, scored blind against 16 steps
+on 14 prompts at four seeds, shows no clear difference on any dimension (largest gap on exact counts
+of objects, 0.88 against 0.96); `--steps 4` takes 18 s and is a draft setting (lower on 11 of the
+14 prompts, about twice the artefacts). Peak memory is the same at every step count.
 
 The first four commands run the published 8-bit package (9.9 GB, gated on its own page), which
 loads at its stored widths and takes no `-q`; the last runs the official repository quantized at
 load.
 
-Editing: references are named `<ref_image_0>`, `<ref_image_1>`, ... in the caption. One reference is
+Editing: references are named `<ref_image_0>`, `<ref_image_1>`, ... in the caption. When a reference
+was generated by this model, give the edit a seed other than the one that made it: with the same seed
+and size, the edit starts from the same noise and stays close to the reference. A local repaint still
+applies, while a change across the whole picture, or an object brought from a second reference,
+barely shows; another seed gives the edit. In a chain of edits every step takes its own seed; a run
+without `--seed` takes a new time-based seed. On a `1024x1024` picture made at seed 42 by the 8-bit
+package, a snow-scene edit is 13.8 of 255 from the reference at seed 42 (mean absolute difference)
+and 49.4 at seed 7; the base checkpoint gives 14.8 and 54.0 on the same caption at `512x512`, and
+the bfloat16 weights 13.7 at seed 42. One reference is
 kept whole (downscaled only above 4 megapixels or 4096 pixels a side), padded to the 16-pixel grid,
 and the result is cropped back to its size, so an edit returns at the input's size unless a size is
 given. Several references are each fitted under 1 megapixel and centre-cropped to the grid; the
@@ -1031,7 +1046,9 @@ two-reference edit. `--low-ram` releases the text encoder before the denoising l
 transformer before decoding; step previews use `madebyollin/taef2` when downloaded. Large canvases
 and references cost time, which grows with the square of the token count, not attention memory:
 the fused attention call holds no token-by-token score matrix (no measurable memory beyond its
-inputs at 4,096, 16,544 and 32,928 tokens, 24 heads of 128).
+inputs at 4,096, 16,544 and 32,928 tokens, 24 heads of 128). How the 8-bit package compares with
+FLUX.2 Klein 9B, Z-Image Turbo and Qwen Image 2512 is summarised under FLUX.3 Image Klein
+Comparison below.
 
 Adapters (LoRA): both checkpoints take plain LoRA adapters for the transformer at run time, on
 every route, in bfloat16, with `-q` at load and on a prepared package: `--lora-paths` with one
@@ -1176,6 +1193,160 @@ with 128 GB and MLX 0.32.5, at 16 steps. Sizes are GB of 10^9 bytes.
   no base package is published); one machine and one MLX version; the sample sizes above; prepare a
   package into an empty folder (a second `prepare` with fewer shards leaves the earlier ones); whole
   edited images are not compared.
+
+---
+
+## FLUX.3 Image Klein Comparison
+
+Source: `docs/flux3-comparison.md`. mlx-gen 0.41.0, MLX 0.32.5, Apple M5 Max with 128 GB.
+Text-to-image at `1024x1024`, edit sources at `768x512`, seeds 101, 202, 303 and 404 for every
+prompt and task; sizes in GB of 10^9 bytes.
+
+Summary: on this suite the four models make pictures of comparable quality and the measured
+differences are narrow; FLUX.3 Klein at 8 steps takes about as long as FLUX.2 Klein 9B at 4 steps
+and shows no clear difference from its own 16 steps.
+
+Configurations (8-bit packages): FLUX.3 Klein
+(`AbstractFramework/flux-3-image-klein-8bit`, 16 steps, its default and the top of the distilled
+range of 4 to 16; also scored at 8 and 4 steps against itself);
+FLUX.2 Klein 9B (`AbstractFramework/flux.2-klein-9b-8bit`, 4 steps, guidance 1); Z-Image Turbo
+(`AbstractFramework/z-image-turbo-8bit`, 9 steps); Qwen Image 2512 + Lightning
+(`AbstractFramework/qwen-image-2512-8bit` with
+`lightx2v/Qwen-Image-2512-Lightning:Qwen-Image-2512-Lightning-4steps-V1.0-bf16.safetensors` at
+scale 1, 4 steps, guidance 1; a pairing at `1024x1024` this repository has not validated, the
+model's native square being `1328x1328`); for edits, Qwen Image Edit 2511 + Lightning
+(`AbstractFramework/qwen-image-edit-2511-8bit` with
+`lightx2v/Qwen-Image-Edit-2511-Lightning:Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors`,
+4 steps, guidance 1, output `1248x832`). Every model gets the same full scene caption; for edits
+FLUX.3 Klein gets a caption of the whole result naming `<ref_image_0>`, the others an instruction.
+The edit sources come from Z-Image Turbo, which is not in the edit comparison.
+
+Suite: seven dimensions of two prompts (composition T01, T05; text rendering T02, T03; counting
+T04, T14; realism and anatomy T06, T10; fine detail T07, T15; illustration style T08, T09; dense
+and unusual scenes T11, T12) and six edit tasks (E1 recolour, E2 add, E3 remove, E4 restyle the
+whole picture, E5 replace a sign's text, E6 compose two references).
+
+Rule: two independent vision-language judges score unlabelled, re-encoded copies, 1, 0.5 or 0 per
+required element, requested text as 1 minus edit distance over its length; a picture's score is the
+mean, then the mean of the two judges. Each prompt and seed gives a pair (FLUX.3 Klein minus the
+other model). FLUX.3 Klein is "better" on a dimension when there are at least 8 pairs, the mean
+margin is 0.10 or more, an exact two-sided sign test gives p of 0.10 or less with more pairs in
+favour (pairs whose scores differ by less than 0.05 are ties), and both judges are positive; the mirror rule gives "worse",
+anything else "no clear difference". The rule was fixed before scoring. The judges give the same
+score to 87% of the elements (Cohen's kappa 0.53), agree on 39% of the elements where one marks a
+defect, and their picture scores correlate at 0.78 (0.64 on edits).
+
+Verdicts: better than FLUX.2 Klein 9B at counting (0.97 against 0.76, +0.22, 8 of 8 pairs,
+p = 0.008). At the limit of the rule: text rendering against FLUX.2 Klein 9B (0.99 against 0.88,
++0.11; 5 for, 0 against, 3 tied, p = 0.062; three of the five pairs and most of the margin come
+from the three-line menu T03, where FLUX.2 Klein 9B drops a line or a price in 3 of
+4 seeds) and dense and unusual scenes against Z-Image
+Turbo (0.83 against 0.72, margin 0.104 for a threshold of 0.10; 5, 0, 3, p = 0.062). No dimension
+is worse. No clear difference elsewhere, including every dimension against Qwen Image 2512 +
+Lightning and editing against FLUX.2 Klein 9B (0.94 against 0.95) and Qwen Image Edit 2511 +
+Lightning (0.94 against 0.98). Single prompts, which the rule does not test, go both ways; FLUX.3
+Klein is lower by more than 0.10 on two: the whole-picture restyle E4 (0.81 against 1.00 and 1.00,
+3 of 4 seeds, both judges) and the watch dial T07
+against FLUX.2 Klein 9B (0.66 against 0.78, 3 of 4 seeds; the judges differ most there, 0.54 and
+0.77).
+
+| Dimension | FLUX.3 Klein | FLUX.2 Klein 9B | Z-Image Turbo | Qwen Image 2512 + Lightning |
+| --- | ---: | ---: | ---: | ---: |
+| composition | 0.98 | 0.99 | 0.97 | 0.97 |
+| text rendering | 0.99 | 0.88 | 0.93 | 0.97 |
+| counting | 0.97 | 0.76 | 0.91 | 0.90 |
+| realism and anatomy | 0.89 | 0.82 | 0.82 | 0.86 |
+| fine detail | 0.82 | 0.89 | 0.73 | 0.84 |
+| illustration style | 0.92 | 0.90 | 0.94 | 0.92 |
+| dense and unusual scenes | 0.83 | 0.86 | 0.72 | 0.82 |
+| all 14 prompts (no verdict computed) | 0.916 | 0.870 | 0.862 | 0.897 |
+
+Per prompt (same order): T01 1.00 1.00 1.00 1.00; T05 0.97 0.98 0.95 0.95; T02 1.00 0.94 0.87 0.97;
+T03 0.99 0.82 1.00 0.98; T04 0.98 0.62 0.94 0.85; T14 0.97 0.89 0.89 0.95; T06 0.92 0.93 0.92 0.92;
+T10 0.85 0.71 0.73 0.79; T07 0.66 0.78 0.70 0.71; T15 0.99 0.99 0.76 0.97; T08 0.99 0.93 0.95 0.89;
+T09 0.86 0.88 0.93 0.96; T11 0.93 0.95 0.85 0.84; T12 0.72 0.77 0.59 0.79. FLUX.3 Klein is higher
+than FLUX.2 Klein 9B on 6 prompts and lower on 6 (level, -0.002, outside the text and counting
+prompts), and higher on 9 and lower on 3 against each of the two others. Side measures: whole-picture
+score 0 to 2: 1.87, 1.72, 1.67, 1.51; artefact points per judgement: 0.38, 0.66, 0.62, 0.97;
+pictures with a hard fault, of 56: 1, 6, 5, 2 (4 of Z-Image Turbo's 5 are one misspelt sign).
+
+Edits (FLUX.3 Klein, FLUX.2 Klein 9B, Qwen Image Edit 2511 + Lightning): E1 1.00 0.90 0.97; E2 0.92
+1.00 1.00; E3 1.00 0.92 1.00; E4 0.81 1.00 1.00; E5 0.96 0.95 0.94; E6 0.94 0.96 0.97; all 24
+pictures 0.939 0.955 0.981. Change in the kept area (mean absolute difference from the source outside the changed
+rectangle and a 16-pixel band, of 255, lower is better, 20 pictures each, E4 excluded): mean 4.09,
+4.62, 2.68; median 3.84, 3.45, 1.62. Qwen Image Edit keeps it closest on 19 of 20 pictures (after
+resampling its `1248x832` output to the source size); FLUX.3 Klein and FLUX.2 Klein 9B are not
+ordered.
+
+Step counts: FLUX.3 Klein at 16, 8 and 4 steps on the same 14 prompts and seeds, the 168 pictures
+scored together by the two judges in a set of their own (the 16-step pictures scored again), same
+rule with 16 steps as the reference.
+
+| Dimension | 16 steps | 8 steps | 4 steps |
+| --- | ---: | ---: | ---: |
+| composition | 1.00 | 1.00 | 0.99 |
+| text rendering | 1.00 | 1.00 | 0.97 |
+| counting | 0.96 | 0.88 | 0.83 |
+| realism and anatomy | 0.89 | 0.88 | 0.84 |
+| fine detail | 0.79 | 0.79 | 0.77 |
+| illustration style | 0.93 | 0.94 | 0.88 |
+| dense and unusual scenes | 0.86 | 0.87 | 0.85 |
+| all 14 prompts | 0.919 | 0.908 | 0.876 |
+
+8 steps: no clear difference from 16 on any dimension; on counting it is lower by 0.083 for a
+threshold of 0.10, with 5 pairs for 16 steps, 0 against and 3 tied. 4 steps: 16 steps is better at
+counting at the limit of the rule (0.96 against 0.83, +0.125; 5, 0, 3; p = 0.062), no clear
+difference on the six others, and 4 steps is lower on 11 of the 14 prompts. Whole-picture score 0 to
+2: 1.84, 1.83, 1.64; artefact points per judgement: 0.58, 0.63, 1.10; pictures with a hard fault, of
+56: 1, 1, 2. Ranked on the same prompt and seed, the 16-step picture is ahead of the 8-step one in 16
+pairs and behind in 11 for judge 1 (29 tied) and in 31 and 21 for judge 2 (4 tied); against 4 steps,
+33 and 11 (12 tied) and 39 and 15 (2 tied). Use `--steps 8` when time matters, 16 when a caption
+asks for exact counts, 4 for drafts. Edits were not scored at 8 or 4 steps.
+
+Cost: one picture per process (caption T01 at `1024x1024`, or the edit E1 of a `768x512` source,
+seed 101), the nine configurations one after another, three rounds in one series; median of the
+three, time with model load included, peak physical footprint from `/usr/bin/time -l`:
+
+| Run | Steps | Time for one picture | Lowest to highest | Peak memory |
+| --- | ---: | ---: | --- | ---: |
+| FLUX.3 Klein, `1024x1024` | 16 | 57 s | 48.6 to 57.0 s | 23.1 GB |
+| FLUX.3 Klein, `1024x1024` | 8 | 30 s | 29.7 to 30.3 s | 23.7 GB |
+| FLUX.3 Klein, `1024x1024` | 4 | 18 s | 18.0 to 19.0 s | 23.6 GB |
+| FLUX.2 Klein 9B, `1024x1024` | 4 | 28 s | 26.9 to 29.7 s | 30.3 GB |
+| Z-Image Turbo, `1024x1024` | 9 | 58 s | 52.7 to 59.2 s | 24.2 GB |
+| Qwen Image 2512 + Lightning, `1024x1024` | 4 | 50 s | 45.2 to 67.0 s | 47.0 GB |
+| FLUX.3 Klein, edit of a `768x512` source | 16 | 40 s | 36.8 to 44.6 s | 21.4 GB |
+| FLUX.2 Klein 9B, edit of a `768x512` source | 4 | 23 s | 20.0 to 23.1 s | 27.5 GB |
+| Qwen Image Edit 2511 + Lightning, edit of a `768x512` source | 4 | 98 s | 96.1 to 98.4 s | 47.9 GB |
+
+Speed varies between series of runs on that machine, so the rows are compared with each other
+only. With four pictures per process the highest peaks were 25.8, 31.6, 26.1 and 48.9 GB for the
+four text-to-image rows at 16, 4, 9 and 4 steps (medians 24.7, 31.5, 25.5 and 48.7 GB), and 21.9,
+28.1 and 49.5 GB for the edits (medians 21.7, 28.0 and 49.3 GB). With
+`--low-ram` the FLUX.3 Klein 8-bit package peaks at 8.1 GB; no other model was run with it.
+
+Files under `docs/assets/flux3/comparison/`: `prompts/` (T01.txt to T15.txt without T13,
+E1.flux3.txt to E6.flux3.txt, E1.instr.txt to E6.instr.txt, S1.txt to S3.txt), `sources/` (S1.png,
+S2.png, S3.png), `rubric.json` (required elements, text, counts, hard faults, changed rectangles,
+the rule's constants), `scores.csv` (296 pictures, both judges) and `scores-steps.csv` (the 168
+pictures of the step counts, both judges, with ranks). Commands: `mlxgen generate
+--model <package> <row arguments> --prompt-file "$SUITE/prompts/$p.txt" --width 1024 --height 1024
+--seed 101 202 303 404 --metadata --output "compare/<model>/$p.s{seed}.png"`, with row arguments
+`--steps 16`, `--steps 4 --guidance 1`, `--steps 9` and `--steps 4 --guidance 1 --lora-paths
+<2512 Lightning> --lora-scales 1`; edits pass `--image .../S1.png --i2i-mode edit` (S2 for E5) or
+`--images .../S1.png .../S3.png --i2i-mode multi-reference` (E6) and no size.
+
+Limits: two prompts per dimension and four non-independent seeds per prompt; the rule compares
+FLUX.3 Klein with each model, not the others with each other; two vision-language judges; the
+other models are compared with FLUX.3 Klein at 16 steps, and its 8-step and 4-step settings with
+its 16 steps only; the Qwen Image 2512 + Lightning pairing at `1024x1024` is not validated
+in this repository; 28 of the 56 FLUX.3 Klein text-to-image pictures (T01, T02, T03, T04, T06, T07,
+T15) come from an 8-bit package with the autoencoder's attention projections also at 8 bits (the
+published package keeps them at bfloat16; for 16 of them its picture has a PSNR of 44.99 dB or
+more against the scored one, median 49.0 dB, and 12 are not measured); one machine, times from one series of three
+rounds; six edit tasks on two scenes. Not part of the comparison: short captions, non-square sizes,
+edits at 8 or 4 steps, the base checkpoint, and FLUX.2 Klein 4B, ERNIE Image Turbo, Bonsai Image
+and FIBO.
 
 ---
 

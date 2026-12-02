@@ -51,6 +51,7 @@ nav:
       - Generation Previews: previews.md
       - FLUX.3 Image Klein: flux3.md
       - FLUX.3 Image Klein Quantization: flux3-quantization.md
+      - FLUX.3 Image Klein Comparison: flux3-comparison.md
       - Image Edit Modes: image-edit-modes.md
       - Edit Capabilities: edit-capabilities.md
       - Masked Editing: masked-editing.md

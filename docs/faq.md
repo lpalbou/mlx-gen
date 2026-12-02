@@ -261,6 +261,48 @@ the caption yourself or with a language model of your choice, and pass it with `
 For edits, describe the whole result and name the references `<ref_image_0>`, `<ref_image_1>`, ...
 Layout boxes are part of the caption text. See [Prompting](flux3.md#prompting).
 
+## Why Does My FLUX.3 Edit Return Almost The Same Picture?
+
+This happens when the edit runs with the seed that generated its reference. With the same seed and size, the
+edit starts from the same noise and stays close to the picture it was given: a snow-scene edit of a
+`1024x1024` picture made at seed 42 differs from it by 13.8 of 255 at seed 42 (mean absolute
+difference per pixel) and by 49.4 at seed 7. Give the edit another seed, and when you chain edits give each step its own; a run without
+`--seed` takes a new time-based seed. A photograph, or a picture from another model, is not
+affected. See the pictures in
+[Editing With Reference Images](flux3.md#editing-with-reference-images).
+
+## How Does FLUX.3 Image Klein Compare With FLUX.2 Klein, Z-Image And Qwen Image?
+
+On a suite of 14 prompts and 6 edit tasks at four seeds, the models make pictures of comparable
+quality. FLUX.3 Image Klein (8-bit package, 16 steps) was compared with FLUX.2 Klein 9B (4 steps),
+Z-Image Turbo (9 steps) and Qwen Image 2512 with its Lightning adapter (4 steps), and for edits
+with FLUX.2 Klein 9B and Qwen Image Edit 2511 with its Lightning adapter, each from its 8-bit
+package. Under a rule fixed in advance, it is better than FLUX.2 Klein 9B at counting (0.97 against
+0.76), two more differences pass narrowly (text rendering against FLUX.2 Klein 9B, dense and
+unusual scenes against Z-Image Turbo), no dimension is worse, and there is no clear difference
+elsewhere.
+
+One `1024x1024` picture, model load included, took 57 s with FLUX.3 Image Klein at 16 steps, 30 s
+at 8 steps and 18 s at 4, against 28 s with FLUX.2 Klein 9B, 58 s with Z-Image Turbo and 50 s with
+Qwen Image 2512 + Lightning, in one series of runs. Peak memory was 23 to 24 GB for FLUX.3 Image
+Klein, 30.3 GB for FLUX.2 Klein 9B, 24.2 GB for Z-Image Turbo and 47.0 GB for Qwen Image 2512 +
+Lightning. The Qwen Image 2512 row uses its Lightning adapter at `1024x1024`, a pairing this
+repository has not validated.
+
+See [FLUX.3 Image Klein Comparison](flux3-comparison.md), and its
+[Compare On Your Own Machine](flux3-comparison.md#compare-on-your-own-machine) section to run the
+comparison on your own prompts.
+
+## How Many Steps Should I Use With FLUX.3 Image Klein?
+
+16, the default, or 8 when time matters. The distilled checkpoint is the model's few-step version,
+trained for 4 to 16 steps. Scored against 16 steps on 14 prompts at four seeds, `--steps 8` scores
+close to 16 on every dimension; the largest gap is on exact counts of objects (0.88 against 0.96),
+under the threshold of the comparison's rule. A `1024x1024` picture takes 30 s instead of 57 s. `--steps 4` takes 18 s and is a draft
+setting: lower on 11 of the 14 prompts, with about twice the artefacts. Peak memory is the same at
+every step count. The base checkpoint runs 50 steps with guidance. See
+[By Step Count](flux3-comparison.md#by-step-count).
+
 ## Can MLX-Gen Run FLUX.3 Video Or The Full FLUX.3 Image Model?
 
 No. FLUX.3 Video and FLUX.3 Image (full) are available through Black Forest Labs' API only, not as
