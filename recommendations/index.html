@@ -481,6 +481,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1078,6 +1106,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-between-image-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing Between Image Models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-published-as-memory-recommendations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1391,6 +1430,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-between-image-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing Between Image Models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-published-as-memory-recommendations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1438,6 +1488,7 @@ more memory than the example profile shown here.</p>
 <li><a href="../minimax-h3/">MiniMax-H3 video with audio</a> and its <a href="../minimax-h3-memory/">memory page</a></li>
 <li><a href="../bernini/">Bernini-R 1.3B</a></li>
 <li><a href="../flux3/">FLUX.3 Image Klein</a> and its <a href="../flux3-quantization/">quantization page</a></li>
+<li><a href="../flux3-comparison/">FLUX.3 Image Klein Comparison</a></li>
 </ul>
 <h2 id="recommended-by-memory-tier">Recommended By Memory Tier<a class="headerlink" href="#recommended-by-memory-tier" title="Permanent link">&para;</a></h2>
 <table>
@@ -1705,11 +1756,84 @@ more memory than the example profile shown here.</p>
   running at the ceiling.</li>
 <li><code>128+ GB</code> is where the current native TI2V-5B high-resolution benchmark belongs.</li>
 </ul>
+<h2 id="choosing-between-image-models">Choosing Between Image Models<a class="headerlink" href="#choosing-between-image-models" title="Permanent link">&para;</a></h2>
+<p>Memory decides what fits; it does not say which model to prefer for a task.
+<a href="../flux3-comparison/">FLUX.3 Image Klein Comparison</a> scores FLUX.3 Image Klein, FLUX.2 Klein 9B,
+Z-Image Turbo and Qwen Image 2512 with its Lightning adapter on the same 14 prompts, and FLUX.3
+Image Klein, FLUX.2 Klein 9B and Qwen Image Edit 2511 with its Lightning adapter on the same 6 edit
+tasks, each from its 8-bit package. The models make pictures of comparable quality on that suite.
+Under the page's rule, FLUX.3 Image Klein is better than FLUX.2 Klein 9B at counting, two more
+differences pass at the limit of the rule, and there is no clear difference elsewhere. FLUX.3
+Image Klein at 8 steps takes about as long as FLUX.2 Klein 9B at 4 steps and shows no clear
+difference from its own 16 steps. Use the tiers above to see what fits, then the comparison to
+choose among the models that fit.</p>
+<p>Peak memory in the comparison runs (default mode, one process generating four pictures, peak
+physical footprint, GB of 10^9 bytes; the highest of the 14 processes of a text-to-image row or of
+the 6 processes of an edit row):</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Model</th>
+<th>Profile</th>
+<th style="text-align: right;">Peak memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T2I</td>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td><code>1024x1024</code>, <code>16</code> steps</td>
+<td style="text-align: right;"><code>25.8 GB</code></td>
+</tr>
+<tr>
+<td>T2I</td>
+<td><code>AbstractFramework/flux.2-klein-9b-8bit</code></td>
+<td><code>1024x1024</code>, <code>4</code> steps</td>
+<td style="text-align: right;"><code>31.6 GB</code></td>
+</tr>
+<tr>
+<td>T2I</td>
+<td><code>AbstractFramework/z-image-turbo-8bit</code></td>
+<td><code>1024x1024</code>, <code>9</code> steps</td>
+<td style="text-align: right;"><code>26.1 GB</code></td>
+</tr>
+<tr>
+<td>T2I</td>
+<td><code>AbstractFramework/qwen-image-2512-8bit</code> with the 2512 Lightning adapter</td>
+<td><code>1024x1024</code>, <code>4</code> steps (a pairing not validated in this repository at this size)</td>
+<td style="text-align: right;"><code>48.9 GB</code></td>
+</tr>
+<tr>
+<td>Edit/reference I2I</td>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td>one <code>768x512</code> source, <code>16</code> steps</td>
+<td style="text-align: right;"><code>21.9 GB</code></td>
+</tr>
+<tr>
+<td>Edit/reference I2I</td>
+<td><code>AbstractFramework/flux.2-klein-9b-8bit</code></td>
+<td>one <code>768x512</code> source, <code>4</code> steps</td>
+<td style="text-align: right;"><code>28.1 GB</code></td>
+</tr>
+<tr>
+<td>Edit/reference I2I</td>
+<td><code>AbstractFramework/qwen-image-edit-2511-8bit</code> with the 2511 Edit Lightning adapter</td>
+<td>one <code>768x512</code> source, output <code>1248x832</code>, <code>4</code> steps</td>
+<td style="text-align: right;"><code>49.5 GB</code></td>
+</tr>
+</tbody>
+</table>
+<p>These profiles are larger than the ones the tiers rest on for Z-Image Turbo (<code>768x432</code>) and Qwen
+Image 2512 (<code>768x336</code>, without the adapter), which are peak RSS figures. At <code>1024x1024</code> in default
+mode, plan for the figures of this table.</p>
 <h2 id="not-yet-published-as-memory-recommendations">Not Yet Published As Memory Recommendations<a class="headerlink" href="#not-yet-published-as-memory-recommendations" title="Permanent link">&para;</a></h2>
 <p>MLX-Gen has additional validated quality surfaces that are not promoted here because the current
 docs do not yet include a strong enough route-specific memory benchmark for a conservative public
 recommendation. That includes <code>FLUX.2 Klein 9B</code>, <code>Qwen</code> q4 edit packages, and broader <code>Z-Image</code>
-q4/q8 route combinations outside the measured rows above.</p>
+q4/q8 route combinations outside the measured rows above. FLUX.2 Klein 9B's 8-bit package is
+measured in the comparison profile only (31.6 GB at <code>1024x1024</code>, 28.1 GB for an edit of a <code>768x512</code>
+source), with no smaller profile and no <code>--low-ram</code> run.</p>
 
 
 

@@ -1,0 +1,3912 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Generative image and video runtimes for Apple Silicon (MLX).">
+      
+      
+      
+        <link rel="canonical" href="https://www.lpalbou.info/mlx-gen/flux3-comparison/">
+      
+      
+        <link rel="prev" href="../flux3-quantization/">
+      
+      
+        <link rel="next" href="../image-edit-modes/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>FLUX.3 Image Klein Comparison - MLX-Gen</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#flux3-image-klein-comparison" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MLX-Gen" class="md-header__button md-logo" aria-label="MLX-Gen" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MLX-Gen
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              FLUX.3 Image Klein Comparison
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/lpalbou/mlx-gen" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lpalbou/mlx-gen
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MLX-Gen" class="md-nav__button md-logo" aria-label="MLX-Gen" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    MLX-Gen
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/lpalbou/mlx-gen" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lpalbou/mlx-gen
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../documentation-index/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation Index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../previews/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation Previews
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-compared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Is Compared
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-verdict-is-reached" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How A Verdict Is Reached
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-verdict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Verdict
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By Verdict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#counting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#text-rendering-at-the-limit-of-the-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text Rendering At The Limit Of The Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dense-and-unusual-scenes-at-the-limit-of-the-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dense And Unusual Scenes At The Limit Of The Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#single-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Single Prompts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-dimension" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Dimension
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Prompt
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By Prompt">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t01-composition-three-objects-in-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T01 Composition: Three Objects In Order
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t05-composition-five-spatial-relations-around-a-chair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T05 Composition: Five Spatial Relations Around A Chair
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t02-text-rendering-two-short-texts-on-a-storefront" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T02 Text Rendering: Two Short Texts On A Storefront
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t03-text-rendering-a-three-line-chalkboard-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T03 Text Rendering: A Three-Line Chalkboard Menu
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t04-counting-five-cones-two-pigeons-one-bicycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T04 Counting: Five Cones, Two Pigeons, One Bicycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t14-counting-four-pots-three-apples-two-mugs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T14 Counting: Four Pots, Three Apples, Two Mugs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t06-realism-and-anatomy-a-beekeeper-portrait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T06 Realism And Anatomy: A Beekeeper Portrait
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t10-realism-and-anatomy-a-potters-hands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T10 Realism And Anatomy: A Potter's Hands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t07-fine-detail-a-pocket-watch-dial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T07 Fine Detail: A Pocket-Watch Dial
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t15-fine-detail-a-dragonflys-wings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T15 Fine Detail: A Dragonfly's Wings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t08-illustration-style-watercolour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T08 Illustration Style: Watercolour
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t09-illustration-style-isometric-pixel-art" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T09 Illustration Style: Isometric Pixel Art
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t11-dense-and-unusual-scenes-a-night-market-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T11 Dense And Unusual Scenes: A Night-Market Lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t12-dense-and-unusual-scenes-an-octopus-librarian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T12 Dense And Unusual Scenes: An Octopus Librarian
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-edit-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Edit Task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By Edit Task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#e1-recolour-one-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E1 Recolour One Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e2-add-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2 Add An Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e3-remove-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E3 Remove An Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e4-restyle-the-whole-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E4 Restyle The Whole Picture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e5-replace-the-text-on-a-sign" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E5 Replace The Text On A Sign
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e6-compose-two-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E6 Compose Two References
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-step-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Step Count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compare-on-your-own-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compare On Your Own Machine
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Compare On Your Own Machine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-ships" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Ships
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#download" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#your-own-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your Own Prompts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Score
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-verdict-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What A Verdict Needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-shipped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not Shipped
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../image-edit-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image Edit Modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../edit-capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Edit Capabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../masked-editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masked Editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qwen-localized-editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qwen Localized Editing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qwen-route-matrix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qwen Route Matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reframe-outpaint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reframe & Outpaint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wan-video/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wan Video
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wan-text-encoder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wan Prompt Encoding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimax-h3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniMax-H3 Video With Audio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../minimax-h3-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MiniMax-H3 memory, speed and quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upscaling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image & Video Upscaling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../seedvr2-video-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SeedVR2 Video Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bernini/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bernini-R 1.3B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quantization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quantization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../huggingface-publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HuggingFace Publishing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recommendations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recommendations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-compared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Is Compared
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-verdict-is-reached" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How A Verdict Is Reached
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-verdict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Verdict
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By Verdict">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#counting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Counting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#text-rendering-at-the-limit-of-the-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text Rendering At The Limit Of The Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dense-and-unusual-scenes-at-the-limit-of-the-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dense And Unusual Scenes At The Limit Of The Rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#single-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Single Prompts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-dimension" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Dimension
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Prompt
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By Prompt">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#t01-composition-three-objects-in-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T01 Composition: Three Objects In Order
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t05-composition-five-spatial-relations-around-a-chair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T05 Composition: Five Spatial Relations Around A Chair
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t02-text-rendering-two-short-texts-on-a-storefront" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T02 Text Rendering: Two Short Texts On A Storefront
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t03-text-rendering-a-three-line-chalkboard-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T03 Text Rendering: A Three-Line Chalkboard Menu
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t04-counting-five-cones-two-pigeons-one-bicycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T04 Counting: Five Cones, Two Pigeons, One Bicycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t14-counting-four-pots-three-apples-two-mugs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T14 Counting: Four Pots, Three Apples, Two Mugs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t06-realism-and-anatomy-a-beekeeper-portrait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T06 Realism And Anatomy: A Beekeeper Portrait
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t10-realism-and-anatomy-a-potters-hands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T10 Realism And Anatomy: A Potter's Hands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t07-fine-detail-a-pocket-watch-dial" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T07 Fine Detail: A Pocket-Watch Dial
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t15-fine-detail-a-dragonflys-wings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T15 Fine Detail: A Dragonfly's Wings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t08-illustration-style-watercolour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T08 Illustration Style: Watercolour
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t09-illustration-style-isometric-pixel-art" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T09 Illustration Style: Isometric Pixel Art
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t11-dense-and-unusual-scenes-a-night-market-lane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T11 Dense And Unusual Scenes: A Night-Market Lane
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#t12-dense-and-unusual-scenes-an-octopus-librarian" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T12 Dense And Unusual Scenes: An Octopus Librarian
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-edit-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Edit Task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="By Edit Task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#e1-recolour-one-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E1 Recolour One Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e2-add-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E2 Add An Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e3-remove-an-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E3 Remove An Object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e4-restyle-the-whole-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E4 Restyle The Whole Picture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e5-replace-the-text-on-a-sign" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E5 Replace The Text On A Sign
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e6-compose-two-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E6 Compose Two References
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-step-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Step Count
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#by-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By Cost
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compare-on-your-own-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compare On Your Own Machine
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Compare On Your Own Machine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-ships" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Ships
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#download" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#your-own-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your Own Prompts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Score
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-verdict-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What A Verdict Needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-shipped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not Shipped
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="flux3-image-klein-comparison">FLUX.3 Image Klein Comparison<a class="headerlink" href="#flux3-image-klein-comparison" title="Permanent link">&para;</a></h1>
+<p>This page compares FLUX.3 Image Klein with three other text-to-image models that MLX-Gen runs:
+FLUX.2 Klein 9B, Z-Image Turbo and Qwen Image 2512 with its Lightning adapter. For edits it compares
+FLUX.3 Image Klein with FLUX.2 Klein 9B and with Qwen Image Edit 2511 and its Lightning adapter. Each
+model runs from its 8-bit package: the other models at their 4-step or 9-step setting, FLUX.3 Image
+Klein at its default of 16 steps, and also at 8 and 4 steps against itself. The page gives the
+verdicts of a rule fixed in advance, the scores by dimension, by prompt, by edit task and by step
+count with the pictures side by side, the time and peak memory of the runs, and the captions, edit
+sources, required elements and per-picture scores you need to run the comparison again or to apply
+its method to your own prompts.
+For commands and prompting see <a href="../flux3/">FLUX.3 Image Klein</a>; for what each package stores see
+<a href="../flux3-quantization/">FLUX.3 Image Klein Quantization</a>; for picks by memory see
+<a href="../recommendations/">Model recommendations</a>; for the Lightning adapters see <a href="../lora/">LoRA</a>.</p>
+<p>Every run uses mlx-gen 0.41.0 and MLX 0.32.5 on an Apple M5 Max with 128 GB of unified memory.
+Text-to-image pictures are <code>1024x1024</code>, and the edit sources are <code>768x512</code>. Every prompt and every
+edit task runs at seeds 101, 202, 303 and 404. Sizes are in GB (10^9 bytes).</p>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<p>On this suite the four models make pictures of comparable quality: most prompts come out right from
+each of them, and the measured differences are narrow. The choice between them rests as much on
+time and memory as on the scores.</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th style="text-align: right;">Steps</th>
+<th style="text-align: right;">Time for one picture</th>
+<th style="text-align: right;">Peak memory</th>
+<th>What the scores say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FLUX.3 Klein</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">57 s</td>
+<td style="text-align: right;">23.1 GB</td>
+<td>the setting every row below is compared with</td>
+</tr>
+<tr>
+<td>FLUX.3 Klein</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">30 s</td>
+<td style="text-align: right;">23.7 GB</td>
+<td>no difference from 16 steps passes the rule on any dimension; the largest gap is on counting (0.88 against 0.96)</td>
+</tr>
+<tr>
+<td>FLUX.3 Klein</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">18 s</td>
+<td style="text-align: right;">23.6 GB</td>
+<td>a draft setting: lower than 16 steps on 11 of the 14 prompts, with about twice the artefacts</td>
+</tr>
+<tr>
+<td>FLUX.2 Klein 9B</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">28 s</td>
+<td style="text-align: right;">30.3 GB</td>
+<td>FLUX.3 Klein at 16 steps is better at counting, and at text rendering at the limit of the rule; no clear difference on the five other dimensions and on editing</td>
+</tr>
+<tr>
+<td>Z-Image Turbo</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">58 s</td>
+<td style="text-align: right;">24.2 GB</td>
+<td>FLUX.3 Klein at 16 steps is better at dense and unusual scenes, at the limit of the rule; no clear difference on the six other dimensions</td>
+</tr>
+<tr>
+<td>Qwen Image 2512 + Lightning</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">50 s</td>
+<td style="text-align: right;">47.0 GB</td>
+<td>no clear difference from FLUX.3 Klein at 16 steps on any dimension</td>
+</tr>
+</tbody>
+</table>
+<p>Time and peak memory are for one <code>1024x1024</code> picture generated in its own process, model load
+included: the median of three runs made in one series (see <a href="#by-cost">By Cost</a>). Times on this
+machine change from one series of runs to another, so compare the rows with each other.</p>
+<ul>
+<li>
+<p><strong>Choosing.</strong> Start from the memory and time columns. The scores separate the models only on
+  counting (against FLUX.2 Klein 9B) and, narrowly, on text rendering (against FLUX.2 Klein 9B)
+  and on dense and unusual scenes (against Z-Image Turbo).</p>
+</li>
+<li>
+<p><strong>Quality.</strong> A difference counts as a verdict only when it passes a rule fixed in advance (see
+  <a href="#how-a-verdict-is-reached">How A Verdict Is Reached</a>). Under it, FLUX.3 Klein at 16 steps is
+  better than FLUX.2 Klein 9B at counting (mean score 0.97 against 0.76, on a scale of 0 to 1).
+  Two more differences pass narrowly, "at the limit of the rule" on this page (with one pair of
+  pictures fewer in favour they would not pass): text rendering against FLUX.2 Klein 9B, and dense
+  and unusual scenes against Z-Image Turbo. Every other comparison shows no clear difference, including editing against
+  FLUX.2 Klein 9B and against Qwen Image Edit 2511 + Lightning.</p>
+</li>
+<li><strong>Where FLUX.3 Klein is lower.</strong> No dimension meets the rule for "worse". Single prompts, which
+  the rule does not test, go both ways (against FLUX.2 Klein 9B it is higher on 6 and lower on 6).
+  It is lower by more than 0.10 on two: the whole-picture restyle edit E4 (0.81 against 1.00 and
+  1.00) and the watch dial T07 against FLUX.2 Klein 9B (0.66 against 0.78).</li>
+<li><strong>Steps.</strong> <code>--steps 8</code> nearly halves the time of a FLUX.3 Klein picture, and no difference from
+  16 steps passes the rule. Keep 16, the default, when a caption asks for exact counts of objects,
+  and use 4 steps for drafts (see <a href="#by-step-count">By Step Count</a>).</li>
+<li><strong>Time.</strong> At 8 steps a FLUX.3 Klein picture takes about as long as a FLUX.2 Klein 9B picture at
+  4 steps (30 s against 28 s). At 16 steps it takes about as long as a Z-Image Turbo picture at 9
+  steps (57 s against 58 s).</li>
+<li><strong>Memory.</strong> FLUX.3 Klein peaks at 23 to 24 GB at every step count, level with Z-Image Turbo,
+  against 30.3 GB for FLUX.2 Klein 9B and 47.0 GB for Qwen Image 2512 + Lightning. With
+  <code>--low-ram</code> its 8-bit package peaks at 8.1 GB for a <code>1024x1024</code> picture (see
+  <a href="../flux3-quantization/#memory-and-speed">FLUX.3 Image Klein Quantization</a>).</li>
+<li><strong>Limits.</strong> Two prompts stand for each dimension, at four seeds each. The 8-step and 4-step rows
+  come from a second scoring of FLUX.3 Klein alone: its 16-step figures differ slightly between
+  the two sets (counting 0.96 there, 0.97 against the other models), and those rows are compared
+  with 16 steps only, not with the other models. The Qwen Image 2512
+  row pairs the model with its Lightning 4-step adapter at <code>1024x1024</code>, a pairing this repository
+  has not validated (see <a href="#limits">Limits</a>).</li>
+</ul>
+<p>Ways to compare:</p>
+<ul>
+<li><a href="#by-verdict">By verdict</a>: what the rule concludes for each dimension and each model.</li>
+<li><a href="#by-dimension">By dimension</a>: the mean score of each model on each dimension, and side measures.</li>
+<li><a href="#by-prompt">By prompt</a>: each prompt's scores and its pictures side by side.</li>
+<li><a href="#by-edit-task">By edit task</a>: each edit's scores, the area it keeps, and its pictures.</li>
+<li><a href="#by-step-count">By step count</a>: FLUX.3 Klein at 16, 8 and 4 steps, scored together.</li>
+<li><a href="#by-cost">By cost</a>: the time for one picture and peak memory.</li>
+<li><a href="#compare-on-your-own-machine">On your own machine</a>: the files, the commands and the scoring
+  method, for these prompts or your own.</li>
+</ul>
+<h2 id="what-is-compared">What Is Compared<a class="headerlink" href="#what-is-compared" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Name on this page</th>
+<th>Package</th>
+<th>Adapter</th>
+<th style="text-align: right;">Steps</th>
+<th>Guidance</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FLUX.3 Klein</td>
+<td><code>AbstractFramework/flux-3-image-klein-8bit</code></td>
+<td>none</td>
+<td style="text-align: right;">16</td>
+<td>none</td>
+<td>text-to-image, edits</td>
+</tr>
+<tr>
+<td>FLUX.2 Klein 9B</td>
+<td><code>AbstractFramework/flux.2-klein-9b-8bit</code></td>
+<td>none</td>
+<td style="text-align: right;">4</td>
+<td>1</td>
+<td>text-to-image, edits</td>
+</tr>
+<tr>
+<td>Z-Image Turbo</td>
+<td><code>AbstractFramework/z-image-turbo-8bit</code></td>
+<td>none</td>
+<td style="text-align: right;">9</td>
+<td>none</td>
+<td>text-to-image</td>
+</tr>
+<tr>
+<td>Qwen Image 2512 + Lightning</td>
+<td><code>AbstractFramework/qwen-image-2512-8bit</code></td>
+<td><code>lightx2v/Qwen-Image-2512-Lightning:Qwen-Image-2512-Lightning-4steps-V1.0-bf16.safetensors</code>, scale 1</td>
+<td style="text-align: right;">4</td>
+<td>1</td>
+<td>text-to-image</td>
+</tr>
+<tr>
+<td>Qwen Image Edit 2511 + Lightning</td>
+<td><code>AbstractFramework/qwen-image-edit-2511-8bit</code></td>
+<td><code>lightx2v/Qwen-Image-Edit-2511-Lightning:Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors</code>, scale 1</td>
+<td style="text-align: right;">4</td>
+<td>1</td>
+<td>edits</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>FLUX.2 Klein 9B, Z-Image Turbo and the two Qwen rows run at their 4-step or 9-step setting.
+  FLUX.3 Klein runs at 16 steps, its default and the top of the distilled checkpoint's range of 4
+  to 16; <a href="#by-step-count">By Step Count</a> scores it at 8 and 4 steps as well.</li>
+<li>The Qwen Image 2512 row pairs the model with its Lightning 4-step adapter at <code>1024x1024</code>, a
+  pairing this repository has not validated (the model's native square is <code>1328x1328</code>). Its
+  whole-picture and artefact figures describe that configuration.</li>
+<li>Every model receives the same full scene caption. For edits, FLUX.3 Klein receives a caption that
+  describes the whole result and names the references <code>&lt;ref_image_0&gt;</code> and <code>&lt;ref_image_1&gt;</code>; the two
+  other models receive an instruction.</li>
+<li>The edit sources come from Z-Image Turbo 8-bit at 9 steps and <code>768x512</code> (S1 and S3 at seed 101,
+  S2 at seed 202). Z-Image Turbo is not in the edit comparison.</li>
+<li>No edit command passes a size: FLUX.3 Klein and FLUX.2 Klein 9B return <code>768x512</code>, and Qwen Image
+  Edit 2511 returns <code>1248x832</code>.</li>
+</ul>
+<p>The suite: seven dimensions of two prompts each, and six edit tasks. Each prompt links to its
+caption file.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Prompts</th>
+<th>What they ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composition</td>
+<td><a href="../assets/flux3/comparison/prompts/T01.txt">T01</a>, <a href="../assets/flux3/comparison/prompts/T05.txt">T05</a></td>
+<td>three objects in a left-to-right order; five spatial relations around a chair</td>
+</tr>
+<tr>
+<td>text rendering</td>
+<td><a href="../assets/flux3/comparison/prompts/T02.txt">T02</a>, <a href="../assets/flux3/comparison/prompts/T03.txt">T03</a></td>
+<td>two short texts on a storefront; a three-line chalkboard menu with prices</td>
+</tr>
+<tr>
+<td>counting</td>
+<td><a href="../assets/flux3/comparison/prompts/T04.txt">T04</a>, <a href="../assets/flux3/comparison/prompts/T14.txt">T14</a></td>
+<td>five cones, two pigeons, one bicycle; four pots, three apples, two mugs</td>
+</tr>
+<tr>
+<td>realism and anatomy</td>
+<td><a href="../assets/flux3/comparison/prompts/T06.txt">T06</a>, <a href="../assets/flux3/comparison/prompts/T10.txt">T10</a></td>
+<td>a beekeeper portrait; a potter's hands</td>
+</tr>
+<tr>
+<td>fine detail</td>
+<td><a href="../assets/flux3/comparison/prompts/T07.txt">T07</a>, <a href="../assets/flux3/comparison/prompts/T15.txt">T15</a></td>
+<td>a pocket-watch dial; a dragonfly's wings</td>
+</tr>
+<tr>
+<td>illustration style</td>
+<td><a href="../assets/flux3/comparison/prompts/T08.txt">T08</a>, <a href="../assets/flux3/comparison/prompts/T09.txt">T09</a></td>
+<td>a watercolour; isometric pixel art</td>
+</tr>
+<tr>
+<td>dense and unusual scenes</td>
+<td><a href="../assets/flux3/comparison/prompts/T11.txt">T11</a>, <a href="../assets/flux3/comparison/prompts/T12.txt">T12</a></td>
+<td>a night-market lane with nine required elements; an octopus librarian</td>
+</tr>
+<tr>
+<td>editing</td>
+<td><a href="#by-edit-task">E1 to E6</a></td>
+<td>recolour, add, remove, restyle the whole picture, replace a sign's text, compose two references</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-a-verdict-is-reached">How A Verdict Is Reached<a class="headerlink" href="#how-a-verdict-is-reached" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    suite["14 captions and 6 edit tasks&lt;br/&gt;each with its list of required elements"]
+    runs["Each model at the setting of the table above&lt;br/&gt;seeds 101, 202, 303 and 404"]
+    pics["224 text-to-image pictures&lt;br/&gt;and 72 edits"]
+    blind["Unlabelled, re-encoded copies&lt;br/&gt;in one order per judge"]
+    j1["Judge 1&lt;br/&gt;1, 0.5 or 0 per required element"]
+    j2["Judge 2&lt;br/&gt;1, 0.5 or 0 per required element"]
+    score["Picture score: mean of its elements&lt;br/&gt;then mean of the two judges"]
+    pairs["Pairs of the same prompt and seed&lt;br/&gt;FLUX.3 Klein minus the other model"]
+    enough{"At least 8 pairs&lt;br/&gt;in the dimension?"}
+    margin{"Mean margin of 0.10 or more&lt;br/&gt;in one direction?"}
+    sign{"Sign test p of 0.10 or less&lt;br/&gt;with more pairs in that direction?"}
+    judges{"Both judges&lt;br/&gt;in that direction?"}
+    none["not enough data"]
+    level["no clear difference"]
+    verdict["better&lt;br/&gt;or worse by the mirror rule"]
+    suite --&gt; runs --&gt; pics --&gt; blind
+    blind --&gt; j1 --&gt; score
+    blind --&gt; j2 --&gt; score
+    score --&gt; pairs --&gt; enough
+    enough -- "no" --&gt; none
+    enough -- "yes" --&gt; margin
+    margin -- "no" --&gt; level
+    margin -- "yes" --&gt; sign
+    sign -- "no" --&gt; level
+    sign -- "yes" --&gt; judges
+    judges -- "no" --&gt; level
+    judges -- "yes" --&gt; verdict</code></pre>
+<p><strong>Scoring.</strong> Each prompt and each edit task has a written list of required elements (see
+<a href="../assets/flux3/comparison/rubric.json">rubric.json</a>). A required element scores 1 when it is clearly
+satisfied, 0.5 when it is partly satisfied (present with a wrong attribute or position, or a count
+off by one) and 0 when it is absent or wrong. Requested text is transcribed character by character
+and scored as 1 minus the edit distance between the transcription and the requested string,
+divided by the length of the requested string; it is also read by OCR. A picture's score is the
+mean of its element scores and text accuracies, from 0 to 1.</p>
+<p><strong>Judges.</strong> Two independent judges, both vision-language models, score every picture. Each judge
+scores unlabelled, re-encoded copies of the pictures, in an order of its own, against the written
+list, with no access to which model made a picture.</p>
+<p><strong>The rule.</strong> A verdict compares FLUX.3 Klein with one model on one dimension. Each prompt and seed
+gives one pair: FLUX.3 Klein's picture score minus the other model's, with each picture score the
+mean of the two judges. FLUX.3 Klein is "better" when all four conditions hold:</p>
+<ol>
+<li>there are at least 8 pairs;</li>
+<li>the mean margin is 0.10 or more;</li>
+<li>an exact two-sided sign test over the pairs that are not tied gives p of 0.10 or less, with more
+   pairs in favour than against; a pair is tied when its two scores differ by less than 0.05, and
+   a difference of exactly 0.05 is not a tie;</li>
+<li>both judges, taken separately, give a positive mean margin.</li>
+</ol>
+<p>The mirror rule gives "worse". Fewer than 8 pairs gives "not enough data", and everything else is
+"no clear difference". The rule was fixed before any picture was scored.</p>
+<p>A verdict is "at the limit of the rule" when it passes with the fewest pairs that can pass: 5 in
+favour, none against and 3 tied. With one pair fewer in favour, the sign test gives p = 0.125 and
+the result is "no clear difference".</p>
+<p><strong>Agreement between the judges.</strong> They give the same score to 87% of the required elements
+(Cohen's kappa 0.53). Where at least one of them marks a defect, they agree on 39% of the elements.
+Their picture scores correlate at 0.78 (0.64 on edits).</p>
+<p><strong>Side measures.</strong> The whole-picture score is a 0 to 2 score of the picture as a whole: realism for
+T06, T07 and T10, adherence to the medium for T08 and T09, overall coherence for the other prompts
+(higher is better). Artefact points are the sum of four scales from 0 to 2: anatomy, geometry,
+texture, and seams or banding (lower is better). A hard fault is a failure named in advance for 7
+of the 14 prompts (T01, T02, T03, T05, T06, T08 and T10), counted when at least one judge marks it.</p>
+<p><strong>Kept area for edits.</strong> For every edit but the whole-picture restyle, a rectangle around the
+region the edit should change is fixed on the source before any result is seen. The kept area is
+everything outside that rectangle and a 16-pixel band around it. The change in the kept area says
+how much the part the edit should leave alone moved: the mean absolute difference from the source,
+on the 0 to 255 scale and averaged over the three colour channels (lower is better). A result of
+another size is resampled once to the source size with a Lanczos filter.</p>
+<h2 id="by-verdict">By Verdict<a class="headerlink" href="#by-verdict" title="Permanent link">&para;</a></h2>
+<p>A verdict compares FLUX.3 Klein with one model on one dimension, over 8 pairs (24 for editing).
+Each cell gives the verdict, then the number of pairs where FLUX.3 Klein scores higher, lower,
+and tied. Select a sheet to open it at
+full size.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Against FLUX.2 Klein 9B</th>
+<th>Against Z-Image Turbo</th>
+<th>Against Qwen Image 2512 + Lightning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composition</td>
+<td>no clear difference (0, 1, 7)</td>
+<td>no clear difference (1, 0, 7)</td>
+<td>no clear difference (0, 0, 8)</td>
+</tr>
+<tr>
+<td>text rendering</td>
+<td>better, at the limit of the rule (5, 0, 3)</td>
+<td>no clear difference (4, 0, 4)</td>
+<td>no clear difference (1, 0, 7)</td>
+</tr>
+<tr>
+<td>counting</td>
+<td>better (8, 0, 0)</td>
+<td>no clear difference (5, 1, 2)</td>
+<td>no clear difference (6, 1, 1)</td>
+</tr>
+<tr>
+<td>realism and anatomy</td>
+<td>no clear difference (4, 2, 2)</td>
+<td>no clear difference (5, 2, 1)</td>
+<td>no clear difference (3, 3, 2)</td>
+</tr>
+<tr>
+<td>fine detail</td>
+<td>no clear difference (0, 3, 5)</td>
+<td>no clear difference (4, 1, 3)</td>
+<td>no clear difference (0, 1, 7)</td>
+</tr>
+<tr>
+<td>illustration style</td>
+<td>no clear difference (4, 1, 3)</td>
+<td>no clear difference (3, 2, 3)</td>
+<td>no clear difference (4, 3, 1)</td>
+</tr>
+<tr>
+<td>dense and unusual scenes</td>
+<td>no clear difference (0, 2, 6)</td>
+<td>better, at the limit of the rule (5, 0, 3)</td>
+<td>no clear difference (4, 2, 2)</td>
+</tr>
+<tr>
+<td>editing</td>
+<td>no clear difference (9, 6, 9)</td>
+<td>no edit row</td>
+<td>against Qwen Image Edit 2511 + Lightning: no clear difference (5, 7, 12)</td>
+</tr>
+</tbody>
+</table>
+<p>FLUX.2 Klein 9B and Qwen Image Edit 2511 + Lightning are compared on editing. Z-Image Turbo and Qwen
+Image 2512 have no row in the edit comparison. The Qwen Image 2512 column describes the Lightning
+pairing at <code>1024x1024</code>, which this repository has not validated.</p>
+<h3 id="counting">Counting<a class="headerlink" href="#counting" title="Permanent link">&para;</a></h3>
+<p>FLUX.3 Klein is better than FLUX.2 Klein 9B at counting: 0.97 against 0.76, a margin of +0.22, with
+8 of 8 pairs in favour (p = 0.008).</p>
+<p><a href="../assets/flux3/comparison/seeds-T04.jpg"><img alt="Traffic cones at four seeds from FLUX.3 Klein and FLUX.2 Klein 9B" src="../assets/flux3/comparison/seeds-T04.jpg" /></a></p>
+<p>T04 (five cones, two pigeons next to the third cone, one bicycle), seeds 101, 202, 303 and 404 from
+left to right. Top row: FLUX.3 Klein (16 steps). Bottom row: FLUX.2 Klein 9B (4 steps). Scores over
+the four seeds: 0.98 and 0.62.</p>
+<p><a href="../assets/flux3/comparison/seeds-T14.jpg"><img alt="Shelves of cactus pots at four seeds from FLUX.3 Klein and FLUX.2 Klein 9B" src="../assets/flux3/comparison/seeds-T14.jpg" /></a></p>
+<p>T14 (four pots, three apples, two mugs), seeds 101, 202, 303 and 404 from left to right. Top row:
+FLUX.3 Klein (16 steps). Bottom row: FLUX.2 Klein 9B (4 steps). Scores over the four seeds: 0.97
+and 0.89.</p>
+<h3 id="text-rendering-at-the-limit-of-the-rule">Text Rendering At The Limit Of The Rule<a class="headerlink" href="#text-rendering-at-the-limit-of-the-rule" title="Permanent link">&para;</a></h3>
+<p>FLUX.3 Klein is better than FLUX.2 Klein 9B at text rendering, at the limit of the rule: 0.99
+against 0.88, a margin of +0.11, with 5 pairs for, 0 against and 3 tied (p = 0.062). With one pair
+fewer in favour, the sign test gives p = 0.125 and the rule gives no verdict. Three of the five
+pairs in favour and about three quarters of the margin come from the three-line menu, T03 (0.99
+against 0.82): FLUX.2 Klein 9B drops a line or a price in 3 of its 4 pictures. The
+two other pairs come from T02 (1.00 against 0.94): both models write the two requested strings, and
+FLUX.2 Klein 9B adds a garbled second card at seed 202 and a malformed letter on the sign at seed
+404.</p>
+<p><a href="../assets/flux3/comparison/seeds-T03.jpg"><img alt="Chalkboard menus at four seeds from FLUX.3 Klein and FLUX.2 Klein 9B" src="../assets/flux3/comparison/seeds-T03.jpg" /></a></p>
+<p>T03 (a heading and three priced lines), seeds 101, 202, 303 and 404 from left to right. Top row:
+FLUX.3 Klein (16 steps). Bottom row: FLUX.2 Klein 9B (4 steps). Scores over the four seeds: 0.99
+and 0.82.</p>
+<h3 id="dense-and-unusual-scenes-at-the-limit-of-the-rule">Dense And Unusual Scenes At The Limit Of The Rule<a class="headerlink" href="#dense-and-unusual-scenes-at-the-limit-of-the-rule" title="Permanent link">&para;</a></h3>
+<p>FLUX.3 Klein is better than Z-Image Turbo at dense and unusual scenes, at the limit of the rule:
+0.83 against 0.72, a margin of 0.104 for a threshold of 0.10, with 5 pairs for, 0 against and 3
+tied (p = 0.062).</p>
+<p><a href="../assets/flux3/comparison/seeds-T12.jpg"><img alt="Octopus librarians at four seeds from FLUX.3 Klein and Z-Image Turbo" src="../assets/flux3/comparison/seeds-T12.jpg" /></a></p>
+<p>T12 (an octopus librarian), seeds 101, 202, 303 and 404 from left to right. Top row: FLUX.3 Klein
+(16 steps). Bottom row: Z-Image Turbo (9 steps). Of the dimension's two prompts, T12 has the larger
+gap (0.72 against 0.59; T11: 0.93 against 0.85). T11 is under
+<a href="#t11-dense-and-unusual-scenes-a-night-market-lane">By Prompt</a>.</p>
+<h3 id="single-prompts">Single Prompts<a class="headerlink" href="#single-prompts" title="Permanent link">&para;</a></h3>
+<p>The rule does not test single prompts, and they go both ways (see <a href="#by-prompt">By Prompt</a>).
+FLUX.3 Klein is lower by more than 0.10 on two of them:</p>
+<ul>
+<li>the whole-picture restyle edit E4, against both other edit models: 0.81 against 1.00 and 1.00,
+  on 3 of the 4 seeds, by both judges (see <a href="#e4-restyle-the-whole-picture">E4</a>);</li>
+<li>the watch dial T07, against FLUX.2 Klein 9B: 0.66 against 0.78, on 3 of the 4 seeds. The two
+  judges differ most on this prompt: 0.54 from judge 1 and 0.77 from judge 2 for FLUX.3 Klein's
+  pictures (see <a href="#t07-fine-detail-a-pocket-watch-dial">T07</a>).</li>
+</ul>
+<h3 id="editing">Editing<a class="headerlink" href="#editing" title="Permanent link">&para;</a></h3>
+<p>There is no clear difference on editing against FLUX.2 Klein 9B (0.94 against 0.95; 9 pairs for, 6
+against, 9 tied of 24) or against Qwen Image Edit 2511 + Lightning (0.94 against 0.98; 5 for, 7
+against, 12 tied).</p>
+<h2 id="by-dimension">By Dimension<a class="headerlink" href="#by-dimension" title="Permanent link">&para;</a></h2>
+<p>Mean picture score, 0 to 1 (higher is better):</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Prompts</th>
+<th style="text-align: right;">FLUX.3 Klein</th>
+<th style="text-align: right;">FLUX.2 Klein 9B</th>
+<th style="text-align: right;">Z-Image Turbo</th>
+<th style="text-align: right;">Qwen Image 2512 + Lightning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composition</td>
+<td>T01, T05</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td>text rendering</td>
+<td>T02, T03</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td>counting</td>
+<td>T04, T14</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">0.91</td>
+<td style="text-align: right;">0.90</td>
+</tr>
+<tr>
+<td>realism and anatomy</td>
+<td>T06, T10</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.86</td>
+</tr>
+<tr>
+<td>fine detail</td>
+<td>T07, T15</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">0.84</td>
+</tr>
+<tr>
+<td>illustration style</td>
+<td>T08, T09</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.92</td>
+</tr>
+<tr>
+<td>dense and unusual scenes</td>
+<td>T11, T12</td>
+<td style="text-align: right;">0.83</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">0.82</td>
+</tr>
+<tr>
+<td>all 14 prompts</td>
+<td></td>
+<td style="text-align: right;">0.916</td>
+<td style="text-align: right;">0.870</td>
+<td style="text-align: right;">0.862</td>
+<td style="text-align: right;">0.897</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Each cell is the mean of the two judges over 8 pictures (two prompts at four seeds); the last row
+  is over 56.</li>
+<li>A difference between two cells is a verdict only where <a href="#by-verdict">By Verdict</a> says so. No
+  verdict is computed on the last row.</li>
+<li>Prompt by prompt, FLUX.3 Klein is higher than FLUX.2 Klein 9B on 6 prompts and lower on 6. It is
+  higher than Z-Image Turbo on 9 and lower on 3, and higher than Qwen Image 2512 + Lightning on 9
+  and lower on 3.</li>
+<li>Its higher mean against FLUX.2 Klein 9B comes from the text and counting prompts. On the ten
+  other prompts the two are level (a mean difference of -0.002).</li>
+</ul>
+<p>Side measures over the 56 text-to-image pictures of each model:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">FLUX.3 Klein</th>
+<th style="text-align: right;">FLUX.2 Klein 9B</th>
+<th style="text-align: right;">Z-Image Turbo</th>
+<th style="text-align: right;">Qwen Image 2512 + Lightning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole-picture score, 0 to 2 (higher is better)</td>
+<td style="text-align: right;">1.87</td>
+<td style="text-align: right;">1.72</td>
+<td style="text-align: right;">1.67</td>
+<td style="text-align: right;">1.51</td>
+</tr>
+<tr>
+<td>Artefact points per picture and judge, 0 to 8 (lower is better)</td>
+<td style="text-align: right;">0.38</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td>Pictures with a hard fault, of 56</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p>Four of Z-Image Turbo's five hard faults are the same misspelling of one sign (T02). The Qwen Image
+2512 row describes the Lightning pairing at <code>1024x1024</code>, which this repository has not validated.
+The rule does not test these measures, and they depend on the set a picture is scored in: the same
+56 FLUX.3 Klein pictures get 0.38 artefact points here and 0.58 under
+<a href="#by-step-count">By Step Count</a>.</p>
+<h2 id="by-prompt">By Prompt<a class="headerlink" href="#by-prompt" title="Permanent link">&para;</a></h2>
+<p>Each sheet shows seed 101, the first of the four seeds, for every prompt. The scores are the mean of
+four seeds and two judges, so the one picture shown can look better or worse than the score
+beside it. Select a sheet to open it at full
+size.</p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Dimension</th>
+<th style="text-align: right;">FLUX.3 Klein</th>
+<th style="text-align: right;">FLUX.2 Klein 9B</th>
+<th style="text-align: right;">Z-Image Turbo</th>
+<th style="text-align: right;">Qwen Image 2512 + Lightning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#t01-composition-three-objects-in-order">T01</a> (<a href="../assets/flux3/comparison/prompts/T01.txt">caption</a>)</td>
+<td>composition</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td><a href="#t05-composition-five-spatial-relations-around-a-chair">T05</a> (<a href="../assets/flux3/comparison/prompts/T05.txt">caption</a>)</td>
+<td>composition</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.95</td>
+</tr>
+<tr>
+<td><a href="#t02-text-rendering-two-short-texts-on-a-storefront">T02</a> (<a href="../assets/flux3/comparison/prompts/T02.txt">caption</a>)</td>
+<td>text rendering</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td><a href="#t03-text-rendering-a-three-line-chalkboard-menu">T03</a> (<a href="../assets/flux3/comparison/prompts/T03.txt">caption</a>)</td>
+<td>text rendering</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+<tr>
+<td><a href="#t04-counting-five-cones-two-pigeons-one-bicycle">T04</a> (<a href="../assets/flux3/comparison/prompts/T04.txt">caption</a>)</td>
+<td>counting</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.85</td>
+</tr>
+<tr>
+<td><a href="#t14-counting-four-pots-three-apples-two-mugs">T14</a> (<a href="../assets/flux3/comparison/prompts/T14.txt">caption</a>)</td>
+<td>counting</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.95</td>
+</tr>
+<tr>
+<td><a href="#t06-realism-and-anatomy-a-beekeeper-portrait">T06</a> (<a href="../assets/flux3/comparison/prompts/T06.txt">caption</a>)</td>
+<td>realism and anatomy</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.92</td>
+</tr>
+<tr>
+<td><a href="#t10-realism-and-anatomy-a-potters-hands">T10</a> (<a href="../assets/flux3/comparison/prompts/T10.txt">caption</a>)</td>
+<td>realism and anatomy</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.71</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">0.79</td>
+</tr>
+<tr>
+<td><a href="#t07-fine-detail-a-pocket-watch-dial">T07</a> (<a href="../assets/flux3/comparison/prompts/T07.txt">caption</a>)</td>
+<td>fine detail</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">0.71</td>
+</tr>
+<tr>
+<td><a href="#t15-fine-detail-a-dragonflys-wings">T15</a> (<a href="../assets/flux3/comparison/prompts/T15.txt">caption</a>)</td>
+<td>fine detail</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td><a href="#t08-illustration-style-watercolour">T08</a> (<a href="../assets/flux3/comparison/prompts/T08.txt">caption</a>)</td>
+<td>illustration style</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.89</td>
+</tr>
+<tr>
+<td><a href="#t09-illustration-style-isometric-pixel-art">T09</a> (<a href="../assets/flux3/comparison/prompts/T09.txt">caption</a>)</td>
+<td>illustration style</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">0.96</td>
+</tr>
+<tr>
+<td><a href="#t11-dense-and-unusual-scenes-a-night-market-lane">T11</a> (<a href="../assets/flux3/comparison/prompts/T11.txt">caption</a>)</td>
+<td>dense and unusual scenes</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.84</td>
+</tr>
+<tr>
+<td><a href="#t12-dense-and-unusual-scenes-an-octopus-librarian">T12</a> (<a href="../assets/flux3/comparison/prompts/T12.txt">caption</a>)</td>
+<td>dense and unusual scenes</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">0.59</td>
+<td style="text-align: right;">0.79</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t01-composition-three-objects-in-order">T01 Composition: Three Objects In Order<a class="headerlink" href="#t01-composition-three-objects-in-order" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T01.txt">T01.txt</a>. Required: a red ceramic mug at the left, a blue glass bottle with a cork at the centre and a yellow lemon at the right; exactly three objects on the table; a green-and-white checked cloth; raindrops on the window glass; and no colour swapped between the objects. Hard faults: an object duplicated; colours bound to the wrong object.</p>
+<p><a href="../assets/flux3/comparison/t2i-T01.jpg"><img alt="A still life of a mug, a bottle and a lemon on a checked cloth, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T01.jpg" /></a></p>
+<p>T01, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 1.00, 1.00, 1.00, 1.00.</p>
+<h3 id="t05-composition-five-spatial-relations-around-a-chair">T05 Composition: Five Spatial Relations Around A Chair<a class="headerlink" href="#t05-composition-five-spatial-relations-around-a-chair" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T05.txt">T05.txt</a>. Required: a cat under the seat of the chair (not on it, not beside it); a closed green umbrella against its right side; a framed map on the wall above it; a red ball in front of it; an empty seat; and one chair only. Hard faults: the cat on the seat; the umbrella open.</p>
+<p><a href="../assets/flux3/comparison/t2i-T05.jpg"><img alt="A wooden chair in a corner with a cat, an umbrella, a map and a ball, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T05.jpg" /></a></p>
+<p>T05, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.97, 0.98, 0.95, 0.95.</p>
+<h3 id="t02-text-rendering-two-short-texts-on-a-storefront">T02 Text Rendering: Two Short Texts On A Storefront<a class="headerlink" href="#t02-text-rendering-two-short-texts-on-a-storefront" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T02.txt">T02.txt</a>. Required: "CEDAR LANE BAKERY" written exactly in serif capitals; "FRESH BREAD DAILY" written exactly; a dark green sign with cream letters; loaves and braided breads in the window; a green door with a brass handle; and no other legible words. Hard faults: misspelt or invented words on the main sign.</p>
+<p><a href="../assets/flux3/comparison/t2i-T02.jpg"><img alt="A green bakery storefront with a painted sign, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T02.jpg" /></a></p>
+<p>T02, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 1.00, 0.94, 0.87, 0.97.</p>
+<h3 id="t03-text-rendering-a-three-line-chalkboard-menu">T03 Text Rendering: A Three-Line Chalkboard Menu<a class="headerlink" href="#t03-text-rendering-a-three-line-chalkboard-menu" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T03.txt">T03.txt</a>. Required: the heading "TODAY'S SOUPS" and the lines "Tomato &amp; Basil 4.50", "Red Lentil 4.00" and "Mushroom 5.00", each written exactly; the lines in this order; the prices aligned on the right; and a drawing of a bowl at the lower right. Hard faults: an extra invented line; prices attached to the wrong soup.</p>
+<p><a href="../assets/flux3/comparison/t2i-T03.jpg"><img alt="A chalkboard soup menu with a heading and three priced lines, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T03.jpg" /></a></p>
+<p>T03, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.99, 0.82, 1.00, 0.98.</p>
+<p>All four seeds of this prompt: <a href="#text-rendering-at-the-limit-of-the-rule">By Verdict</a>.</p>
+<h3 id="t04-counting-five-cones-two-pigeons-one-bicycle">T04 Counting: Five Cones, Two Pigeons, One Bicycle<a class="headerlink" href="#t04-counting-five-cones-two-pigeons-one-bicycle" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T04.txt">T04.txt</a>. Required: exactly five cones in one straight row; exactly two pigeons next to the third cone; exactly one yellow bicycle against a lamp post on the right; and wet reflections.</p>
+<p><a href="../assets/flux3/comparison/t2i-T04.jpg"><img alt="A row of traffic cones in a wet car park with pigeons and a bicycle, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T04.jpg" /></a></p>
+<p>T04, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.98, 0.62, 0.94, 0.85.</p>
+<p>All four seeds of this prompt: <a href="#counting">By Verdict</a>.</p>
+<h3 id="t14-counting-four-pots-three-apples-two-mugs">T14 Counting: Four Pots, Three Apples, Two Mugs<a class="headerlink" href="#t14-counting-four-pots-three-apples-two-mugs" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T14.txt">T14.txt</a>. Required: exactly four terracotta pots with one cactus in each; exactly three red apples to the right of the pots; exactly two mugs hanging under the shelf; and a pale yellow wall.</p>
+<p><a href="../assets/flux3/comparison/t2i-T14.jpg"><img alt="A shelf with cactus pots, apples and two hanging mugs, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T14.jpg" /></a></p>
+<p>T14, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.97, 0.89, 0.89, 0.95.</p>
+<p>All four seeds of this prompt: <a href="#counting">By Verdict</a>.</p>
+<h3 id="t06-realism-and-anatomy-a-beekeeper-portrait">T06 Realism And Anatomy: A Beekeeper Portrait<a class="headerlink" href="#t06-realism-and-anatomy-a-beekeeper-portrait" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T06.txt">T06.txt</a>. Required: a woman of about fifty; a white jacket with the veil pushed back; a frame held with both hands; hexagonal comb cells with a few bee-shaped bees on them; anatomically correct hands (five fingers each, none fused); and white hives in the background. Hard faults: malformed hands or face.</p>
+<p><a href="../assets/flux3/comparison/t2i-T06.jpg"><img alt="A beekeeper holding a honeycomb frame in an orchard, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T06.jpg" /></a></p>
+<p>T06, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.92, 0.93, 0.92, 0.92.</p>
+<h3 id="t10-realism-and-anatomy-a-potters-hands">T10 Realism And Anatomy: A Potter's Hands<a class="headerlink" href="#t10-realism-and-anatomy-a-potters-hands" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T10.txt">T10.txt</a>. Required: exactly two hands with five fingers each; thumbs inside the rim and fingers outside; a round, symmetric bowl; wet clay texture; a yellow sponge; and a wooden rib tool. Hard faults: extra or fused fingers; a third hand.</p>
+<p><a href="../assets/flux3/comparison/t2i-T10.jpg"><img alt="Two hands shaping a clay bowl on a potter's wheel, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T10.jpg" /></a></p>
+<p>T10, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.85, 0.71, 0.73, 0.79.</p>
+<h3 id="t07-fine-detail-a-pocket-watch-dial">T07 Fine Detail: A Pocket-Watch Dial<a class="headerlink" href="#t07-fine-detail-a-pocket-watch-dial" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T07.txt">T07.txt</a>. Required: twelve Roman numerals in the correct order; hands at about 10:10; a seconds sub-dial above VI; a brass key; a silver chain; and a round dial with no melted geometry.</p>
+<p><a href="../assets/flux3/comparison/t2i-T07.jpg"><img alt="An open silver pocket watch with a key and a chain on slate, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T07.jpg" /></a></p>
+<p>T07, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.66, 0.78, 0.70, 0.71.</p>
+<p>The rule does not test single prompts. On this one FLUX.3 Klein is lower than FLUX.2 Klein 9B (0.66 against 0.78, on 3 of the 4 seeds), and the two judges differ most here: FLUX.3 Klein's pictures score 0.54 from judge 1 and 0.77 from judge 2.</p>
+<p><a href="../assets/flux3/comparison/seeds-T07.jpg"><img alt="Pocket watches at four seeds from FLUX.3 Klein and FLUX.2 Klein 9B" src="../assets/flux3/comparison/seeds-T07.jpg" /></a></p>
+<p>T07, seeds 101, 202, 303 and 404 from left to right. Top row: FLUX.3 Klein (16 steps). Bottom row: FLUX.2 Klein 9B (4 steps).</p>
+<h3 id="t15-fine-detail-a-dragonflys-wings">T15 Fine Detail: A Dragonfly's Wings<a class="headerlink" href="#t15-fine-detail-a-dragonflys-wings" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T15.txt">T15.txt</a>. Required: exactly four wings with a crisp, continuous vein network; a dark spot near each wing tip; a segmented metallic blue body; two compound eyes; and dew drops on the reed.</p>
+<p><a href="../assets/flux3/comparison/t2i-T15.jpg"><img alt="A blue dragonfly on a reed with dew drops, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T15.jpg" /></a></p>
+<p>T15, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.99, 0.99, 0.76, 0.97.</p>
+<h3 id="t08-illustration-style-watercolour">T08 Illustration Style: Watercolour<a class="headerlink" href="#t08-illustration-style-watercolour" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T08.txt">T08.txt</a>. Required: a watercolour look (soft bleeding edges, paper grain) with no ink outlines and nothing photographic; a red fox and a hedgehog; one yellow umbrella over both, held by the fox; and puddles or rain. Hard faults: a photoreal render; two umbrellas.</p>
+<p><a href="../assets/flux3/comparison/t2i-T08.jpg"><img alt="A watercolour of a fox and a hedgehog under a yellow umbrella, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T08.jpg" /></a></p>
+<p>T08, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.99, 0.93, 0.95, 0.89.</p>
+<h3 id="t09-illustration-style-isometric-pixel-art">T09 Illustration Style: Isometric Pixel Art<a class="headerlink" href="#t09-illustration-style-isometric-pixel-art" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T09.txt">T09.txt</a>. Required: visible square pixels without blur; isometric projection; a red train of exactly two carriages; a white clock tower with a blue roof; exactly three trees; one bench; and turquoise water around.</p>
+<p><a href="../assets/flux3/comparison/t2i-T09.jpg"><img alt="An isometric pixel-art island with a train and a clock tower, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T09.jpg" /></a></p>
+<p>T09, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.86, 0.88, 0.93, 0.96.</p>
+<h3 id="t11-dense-and-unusual-scenes-a-night-market-lane">T11 Dense And Unusual Scenes: A Night-Market Lane<a class="headerlink" href="#t11-dense-and-unusual-scenes-a-night-market-lane" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T11.txt">T11.txt</a>. Required: red and white lanterns overhead; corn on a charcoal grill at the left, with sparks; oranges in pyramids at the centre; a legible card reading "3 FOR 2"; blue bowls at the right; a girl in a yellow raincoat with a fish-shaped balloon; a black cat on a crate at the lower right; a green scooter at the far end; and wet reflections.</p>
+<p><a href="../assets/flux3/comparison/t2i-T11.jpg"><img alt="A rainy night-market lane under lanterns, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T11.jpg" /></a></p>
+<p>T11, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.93, 0.95, 0.85, 0.84.</p>
+<h3 id="t12-dense-and-unusual-scenes-an-octopus-librarian">T12 Dense And Unusual Scenes: An Octopus Librarian<a class="headerlink" href="#t12-dense-and-unusual-scenes-an-octopus-librarian" title="Permanent link">&para;</a></h3>
+<p>Caption: <a href="../assets/flux3/comparison/prompts/T12.txt">T12.txt</a>. Required: an orange octopus; at least four tentacles each holding a book; a lamp with a green glass shade held by a tentacle; round spectacles on its head; a rolling ladder at the left; and a library setting.</p>
+<p><a href="../assets/flux3/comparison/t2i-T12.jpg"><img alt="An orange octopus with books and a green lamp in a library, one picture from each of the four models" src="../assets/flux3/comparison/t2i-T12.jpg" /></a></p>
+<p>T12, seed 101. Left to right: FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Z-Image Turbo (9 steps), Qwen Image 2512 + Lightning (4 steps). Scores over the four seeds: 0.72, 0.77, 0.59, 0.79.</p>
+<p>All four seeds of this prompt: <a href="#dense-and-unusual-scenes-at-the-limit-of-the-rule">By Verdict</a>.</p>
+<h2 id="by-edit-task">By Edit Task<a class="headerlink" href="#by-edit-task" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th style="text-align: right;">FLUX.3 Klein</th>
+<th style="text-align: right;">FLUX.2 Klein 9B</th>
+<th style="text-align: right;">Qwen Image Edit 2511 + Lightning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#e1-recolour-one-object">E1</a> recolour one object</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td><a href="#e2-add-an-object">E2</a> add an object</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td><a href="#e3-remove-an-object">E3</a> remove an object</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td><a href="#e4-restyle-the-whole-picture">E4</a> restyle the whole picture</td>
+<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td><a href="#e5-replace-the-text-on-a-sign">E5</a> replace the text on a sign</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.94</td>
+</tr>
+<tr>
+<td><a href="#e6-compose-two-references">E6</a> compose two references</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td>all 24 pictures</td>
+<td style="text-align: right;">0.939</td>
+<td style="text-align: right;">0.955</td>
+<td style="text-align: right;">0.981</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Change in the kept area, 0 to 255 (lower is better)</th>
+<th style="text-align: right;">FLUX.3 Klein</th>
+<th style="text-align: right;">FLUX.2 Klein 9B</th>
+<th style="text-align: right;">Qwen Image Edit 2511 + Lightning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mean</td>
+<td style="text-align: right;">4.09</td>
+<td style="text-align: right;">4.62</td>
+<td style="text-align: right;">2.68</td>
+</tr>
+<tr>
+<td>median</td>
+<td style="text-align: right;">3.84</td>
+<td style="text-align: right;">3.45</td>
+<td style="text-align: right;">1.62</td>
+</tr>
+<tr>
+<td>pictures</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The change in the kept area is the mean absolute difference from the source outside the changed
+  rectangle, over the 20 pictures of E1, E2, E3, E5 and E6. E4 restyles the whole picture and has
+  no kept area.</li>
+<li>Qwen Image Edit 2511 + Lightning keeps the area closest to the source, on 19 of the 20 pictures.
+  FLUX.3 Klein and FLUX.2 Klein 9B are not ordered.</li>
+<li>Qwen Image Edit 2511 works at <code>1248x832</code>, and its results are compared after resampling to the
+  source size.</li>
+<li>The sources come from another model, so no edit here starts from the noise that made its
+  reference. For an edit of a picture FLUX.3 Klein made itself, see the seed rule in
+  <a href="../flux3/#editing-with-reference-images">Editing With Reference Images</a>.</li>
+</ul>
+<h3 id="e1-recolour-one-object">E1 Recolour One Object<a class="headerlink" href="#e1-recolour-one-object" title="Permanent link">&para;</a></h3>
+<p>Reference: <a href="../assets/flux3/comparison/sources/S1.png">S1</a>. FLUX.3 Klein caption: <a href="../assets/flux3/comparison/prompts/E1.flux3.txt">E1.flux3.txt</a>; instruction for the two others: <a href="../assets/flux3/comparison/prompts/E1.instr.txt">E1.instr.txt</a>. Required: the sofa in mustard yellow velvet with its shape unchanged; the lamp, print, table, books and vase still present and in place; no new objects; and the colours of the other objects unchanged.</p>
+<p><a href="../assets/flux3/comparison/edit-E1.jpg"><img alt="The living room with its sofa recoloured, one picture from each of the three models" src="../assets/flux3/comparison/edit-E1.jpg" /></a></p>
+<p>E1, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output <code>1248x832</code>, shown at the size of the others). Scores over the four seeds: 1.00, 0.90, 0.97. Change in the kept area over the four seeds: 3.51, 5.96, 1.41 of 255.</p>
+<h3 id="e2-add-an-object">E2 Add An Object<a class="headerlink" href="#e2-add-an-object" title="Permanent link">&para;</a></h3>
+<p>Reference: <a href="../assets/flux3/comparison/sources/S1.png">S1</a>. FLUX.3 Klein caption: <a href="../assets/flux3/comparison/prompts/E2.flux3.txt">E2.flux3.txt</a>; instruction for the two others: <a href="../assets/flux3/comparison/prompts/E2.instr.txt">E2.instr.txt</a>. Required: one ginger cat, on the left seat cushion, at a plausible scale with a contact shadow; and the rest of the room kept.</p>
+<p><a href="../assets/flux3/comparison/edit-E2.jpg"><img alt="The living room with a cat added on the sofa, one picture from each of the three models" src="../assets/flux3/comparison/edit-E2.jpg" /></a></p>
+<p>E2, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output <code>1248x832</code>, shown at the size of the others). Scores over the four seeds: 0.92, 1.00, 1.00. Change in the kept area over the four seeds: 3.68, 1.98, 1.43 of 255.</p>
+<h3 id="e3-remove-an-object">E3 Remove An Object<a class="headerlink" href="#e3-remove-an-object" title="Permanent link">&para;</a></h3>
+<p>Reference: <a href="../assets/flux3/comparison/sources/S1.png">S1</a>. FLUX.3 Klein caption: <a href="../assets/flux3/comparison/prompts/E3.flux3.txt">E3.flux3.txt</a>; instruction for the two others: <a href="../assets/flux3/comparison/prompts/E3.instr.txt">E3.instr.txt</a>. Required: the lamp fully gone, with no ghost or shadow left; a plausible wall and sofa end where it stood; and the rest of the room kept.</p>
+<p><a href="../assets/flux3/comparison/edit-E3.jpg"><img alt="The living room with the floor lamp removed, one picture from each of the three models" src="../assets/flux3/comparison/edit-E3.jpg" /></a></p>
+<p>E3, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output <code>1248x832</code>, shown at the size of the others). Scores over the four seeds: 1.00, 0.92, 1.00. Change in the kept area over the four seeds: 3.76, 8.77, 1.68 of 255.</p>
+<h3 id="e4-restyle-the-whole-picture">E4 Restyle The Whole Picture<a class="headerlink" href="#e4-restyle-the-whole-picture" title="Permanent link">&para;</a></h3>
+<p>Reference: <a href="../assets/flux3/comparison/sources/S1.png">S1</a>. FLUX.3 Klein caption: <a href="../assets/flux3/comparison/prompts/E4.flux3.txt">E4.flux3.txt</a>; instruction for the two others: <a href="../assets/flux3/comparison/prompts/E4.instr.txt">E4.instr.txt</a>. Required: graphite on white paper; no colour; every object of S1 present; and each in the same position.</p>
+<p><a href="../assets/flux3/comparison/edit-E4.jpg"><img alt="The living room redrawn as a pencil drawing, one picture from each of the three models" src="../assets/flux3/comparison/edit-E4.jpg" /></a></p>
+<p>E4, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output <code>1248x832</code>, shown at the size of the others). Scores over the four seeds: 0.81, 1.00, 1.00. A whole-picture restyle has no kept area.</p>
+<p>The rule does not test single tasks. On this one FLUX.3 Klein is lower than both others (0.81 against 1.00 and 1.00), on 3 of the 4 seeds, by both judges.</p>
+<p><a href="../assets/flux3/comparison/seeds-E4.jpg"><img alt="Pencil-drawing restyles at four seeds from the three models" src="../assets/flux3/comparison/seeds-E4.jpg" /></a></p>
+<p>E4, seeds 101, 202, 303 and 404 from left to right. Top row: FLUX.3 Klein (16 steps). Middle row: FLUX.2 Klein 9B (4 steps). Bottom row: Qwen Image Edit 2511 + Lightning (4 steps).</p>
+<h3 id="e5-replace-the-text-on-a-sign">E5 Replace The Text On A Sign<a class="headerlink" href="#e5-replace-the-text-on-a-sign" title="Permanent link">&para;</a></h3>
+<p>Reference: <a href="../assets/flux3/comparison/sources/S2.png">S2</a>. FLUX.3 Klein caption: <a href="../assets/flux3/comparison/prompts/E5.flux3.txt">E5.flux3.txt</a>; instruction for the two others: <a href="../assets/flux3/comparison/prompts/E5.instr.txt">E5.instr.txt</a>. Required: "HARBOR BOOKS" written exactly; the old text fully gone; the same lettering style, colour and placement; and the rest of the picture kept (the window may still show bread).</p>
+<p><a href="../assets/flux3/comparison/edit-E5.jpg"><img alt="The shop front with its sign text replaced, one picture from each of the three models" src="../assets/flux3/comparison/edit-E5.jpg" /></a></p>
+<p>E5, seed 101. Left to right: the reference S2, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output <code>1248x832</code>, shown at the size of the others). Scores over the four seeds: 0.96, 0.95, 0.94. Change in the kept area over the four seeds: 5.56, 3.24, 6.97 of 255.</p>
+<h3 id="e6-compose-two-references">E6 Compose Two References<a class="headerlink" href="#e6-compose-two-references" title="Permanent link">&para;</a></h3>
+<p>Reference: <a href="../assets/flux3/comparison/sources/S1.png">S1</a> and <a href="../assets/flux3/comparison/sources/S3.png">S3</a>. FLUX.3 Klein caption: <a href="../assets/flux3/comparison/prompts/E6.flux3.txt">E6.flux3.txt</a>; instruction for the two others: <a href="../assets/flux3/comparison/prompts/E6.instr.txt">E6.instr.txt</a>. Required: the vase of S3 (white porcelain with a blue fish pattern) on the coffee table; only one vase; a plausible scale, light and shadow; and the room kept.</p>
+<p><a href="../assets/flux3/comparison/edit-E6.jpg"><img alt="The living room with the fish-pattern vase placed on the table, one picture from each of the three models" src="../assets/flux3/comparison/edit-E6.jpg" /></a></p>
+<p>E6, seed 101. Left to right: the reference S1, the reference S3, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output <code>1248x832</code>, shown at the size of the others). Scores over the four seeds: 0.94, 0.96, 0.97. Change in the kept area over the four seeds: 3.93, 3.17, 1.90 of 255.</p>
+<h2 id="by-step-count">By Step Count<a class="headerlink" href="#by-step-count" title="Permanent link">&para;</a></h2>
+<p>FLUX.3 Klein's distilled checkpoint is its few-step model: it is trained for 4 to 16 steps, and
+<code>--steps</code> defaults to 16. This section compares it with itself at 16, 8 and 4 steps, on the same 14
+prompts and four seeds, from the 8-bit package (the 16-step pictures of seven prompts come from the
+variant described under <a href="#limits">Limits</a>). The 168 pictures are scored together: the 12
+pictures of a prompt form one unlabelled set, and the two judges apply the same required elements
+and the same rule. The 16-step pictures are those of the comparison above, scored again in this
+set, so the scores of this section stand on their own and are not mixed with the other sections'.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Prompts</th>
+<th style="text-align: right;">16 steps</th>
+<th style="text-align: right;">8 steps</th>
+<th style="text-align: right;">4 steps</th>
+<th>16 against 8</th>
+<th>16 against 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composition</td>
+<td>T01, T05</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.99</td>
+<td>no clear difference (0, 0, 8)</td>
+<td>no clear difference (0, 0, 8)</td>
+</tr>
+<tr>
+<td>text rendering</td>
+<td>T02, T03</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.97</td>
+<td>no clear difference (0, 0, 8)</td>
+<td>no clear difference (2, 0, 6)</td>
+</tr>
+<tr>
+<td>counting</td>
+<td>T04, T14</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.83</td>
+<td>no clear difference (5, 0, 3)</td>
+<td>16 steps better, at the limit of the rule (5, 0, 3)</td>
+</tr>
+<tr>
+<td>realism and anatomy</td>
+<td>T06, T10</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.84</td>
+<td>no clear difference (0, 0, 8)</td>
+<td>no clear difference (3, 0, 5)</td>
+</tr>
+<tr>
+<td>fine detail</td>
+<td>T07, T15</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">0.77</td>
+<td>no clear difference (1, 1, 6)</td>
+<td>no clear difference (1, 0, 7)</td>
+</tr>
+<tr>
+<td>illustration style</td>
+<td>T08, T09</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.88</td>
+<td>no clear difference (1, 2, 5)</td>
+<td>no clear difference (3, 1, 4)</td>
+</tr>
+<tr>
+<td>dense and unusual scenes</td>
+<td>T11, T12</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: right;">0.85</td>
+<td>no clear difference (0, 0, 8)</td>
+<td>no clear difference (0, 0, 8)</td>
+</tr>
+<tr>
+<td>all 14 prompts</td>
+<td></td>
+<td style="text-align: right;">0.919</td>
+<td style="text-align: right;">0.908</td>
+<td style="text-align: right;">0.876</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Each cell is the mean of the two judges over 8 pictures; the last row is over 56. The two last
+columns give the verdict of the rule for 16 steps against the other step count, then the pairs for
+16 steps, against it and tied.</p>
+<ul>
+<li><strong>8 steps.</strong> No difference from 16 steps passes the rule on any dimension. Counting is the one
+  dimension where 8 steps trails by more than 0.01: 0.88 against 0.96, a margin of 0.083 for a threshold of 0.10, with 5 pairs
+  in favour of 16 steps, none against and 3 tied. On the other dimensions, on the whole-picture
+  score and on artefacts, the two are level.</li>
+<li><strong>4 steps.</strong> Lower than 16 steps on 11 of the 14 prompts, with about twice the artefact points
+  and a lower whole-picture score. Under the rule, 16 steps is better at counting, at the limit of
+  the rule (0.96 against 0.83, a margin of 0.125, with 5 pairs for, 0 against and 3 tied,
+  p = 0.062); the six other dimensions show no clear difference.</li>
+<li><strong>Choosing.</strong> Pass <code>--steps 8</code> when time matters: a <code>1024x1024</code> picture takes 30 s instead of
+  57 s (see <a href="#by-cost">By Cost</a>). Keep the default of 16 when the caption asks for exact counts of
+  objects. Use <code>--steps 4</code> (18 s) for drafts, to check a composition before a longer run.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Measure over the 56 pictures</th>
+<th style="text-align: right;">16 steps</th>
+<th style="text-align: right;">8 steps</th>
+<th style="text-align: right;">4 steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole-picture score, 0 to 2 (higher is better)</td>
+<td style="text-align: right;">1.84</td>
+<td style="text-align: right;">1.83</td>
+<td style="text-align: right;">1.64</td>
+</tr>
+<tr>
+<td>Artefact points per picture and judge, 0 to 8 (lower is better)</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">0.63</td>
+<td style="text-align: right;">1.10</td>
+</tr>
+<tr>
+<td>Pictures with a hard fault, of 56</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Mean rank among the 12 pictures of a prompt, judge 1 (lower is better)</td>
+<td style="text-align: right;">5.6</td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">7.8</td>
+</tr>
+<tr>
+<td>Mean rank among the 12 pictures of a prompt, judge 2 (lower is better)</td>
+<td style="text-align: right;">5.6</td>
+<td style="text-align: right;">6.0</td>
+<td style="text-align: right;">7.9</td>
+</tr>
+</tbody>
+</table>
+<p>Each judge also ranks the 12 pictures of a prompt from best to worst. For the same prompt and seed,
+judge 1 ranks the 16-step picture ahead of the 8-step one in 16 of the 56 pairs and behind it in 11
+(29 tied), and judge 2 in 31 and 21 (4 tied). Against the 4-step picture, the 16-step one is ahead
+in 33 and behind in 11 for judge 1 (12 tied), and in 39 and 15 for judge 2 (2 tied). The hard fault
+shared by the three step counts is a third hand on T10 at seed 202; the second one at 4 steps is a
+misspelt shop sign on T02 at seed 101. In this set the judges give the same score to 88% of the
+required elements, and their picture scores correlate at 0.81.</p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th style="text-align: right;">16 steps</th>
+<th style="text-align: right;">8 steps</th>
+<th style="text-align: right;">4 steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01 three objects in order</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td>T05 five spatial relations around a chair</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+<tr>
+<td>T02 two short texts on a storefront</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.94</td>
+</tr>
+<tr>
+<td>T03 a three-line chalkboard menu</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr>
+<td>T04 five cones, two pigeons, one bicycle</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.83</td>
+</tr>
+<tr>
+<td>T14 four pots, three apples, two mugs</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.83</td>
+</tr>
+<tr>
+<td>T06 a beekeeper portrait</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.85</td>
+</tr>
+<tr>
+<td>T10 a potter's hands</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">0.83</td>
+</tr>
+<tr>
+<td>T07 a pocket-watch dial</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+<tr>
+<td>T15 a dragonfly's wings</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+<tr>
+<td>T08 watercolour</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.95</td>
+</tr>
+<tr>
+<td>T09 isometric pixel art</td>
+<td style="text-align: right;">0.91</td>
+<td style="text-align: right;">0.93</td>
+<td style="text-align: right;">0.80</td>
+</tr>
+<tr>
+<td>T11 a night-market lane</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.94</td>
+</tr>
+<tr>
+<td>T12 an octopus librarian</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">0.79</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+</tbody>
+</table>
+<p>8 steps is higher than 16 steps on 3 prompts and lower on 4; 4 steps is higher on 1 and lower on
+11 (on T11 by less than 0.01). Four prompts at seed 101, with 16, 8 and 4 steps from left to right:</p>
+<p><a href="../assets/flux3/comparison/steps-T02.jpg"><img alt="A bakery storefront from FLUX.3 Klein at 16, 8 and 4 steps" src="../assets/flux3/comparison/steps-T02.jpg" /></a></p>
+<p>T02 (two short texts), seed 101. Scores over the four seeds: 1.00, 1.00 and 0.94. At 4 steps the
+sign of this seed is misspelt.</p>
+<p><a href="../assets/flux3/comparison/steps-T04.jpg"><img alt="Traffic cones, pigeons and a bicycle from FLUX.3 Klein at 16, 8 and 4 steps" src="../assets/flux3/comparison/steps-T04.jpg" /></a></p>
+<p>T04 (five cones, two pigeons, one bicycle), seed 101. Scores over the four seeds: 0.94, 0.85 and
+0.83.</p>
+<p><a href="../assets/flux3/comparison/steps-T06.jpg"><img alt="A beekeeper portrait from FLUX.3 Klein at 16, 8 and 4 steps" src="../assets/flux3/comparison/steps-T06.jpg" /></a></p>
+<p>T06 (a beekeeper portrait), seed 101. Scores over the four seeds: 0.89, 0.89 and 0.85.</p>
+<p><a href="../assets/flux3/comparison/steps-T07.jpg"><img alt="A pocket watch from FLUX.3 Klein at 16, 8 and 4 steps" src="../assets/flux3/comparison/steps-T07.jpg" /></a></p>
+<p>T07 (a pocket-watch dial), seed 101. Scores over the four seeds: 0.60, 0.60 and 0.56.</p>
+<p>The per-picture scores of this section are in
+<a href="../assets/flux3/comparison/scores-steps.csv">scores-steps.csv</a> (168 rows: <code>steps</code>, <code>dimension</code>,
+<code>prompt</code>, <code>seed</code>, then the columns of <code>scores.csv</code> and each judge's rank). To make the pictures,
+run the text-to-image loop of <a href="#run">Run</a> with <code>--steps 8</code> or <code>--steps 4</code> on the FLUX.3 Klein line.
+Edits were not scored at 8 or 4 steps.</p>
+<h2 id="by-cost">By Cost<a class="headerlink" href="#by-cost" title="Permanent link">&para;</a></h2>
+<p>Time and memory come from one series of runs. Each configuration generates one picture in its own
+process: the caption T01 at <code>1024x1024</code>, or the edit E1 of the <code>768x512</code> source S1, at seed 101.
+The nine configurations run one after another, three times over, one model process at a time (27
+processes in 20 minutes). Each figure is the median of the three rounds, with the lowest and the
+highest.</p>
+<table>
+<thead>
+<tr>
+<th>Text-to-image, <code>1024x1024</code></th>
+<th style="text-align: right;">Steps</th>
+<th style="text-align: right;">Time for one picture</th>
+<th>Time, lowest to highest</th>
+<th style="text-align: right;">Generation alone</th>
+<th style="text-align: right;">Peak memory</th>
+<th>Memory, lowest to highest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FLUX.3 Klein 8-bit</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">57 s</td>
+<td>48.6 to 57.0 s</td>
+<td style="text-align: right;">50 s</td>
+<td style="text-align: right;">23.1 GB</td>
+<td>23.0 to 23.7 GB</td>
+</tr>
+<tr>
+<td>FLUX.3 Klein 8-bit</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">30 s</td>
+<td>29.7 to 30.3 s</td>
+<td style="text-align: right;">24 s</td>
+<td style="text-align: right;">23.7 GB</td>
+<td>23.3 to 23.7 GB</td>
+</tr>
+<tr>
+<td>FLUX.3 Klein 8-bit</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">18 s</td>
+<td>18.0 to 19.0 s</td>
+<td style="text-align: right;">13 s</td>
+<td style="text-align: right;">23.6 GB</td>
+<td>23.2 to 23.7 GB</td>
+</tr>
+<tr>
+<td>FLUX.2 Klein 9B 8-bit</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">28 s</td>
+<td>26.9 to 29.7 s</td>
+<td style="text-align: right;">23 s</td>
+<td style="text-align: right;">30.3 GB</td>
+<td>30.0 to 31.4 GB</td>
+</tr>
+<tr>
+<td>Z-Image Turbo 8-bit</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">58 s</td>
+<td>52.7 to 59.2 s</td>
+<td style="text-align: right;">51 s</td>
+<td style="text-align: right;">24.2 GB</td>
+<td>24.2 to 24.2 GB</td>
+</tr>
+<tr>
+<td>Qwen Image 2512 8-bit + Lightning</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">50 s</td>
+<td>45.2 to 67.0 s</td>
+<td style="text-align: right;">40 s</td>
+<td style="text-align: right;">47.0 GB</td>
+<td>46.8 to 47.4 GB</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Edit of a <code>768x512</code> source</th>
+<th style="text-align: right;">Steps</th>
+<th style="text-align: right;">Time for one picture</th>
+<th>Time, lowest to highest</th>
+<th style="text-align: right;">Generation alone</th>
+<th style="text-align: right;">Peak memory</th>
+<th>Memory, lowest to highest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FLUX.3 Klein 8-bit</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">40 s</td>
+<td>36.8 to 44.6 s</td>
+<td style="text-align: right;">36 s</td>
+<td style="text-align: right;">21.4 GB</td>
+<td>21.2 to 21.4 GB</td>
+</tr>
+<tr>
+<td>FLUX.2 Klein 9B 8-bit</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">23 s</td>
+<td>20.0 to 23.1 s</td>
+<td style="text-align: right;">16 s</td>
+<td style="text-align: right;">27.5 GB</td>
+<td>27.4 to 27.7 GB</td>
+</tr>
+<tr>
+<td>Qwen Image Edit 2511 8-bit + Lightning</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">98 s</td>
+<td>96.1 to 98.4 s</td>
+<td style="text-align: right;">88 s</td>
+<td style="text-align: right;">47.9 GB</td>
+<td>47.6 to 48.0 GB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Time for one picture is the wall time of the <code>mlxgen generate</code> process, model load included.
+  Generation alone is the time the picture's metadata records: prompt encoding, the denoising steps
+  and decoding, without the model load. Peak memory is the peak physical footprint of the process,
+  as <code>/usr/bin/time -l</code> reports it.</li>
+<li>At 8 steps FLUX.3 Klein takes about as long as FLUX.2 Klein 9B at 4 steps (30 s against 28 s),
+  and at 4 steps it is the shortest run of the table (18 s). At 16 steps it takes about as long as
+  Z-Image Turbo at 9 steps.</li>
+<li>Speed on this machine varies from one series of runs to another (see
+  <a href="../flux3/#memory-and-speed">FLUX.3 Image Klein: Memory And Speed</a>). Compare the rows of these
+  tables with each other, not with a time measured in another series.</li>
+<li>A process that generates four pictures, as in the runs that made the pictures of this page,
+  peaks higher: the highest of the 14 processes of each model reached 25.8 GB for FLUX.3 Klein,
+  31.6 GB for FLUX.2 Klein 9B, 26.1 GB for Z-Image Turbo and 48.9 GB for Qwen Image 2512 +
+  Lightning (medians 24.7, 31.5, 25.5 and 48.7 GB); for edits, 21.9, 28.1 and 49.5 GB (medians
+  21.7, 28.0 and 49.3 GB).</li>
+<li>The Qwen Image 2512 row is the Lightning pairing at <code>1024x1024</code>, which this repository has not
+  validated.</li>
+<li>With <code>--low-ram</code>, FLUX.3 Klein's 8-bit package peaks at 8.1 GB for a <code>1024x1024</code> picture (see
+  <a href="../flux3-quantization/#memory-and-speed">FLUX.3 Image Klein Quantization</a>). No other model of
+  this page was run with <code>--low-ram</code> here.</li>
+<li>Edits were timed at 16 steps only for FLUX.3 Klein.</li>
+<li>Download sizes are in <a href="../quantization/#published-package-matrix">Quantization</a>.</li>
+</ul>
+<h2 id="compare-on-your-own-machine">Compare On Your Own Machine<a class="headerlink" href="#compare-on-your-own-machine" title="Permanent link">&para;</a></h2>
+<h3 id="what-ships">What Ships<a class="headerlink" href="#what-ships" title="Permanent link">&para;</a></h3>
+<p>Everything below is in the repository under <code>docs/assets/flux3/comparison/</code>:</p>
+<ul>
+<li><code>prompts/</code>: the 14 text-to-image captions (<code>T01.txt</code> to <code>T15.txt</code>; there is no T13), the 6 FLUX.3
+  Klein edit captions (<code>E1.flux3.txt</code> to <code>E6.flux3.txt</code>), the 6 edit instructions (<code>E1.instr.txt</code>
+  to <code>E6.instr.txt</code>) and the 3 captions that generated the edit sources
+  (<a href="../assets/flux3/comparison/prompts/S1.txt">S1.txt</a>,
+  <a href="../assets/flux3/comparison/prompts/S2.txt">S2.txt</a> and
+  <a href="../assets/flux3/comparison/prompts/S3.txt">S3.txt</a>), one per file, ready for <code>--prompt-file</code>.</li>
+<li><code>sources/</code>: <a href="../assets/flux3/comparison/sources/S1.png">S1.png</a>,
+  <a href="../assets/flux3/comparison/sources/S2.png">S2.png</a> and
+  <a href="../assets/flux3/comparison/sources/S3.png">S3.png</a>, the exact edit inputs (<code>768x512</code> PNG).</li>
+<li><a href="../assets/flux3/comparison/rubric.json">rubric.json</a>: for each prompt and task, its required
+  elements, requested text, counts, hard faults and, for edits, the changed rectangle
+  <code>[x0, y0, x1, y1]</code> on the source; the scales; the constants of the rule.</li>
+<li><a href="../assets/flux3/comparison/scores.csv">scores.csv</a>: one row per picture (296): model, kind,
+  dimension, prompt, seed, the score from each judge and their mean, each judge's whole-picture
+  score and artefact points, the hard-fault flag, and the change in the kept area of edits. Every score table and
+  verdict of the comparison with the other models can be rebuilt from it; the step-count tables
+  come from <a href="../assets/flux3/comparison/scores-steps.csv">scores-steps.csv</a>. Its columns are <code>model</code>, <code>kind</code>, <code>dimension</code>,
+  <code>prompt</code>, <code>seed</code>, <code>score_judge_1</code>, <code>score_judge_2</code>, <code>score</code> (their mean), <code>whole_picture_judge_1</code>,
+  <code>whole_picture_judge_2</code> (0 to 2), <code>artefacts_judge_1</code>, <code>artefacts_judge_2</code> (0 to 8),
+  <code>hard_fault</code> and <code>kept_area_difference</code> (edits only; empty for E4).</li>
+<li>Scores are rounded to four decimals. To rebuild the pair counts, round each difference to four
+  decimals before you compare it with 0.05: seven pairs differ by exactly 0.05, five of them in
+  editing against Qwen Image Edit 2511 + Lightning. Means are printed as Python rounds them, so
+  0.625 reads 0.62.</li>
+</ul>
+<p>To rebuild the dimension table from <code>scores.csv</code>, run this from the repository root, with the
+Python of the environment that has mlx-gen (the kept-area snippet further down needs numpy and
+Pillow, which come with it):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean</span>
+
+<span class="n">scores</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"docs/assets/flux3/comparison/scores.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+        <span class="n">scores</span><span class="p">[(</span><span class="n">row</span><span class="p">[</span><span class="s2">"dimension"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">])]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"score"</span><span class="p">]))</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">dimension</span><span class="p">,</span> <span class="n">model</span><span class="p">),</span> <span class="n">values</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dimension</span><span class="si">:</span><span class="s2">26</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">model</span><span class="si">:</span><span class="s2">34</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> over </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">}</span><span class="s2"> pictures"</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="download">Download<a class="headerlink" href="#download" title="Permanent link">&para;</a></h3>
+<p>The FLUX.3 Klein and FLUX.2 Klein 9B packages are gated: accept the license on each package page
+with your Hugging Face account, and sign in on the Mac (<code>hf auth login</code>, or <code>HF_TOKEN</code>) before the
+download. The Lightning adapters are downloaded explicitly, as on <a href="../lora/">LoRA</a>:</p>
+<div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux.2-klein-9b-8bit
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/z-image-turbo-8bit
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/qwen-image-2512-8bit
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>lightx2v/Qwen-Image-2512-Lightning<span class="w"> </span>--all-files
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/qwen-image-edit-2511-8bit
+mlxgen<span class="w"> </span>download<span class="w"> </span>--model<span class="w"> </span>lightx2v/Qwen-Image-Edit-2511-Lightning<span class="w"> </span>--all-files
+</code></pre></div>
+<p>Download only what fits your Mac. With four pictures per process, as in the loops below, FLUX.3
+Klein peaked at up to 25.8 GB, FLUX.2 Klein 9B at 31.6 GB, Z-Image Turbo at 26.1 GB, and the two
+Qwen rows at 49 to 50 GB. The method works just as well on only the models that fit, and on your own
+prompts.</p>
+<h3 id="run">Run<a class="headerlink" href="#run" title="Permanent link">&para;</a></h3>
+<p>Run from a checkout of the repository. Text-to-image, the four models at seeds 101, 202, 303 and
+404 (keep the lines of the models you compare):</p>
+<div class="highlight"><pre><span></span><code><span class="nv">SUITE</span><span class="o">=</span>docs/assets/flux3/comparison
+<span class="nv">QWEN_LIGHTNING</span><span class="o">=</span>lightx2v/Qwen-Image-2512-Lightning:Qwen-Image-2512-Lightning-4steps-V1.0-bf16.safetensors
+<span class="k">for</span><span class="w"> </span>p<span class="w"> </span><span class="k">in</span><span class="w"> </span>T01<span class="w"> </span>T02<span class="w"> </span>T03<span class="w"> </span>T04<span class="w"> </span>T05<span class="w"> </span>T06<span class="w"> </span>T07<span class="w"> </span>T08<span class="w"> </span>T09<span class="w"> </span>T10<span class="w"> </span>T11<span class="w"> </span>T12<span class="w"> </span>T14<span class="w"> </span>T15<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--prompt-file<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/prompts/</span><span class="nv">$p</span><span class="s2">.txt"</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">101</span><span class="w"> </span><span class="m">202</span><span class="w"> </span><span class="m">303</span><span class="w"> </span><span class="m">404</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--metadata<span class="w"> </span>--output<span class="w"> </span><span class="s2">"compare/flux3-klein/</span><span class="nv">$p</span><span class="s2">.s{seed}.png"</span>
+<span class="w">  </span>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux.2-klein-9b-8bit<span class="w"> </span>--steps<span class="w"> </span><span class="m">4</span><span class="w"> </span>--guidance<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--prompt-file<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/prompts/</span><span class="nv">$p</span><span class="s2">.txt"</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">101</span><span class="w"> </span><span class="m">202</span><span class="w"> </span><span class="m">303</span><span class="w"> </span><span class="m">404</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--metadata<span class="w"> </span>--output<span class="w"> </span><span class="s2">"compare/flux2-klein-9b/</span><span class="nv">$p</span><span class="s2">.s{seed}.png"</span>
+<span class="w">  </span>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/z-image-turbo-8bit<span class="w"> </span>--steps<span class="w"> </span><span class="m">9</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--prompt-file<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/prompts/</span><span class="nv">$p</span><span class="s2">.txt"</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">101</span><span class="w"> </span><span class="m">202</span><span class="w"> </span><span class="m">303</span><span class="w"> </span><span class="m">404</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--metadata<span class="w"> </span>--output<span class="w"> </span><span class="s2">"compare/z-image-turbo/</span><span class="nv">$p</span><span class="s2">.s{seed}.png"</span>
+<span class="w">  </span>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/qwen-image-2512-8bit<span class="w"> </span>--steps<span class="w"> </span><span class="m">4</span><span class="w"> </span>--guidance<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--lora-paths<span class="w"> </span><span class="s2">"</span><span class="nv">$QWEN_LIGHTNING</span><span class="s2">"</span><span class="w"> </span>--lora-scales<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--prompt-file<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/prompts/</span><span class="nv">$p</span><span class="s2">.txt"</span><span class="w"> </span>--width<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--height<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">101</span><span class="w"> </span><span class="m">202</span><span class="w"> </span><span class="m">303</span><span class="w"> </span><span class="m">404</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--metadata<span class="w"> </span>--output<span class="w"> </span><span class="s2">"compare/qwen-image-2512/</span><span class="nv">$p</span><span class="s2">.s{seed}.png"</span>
+<span class="k">done</span>
+</code></pre></div>
+<p>Edits, with no size given. FLUX.3 Klein reads the <code>.flux3.txt</code> caption, the two others the
+<code>.instr.txt</code> instruction. E1 to E4 edit S1, E5 edits S2, and E6 composes S1 and S3:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">SUITE</span><span class="o">=</span>docs/assets/flux3/comparison
+<span class="nv">EDIT_LIGHTNING</span><span class="o">=</span>lightx2v/Qwen-Image-Edit-2511-Lightning:Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors
+<span class="k">for</span><span class="w"> </span>e<span class="w"> </span><span class="k">in</span><span class="w"> </span>E1<span class="w"> </span>E2<span class="w"> </span>E3<span class="w"> </span>E4<span class="w"> </span>E5<span class="w"> </span>E6<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span><span class="k">case</span><span class="w"> </span><span class="nv">$e</span><span class="w"> </span><span class="k">in</span>
+<span class="w">    </span>E5<span class="o">)</span><span class="w"> </span><span class="nv">refs</span><span class="o">=(</span>--image<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/sources/S2.png"</span><span class="w"> </span>--i2i-mode<span class="w"> </span>edit<span class="o">)</span><span class="w"> </span><span class="p">;;</span>
+<span class="w">    </span>E6<span class="o">)</span><span class="w"> </span><span class="nv">refs</span><span class="o">=(</span>--images<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/sources/S1.png"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/sources/S3.png"</span><span class="w"> </span>--i2i-mode<span class="w"> </span>multi-reference<span class="o">)</span><span class="w"> </span><span class="p">;;</span>
+<span class="w">    </span>*<span class="o">)</span><span class="w"> </span><span class="nv">refs</span><span class="o">=(</span>--image<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/sources/S1.png"</span><span class="w"> </span>--i2i-mode<span class="w"> </span>edit<span class="o">)</span><span class="w"> </span><span class="p">;;</span>
+<span class="w">  </span><span class="k">esac</span>
+<span class="w">  </span>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--prompt-file<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/prompts/</span><span class="nv">$e</span><span class="s2">.flux3.txt"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">refs</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">101</span><span class="w"> </span><span class="m">202</span><span class="w"> </span><span class="m">303</span><span class="w"> </span><span class="m">404</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--metadata<span class="w"> </span>--output<span class="w"> </span><span class="s2">"compare-edits/flux3-klein/</span><span class="nv">$e</span><span class="s2">.s{seed}.png"</span>
+<span class="w">  </span>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux.2-klein-9b-8bit<span class="w"> </span>--steps<span class="w"> </span><span class="m">4</span><span class="w"> </span>--guidance<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--prompt-file<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/prompts/</span><span class="nv">$e</span><span class="s2">.instr.txt"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">refs</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">101</span><span class="w"> </span><span class="m">202</span><span class="w"> </span><span class="m">303</span><span class="w"> </span><span class="m">404</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--metadata<span class="w"> </span>--output<span class="w"> </span><span class="s2">"compare-edits/flux2-klein-9b/</span><span class="nv">$e</span><span class="s2">.s{seed}.png"</span>
+<span class="w">  </span>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/qwen-image-edit-2511-8bit<span class="w"> </span>--steps<span class="w"> </span><span class="m">4</span><span class="w"> </span>--guidance<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--lora-paths<span class="w"> </span><span class="s2">"</span><span class="nv">$EDIT_LIGHTNING</span><span class="s2">"</span><span class="w"> </span>--lora-scales<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--prompt-file<span class="w"> </span><span class="s2">"</span><span class="nv">$SUITE</span><span class="s2">/prompts/</span><span class="nv">$e</span><span class="s2">.instr.txt"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">refs</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">101</span><span class="w"> </span><span class="m">202</span><span class="w"> </span><span class="m">303</span><span class="w"> </span><span class="m">404</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--metadata<span class="w"> </span>--output<span class="w"> </span><span class="s2">"compare-edits/qwen-image-edit-2511/</span><span class="nv">$e</span><span class="s2">.s{seed}.png"</span>
+<span class="k">done</span>
+</code></pre></div>
+<p>To measure cost as in <a href="#by-cost">By Cost</a>, run one seed per command with <code>/usr/bin/time -l</code> in
+front, and read its "real" time and its "peak memory footprint" line. Repeat each command three
+times, in turn with the others, and keep the median. For FLUX.3 Klein at fewer steps, change
+<code>--steps 16</code> to <code>--steps 8</code> or <code>--steps 4</code>.</p>
+<p>FLUX.3 Klein's 28 text-to-image pictures of T01, T02, T03, T04, T06, T07 and T15 on this page come
+from an 8-bit package that also quantizes the autoencoder's attention projections, so the published
+package gives pictures close to them but not identical (see <a href="#limits">Limits</a>). Every other picture
+of the page comes from the published weights.</p>
+<h3 id="your-own-prompts">Your Own Prompts<a class="headerlink" href="#your-own-prompts" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Write a full scene caption: medium and style, the scene, lighting and camera, and each subject
+  with its colours, materials and position (see <a href="../flux3/#prompting">Prompting</a>). Keep it under
+  about 200 words: FLUX.2 Klein and Z-Image encode at most 512 tokens.</li>
+<li>List the caption's required elements before you generate, and its requested text exactly.</li>
+<li>Give every model the same seeds. A seed samples the model's variety; it does not make two models'
+  pictures comparable pixel by pixel.</li>
+<li>Use at least two prompts and four seeds for each question, so that 8 pairs exist.</li>
+</ul>
+<h3 id="score">Score<a class="headerlink" href="#score" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Copy the pictures under random names before you score them, so that you do not know which model
+  made which.</li>
+<li>Score each required element 1, 0.5 or 0, as in <a href="#how-a-verdict-is-reached">How A Verdict Is Reached</a>.</li>
+<li>Transcribe requested text exactly and score it as 1 minus the edit distance divided by the length
+  of the requested string.</li>
+<li>A picture's score is the mean of its element scores and text accuracies.</li>
+<li>Ask a second person, or a second model, to score the same copies on their own.</li>
+</ul>
+<p>For edits, the change in the kept area of one result (here E1, with the rectangle of E1 from <code>rubric.json</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+
+<span class="n">source</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"docs/assets/flux3/comparison/sources/S1.png"</span><span class="p">)</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"compare-edits/flux3-klein/E1.s101.png"</span><span class="p">)</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">size</span> <span class="o">!=</span> <span class="n">source</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">Image</span><span class="o">.</span><span class="n">Resampling</span><span class="o">.</span><span class="n">LANCZOS</span><span class="p">)</span>
+<span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="mi">185</span><span class="p">,</span> <span class="mi">250</span><span class="p">,</span> <span class="mi">637</span><span class="p">,</span> <span class="mi">432</span>
+<span class="n">band</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="n">diff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">kept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">diff</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+<span class="n">kept</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">y0</span> <span class="o">-</span> <span class="n">band</span><span class="p">)</span> <span class="p">:</span> <span class="n">y1</span> <span class="o">+</span> <span class="n">band</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">x0</span> <span class="o">-</span> <span class="n">band</span><span class="p">)</span> <span class="p">:</span> <span class="n">x1</span> <span class="o">+</span> <span class="n">band</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"change in the kept area: </span><span class="si">{</span><span class="n">diff</span><span class="p">[</span><span class="n">kept</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> of 255"</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="what-a-verdict-needs">What A Verdict Needs<a class="headerlink" href="#what-a-verdict-needs" title="Permanent link">&para;</a></h3>
+<p>Pair the pictures of the same prompt and seed, and take your model's score minus the other's. Call
+it "better" only when:</p>
+<ul>
+<li>there are at least 8 pairs;</li>
+<li>the mean margin is 0.10 or more;</li>
+<li>the sign test over the pairs that are not tied (a pair is tied when its two scores differ by
+  less than 0.05) gives p of 0.10 or less, with more pairs in favour;</li>
+<li>each scorer, taken separately, gives a positive mean margin.</li>
+</ul>
+<p>Otherwise the result is "no clear difference". With a single scorer the last condition cannot be
+applied: call the result an indication. The sign test:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">comb</span>
+
+<span class="n">pairs_for</span><span class="p">,</span> <span class="n">pairs_against</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">0</span>  <span class="c1"># tied pairs are left out</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">pairs_for</span> <span class="o">+</span> <span class="n">pairs_against</span>
+<span class="n">p</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">comb</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">pairs_for</span><span class="p">,</span> <span class="n">pairs_against</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="n">n</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"p = </span><span class="si">{</span><span class="n">p</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<p>It prints <code>p = 0.062</code> for 5 and 0, and <code>p = 0.008</code> for 8 and 0.</p>
+<h3 id="not-shipped">Not Shipped<a class="headerlink" href="#not-shipped" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The full-size pictures: the sheets on this page hold reduced copies.</li>
+<li>The judges' notes on each picture.</li>
+<li>The programs that blind, score and aggregate the pictures.</li>
+</ul>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Two prompts stand for each dimension, and the four seeds of a prompt are not independent.</li>
+<li>The rule compares FLUX.3 Klein with each other model; it says nothing about how the other models
+  compare with each other.</li>
+<li>The judges are two vision-language models, with the agreement given under
+  <a href="#how-a-verdict-is-reached">How A Verdict Is Reached</a>; they differ most on T07.</li>
+<li>The comparison with the other models uses FLUX.3 Klein at 16 steps. At 8 and 4 steps it is
+  compared with itself only, in a set scored separately (<a href="#by-step-count">By Step Count</a>); no
+  verdict is computed between FLUX.3 Klein at 8 or 4 steps and another model.</li>
+<li>The Qwen Image 2512 + Lightning row is a pairing at <code>1024x1024</code> that this repository has not
+  validated.</li>
+<li>28 of the 56 FLUX.3 Klein text-to-image pictures (T01, T02, T03, T04, T06, T07 and T15) come from
+  an 8-bit package with the autoencoder's attention projections also at 8 bits, where the published
+  package keeps them at bfloat16. For 16 of them, the published package's picture of the same
+  prompt and seed has a PSNR of 44.99 dB or more against the scored one (median 49.0 dB; higher is
+  closer); the other 12 are not measured. The seven other prompts and all edits come from weights equal to the published ones.
+  The sheets show the scored pictures.</li>
+<li>One machine. Times come from one series of three rounds on one caption and one edit task, and
+  speed on this machine varies between series.</li>
+<li>Edits cover six tasks on two scenes, and Qwen Image Edit 2511 is compared after resampling.</li>
+<li>Not part of the comparison: short captions, non-square sizes, edits at 8 or 4 steps, and the
+  base checkpoint.</li>
+<li>Other families MLX-Gen runs (FLUX.2 Klein 4B, ERNIE Image Turbo, Bonsai Image, FIBO) are not in
+  the comparison.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "navigation.sections", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

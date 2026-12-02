@@ -634,6 +634,34 @@
   
   
     <li class="md-nav__item">
+      <a href="flux3-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="image-edit-modes/" class="md-nav__link">
         
   
@@ -1593,7 +1621,9 @@ long-running local jobs.</p>
   published 8-bit, 4-bit and bfloat16 packages of the distilled checkpoint that carry the FLUX
   Kommunity License files, LoRA adapters at run time, and a <code>1024x1024</code> run at 8.1 GB peak with
   the 8-bit package and <code>--low-ram</code> on an Apple M5 Max (see <a href="flux3/">FLUX.3 Image Klein</a> and
-  <a href="flux3-quantization/">FLUX.3 Image Klein Quantization</a>);</li>
+  <a href="flux3-quantization/">FLUX.3 Image Klein Quantization</a>, and
+  <a href="flux3-comparison/">FLUX.3 Image Klein Comparison</a> for how it compares with FLUX.2 Klein
+  9B, Z-Image Turbo and Qwen Image);</li>
 <li>image-to-image modes, including latent img2img, instruction/reference edits, multi-reference
   edits, masked edit/inpaint where the selected model supports <code>--mask-path</code> (Qwen edit models,
   base Qwen models natively with a tunable <code>--mask-strength</code> warm start or through the validated
@@ -2020,7 +2050,9 @@ The 0.18.11 release also validates the published A14B q8 T2V/I2V handles on a 41
 run from model files already on disk, apps can inspect supported modes before loading weights, and
 progress callbacks make long runs observable.</p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
-<p>Release notes are in the <a href="CHANGELOG.md">changelog</a>. 0.41.0 adds FLUX.3 Image Klein, distilled and
+<p>Release notes are in the <a href="changelog/">changelog</a>. 0.41.1 adds the
+<a href="flux3-comparison/">FLUX.3 Image Klein Comparison</a>: FLUX.3 Image Klein against FLUX.2 Klein
+9B, Z-Image Turbo and Qwen Image, and against itself at 16, 8 and 4 steps. 0.41.0 adds FLUX.3 Image Klein, distilled and
 base, for text-to-image and editing with up to ten reference images, and the distilled checkpoint's
 8-bit, 4-bit and bfloat16 packages, <code>AbstractFramework/flux-3-image-klein-8bit</code>, <code>-4bit</code> and <code>-bf16</code>
 (see <a href="flux3/">FLUX.3 Image Klein</a> and
@@ -2036,6 +2068,7 @@ and runs the SeedVR2 video VAE in a fraction of the memory with identical output
 <li><a href="api/">API and CLI</a>: command surface, router behavior, image-to-image modes, generative reframe, backend-specific outpaint, SeedVR2 sizing, Wan video sizes, capabilities, and Python entry points.</li>
 <li><a href="flux3/">FLUX.3 Image Klein</a>: access and license, scene-caption prompting, text-to-image, editing with one to ten references, quantization and prepared packages, LoRA adapters, measured memory and speed, and current limits.</li>
 <li><a href="flux3-quantization/">FLUX.3 Image Klein Quantization</a>: what the 8-bit, 4-bit and bfloat16 packages store, the width each layer takes for each <code>-q</code> (<code>-q 4</code> is a 6-bit transformer with a 4-bit text encoder; the autoencoder stays bfloat16), peak memory and speed per package with and without <code>--low-ram</code>, velocity error and same-seed image comparisons by width, a blind rating, the tests behind each figure, and limits.</li>
+<li><a href="flux3-comparison/">FLUX.3 Image Klein Comparison</a>: FLUX.3 Image Klein against FLUX.2 Klein 9B, Z-Image Turbo and Qwen Image 2512 (and Qwen Image Edit 2511 for edits), each from its 8-bit package, and against itself at 16, 8 and 4 steps: verdicts by a stated rule, scores by dimension, prompt, edit task and step count with contact sheets, time and peak memory, the files to run it again, and limits.</li>
 <li><a href="image-edit-modes/">Image edit modes</a>: what latent img2img, edit-reference, multi-reference, generative reframe, and outpaint mean in practice, with examples.</li>
 <li><a href="wan-video/">Wan video</a>: practical Wan2.2 T2V/I2V sizing, plain and masked prompt-guided A14B video-to-video with included proof artifacts, the natively ported Wan2.1-VACE-1.3B route (reference-image object injection and learned mask conditioning), a measured motion-fidelity ladder (strength vs gesture preservation), broader A14B target size families, and 5-second M5 Max comparison clips.</li>
 <li><a href="minimax-h3/">MiniMax-H3 video with audio</a>: text-to-video and first-frame image-to-video with a generated stereo soundtrack, the three published packages, memory by machine size, prompting, sizing, and measured runtime.</li>
@@ -2054,11 +2087,11 @@ and runs the SeedVR2 video VAE in a fraction of the memory with identical output
 </ul>
 <h2 id="for-ai-agents">For AI agents<a class="headerlink" href="#for-ai-agents" title="Permanent link">&para;</a></h2>
 <p>If you are an AI agent that will run <code>mlxgen</code> or call MLX-Gen from Python, load the package agent
-skill at <a href="skills/mlx-gen/SKILL.md"><code>skills/mlx-gen/SKILL.md</code></a> first. It covers what to check before
+skill at <a href="https://github.com/lpalbou/mlx-gen/blob/main/skills/mlx-gen/SKILL.md"><code>skills/mlx-gen/SKILL.md</code></a> first. It covers what to check before
 an expensive run, the download-first contract, how model ids resolve, recipes per task, and the
 common failures with their fixes. To register it, copy the <code>skills/mlx-gen/</code> folder into your
 agent's skills directory. For MiniMax-H3, its
-<a href="skills/mlx-gen/references/minimax-h3.md">reference</a> lists peak memory by package and mode, and
+<a href="https://github.com/lpalbou/mlx-gen/blob/main/skills/mlx-gen/references/minimax-h3.md">reference</a> lists peak memory by package and mode, and
 <a href="minimax-h3-memory/">MiniMax-H3 memory, speed and quantization</a> has the measurements behind
 it.</p>
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>

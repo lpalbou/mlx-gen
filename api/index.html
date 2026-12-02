@@ -479,6 +479,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -2783,7 +2811,7 @@ requires.</p>
 one reference (<code>flux3.edit</code>) or two to ten (<code>flux3.multi-reference</code>). It expects a full scene caption,
 so pass it with <code>--prompt-file</code>:</p>
 <div class="highlight"><pre><span></span><code>mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--images<span class="w"> </span>first.png<span class="w"> </span>second.png<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--prompt-file<span class="w"> </span>combine_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>combined.png
+<span class="w">  </span>--prompt-file<span class="w"> </span>combine_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">11</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>combined.png
 </code></pre></div>
 <p><code>mlxgen generate</code> routes FLUX.3 to the family command <code>mlxgen-generate-flux3</code>, which takes the
 references as <code>--image-paths</code>. Sizes are multiples of 16; an edit with no <code>--width</code> / <code>--height</code>

@@ -37,6 +37,10 @@
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
+         <loc>https://www.lpalbou.info/mlx-gen/flux3-comparison/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
          <loc>https://www.lpalbou.info/mlx-gen/flux3-quantization/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
@@ -834,6 +838,34 @@
     </url>
     <url>
          <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0165_lora_key_check_before_weights_load/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0166_reproducible_shard_layout_across_environments/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0167_saved_tokenizer_config_carries_load_options/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0168_prompt_file_read_before_the_model_loads/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0169_readme_links_on_pypi_and_the_docs_home/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0170_flux3_first_use_messages_and_help/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0171_flux3_cards_and_pages_reading_pass/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://www.lpalbou.info/mlx-gen/backlog/proposed/0172_flux3_edit_of_an_own_image_with_its_seed/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>

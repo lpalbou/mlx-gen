@@ -479,6 +479,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../flux3-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../image-edit-modes/" class="md-nav__link">
         
   
@@ -1315,6 +1343,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-flux3-edit-returns-almost-the-same-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A FLUX.3 Edit Returns Almost The Same Picture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-package-calls-mflux-generate-flux2-directly-and-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1721,6 +1760,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-flux3-edit-returns-almost-the-same-picture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A FLUX.3 Edit Returns Almost The Same Picture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-package-calls-mflux-generate-flux2-directly-and-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2074,6 +2124,13 @@ snapshot or package with missing tensors (an interrupted download, a file remove
 tensors the model does not have (another model's files in the folder) is refused, and the message
 names the component and the first tensors concerned. Download the checkpoint again with
 <code>mlxgen download</code>, or prepare the package again from the official repository.</p>
+<h2 id="a-flux3-edit-returns-almost-the-same-picture">A FLUX.3 Edit Returns Almost The Same Picture<a class="headerlink" href="#a-flux3-edit-returns-almost-the-same-picture" title="Permanent link">&para;</a></h2>
+<p>This happens when the edit has the seed and size of the FLUX.3 picture it edits: it starts from
+the same noise. A photograph, or a picture from another model, is not affected. A local repaint
+still applies; a change across the whole picture, or an object brought from a second reference,
+barely shows. Run the edit with another <code>--seed</code> (or with none, which takes a new time-based
+seed), and give each step of a chain of edits its own seed. See
+<a href="../flux3/#editing-with-reference-images">Editing With Reference Images</a>.</p>
 <h2 id="a-package-calls-mflux-generate-flux2-directly-and-fails">A Package Calls <code>mflux-generate-flux2*</code> Directly And Fails<a class="headerlink" href="#a-package-calls-mflux-generate-flux2-directly-and-fails" title="Permanent link">&para;</a></h2>
 <p>If another package shells out to <code>mflux-generate-flux2</code> or <code>mflux-generate-flux2-edit</code>, treat that
 as a legacy integration path. New integrations should call <code>mlxgen generate</code> instead.</p>

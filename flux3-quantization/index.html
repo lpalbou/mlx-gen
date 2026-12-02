@@ -16,7 +16,7 @@
         <link rel="prev" href="../flux3/">
       
       
-        <link rel="next" href="../image-edit-modes/">
+        <link rel="next" href="../flux3-comparison/">
       
       
         
@@ -665,6 +665,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flux3-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1639,7 +1667,9 @@ needs, how far each width moves the output from the bfloat16 weights, and which 
 every figure. For commands, prompting,
 editing and adapters see <a href="../flux3/">FLUX.3 Image Klein</a>; for the quantization policy of every model
 family see <a href="../quantization/">Quantization</a>; for the license files a package carries see
-<a href="../huggingface-publishing/#license-and-access-wording">Hugging Face Publishing</a>.</p>
+<a href="../huggingface-publishing/#license-and-access-wording">Hugging Face Publishing</a>; for how the 8-bit
+package compares with other image models see
+<a href="../flux3-comparison/">FLUX.3 Image Klein Comparison</a>.</p>
 <p>Every measurement on this page uses the distilled checkpoint (<code>black-forest-labs/flux-3-image-klein</code>)
 on an Apple M5 Max with 128 GB of unified memory and MLX 0.32.5, at 16 steps. Sizes are in GB
 (10^9 bytes).</p>
@@ -1941,7 +1971,7 @@ mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class
 
 <span class="c1"># An edit with one reference.</span>
 mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>AbstractFramework/flux-3-image-klein-8bit<span class="w"> </span>--image<span class="w"> </span>reference.png<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--prompt-file<span class="w"> </span>edit_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>edit.png
+<span class="w">  </span>--prompt-file<span class="w"> </span>edit_caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">11</span><span class="w"> </span>--steps<span class="w"> </span><span class="m">16</span><span class="w"> </span>--output<span class="w"> </span>edit.png
 
 <span class="c1"># The official repository, quantized at load: the widths of the 4-bit package.</span>
 mlxgen<span class="w"> </span>generate<span class="w"> </span>--model<span class="w"> </span>black-forest-labs/flux-3-image-klein<span class="w"> </span>-q<span class="w"> </span><span class="m">4</span><span class="w"> </span>--prompt-file<span class="w"> </span>caption.txt<span class="w"> </span>--seed<span class="w"> </span><span class="m">7</span><span class="w"> </span>--output<span class="w"> </span>lighthouse.png

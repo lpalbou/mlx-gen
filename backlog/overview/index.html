@@ -475,6 +475,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../flux3-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FLUX.3 Image Klein Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../image-edit-modes/" class="md-nav__link">
         
   
@@ -1488,7 +1516,7 @@ outside chat history.</p>
 </tr>
 <tr>
 <td>Proposed</td>
-<td style="text-align: right;">73</td>
+<td style="text-align: right;">80</td>
 </tr>
 <tr>
 <td>Completed</td>
@@ -1504,7 +1532,7 @@ outside chat history.</p>
 </tr>
 </tbody>
 </table>
-<p>Counts are item files (recounted 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
+<p>Counts are item files (recounted 2026-12-02 after proposed items 0166-0172 were filed; 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
 2026-07-25 release hygiene had moved 0093-0095, 0097-0099, and release
 item 0101 to completed/), including topic-track items under
 <code>planned/memory/</code>; the completed <code>planned/runtime_contracts/</code> track holds only its index.
@@ -2437,6 +2465,48 @@ memory follow-up state.</p>
 <td><a href="../proposed/0165_lora_key_check_before_weights_load/">Check adapter keys and shapes before the weights load</a></td>
 <td>LoRA, FLUX.3, shared loader</td>
 <td>Promote with item 0157 or a report of a slow refusal: kind, metadata and types are checked before the load, keys and shapes only after every weight file is read.</td>
+</tr>
+<tr>
+<td>0166</td>
+<td><a href="../proposed/0166_reproducible_shard_layout_across_environments/">One tensor layout for package shards in every environment</a></td>
+<td>packaging, quantization, reproducibility</td>
+<td>Promote when a published package is rebuilt in another environment or with the next change to <code>ModelSaver</code>: two environments wrote the same tensors in a different order, so every weight file's SHA-256 differed.</td>
+</tr>
+<tr>
+<td>0167</td>
+<td><a href="../proposed/0167_saved_tokenizer_config_carries_load_options/">Keep load options out of the saved tokenizer config</a></td>
+<td>packaging, tokenizer</td>
+<td>Promote before a package is prepared outside the <code>uv.lock</code> environment: transformers 5.24.1 writes <code>local_files_only</code> into <code>tokenizer_config.json</code>, 5.0.0 does not.</td>
+</tr>
+<tr>
+<td>0168</td>
+<td><a href="../proposed/0168_prompt_file_read_before_the_model_loads/">Read the prompt before the model loads</a></td>
+<td>CLI, all families</td>
+<td>Promote with the next change to the shared command plumbing: a missing or empty <code>--prompt-file</code> is reported after the weights load, on standard output, with exit status 0.</td>
+</tr>
+<tr>
+<td>0169</td>
+<td><a href="../proposed/0169_readme_links_on_pypi_and_the_docs_home/">README links that work on PyPI and on the docs home page</a></td>
+<td>docs, packaging, release</td>
+<td>Promote before the release after 0.41.1: the relative README links lead nowhere on pypi.org, and one home-page image is rewritten to a GitHub page.</td>
+</tr>
+<tr>
+<td>0170</td>
+<td><a href="../proposed/0170_flux3_first_use_messages_and_help/">FLUX.3 messages and help a first-time user meets</a></td>
+<td>FLUX.3, CLI</td>
+<td>Promote on a user report or with the next FLUX.3 change: two refusals end in tracebacks, 13 are printed under another program name, and the family help describes options it refuses.</td>
+</tr>
+<tr>
+<td>0171</td>
+<td><a href="../proposed/0171_flux3_cards_and_pages_reading_pass/">Reading pass on the FLUX.3 cards and pages</a></td>
+<td>FLUX.3, docs, model cards</td>
+<td>Promote with the next documentation pass: card examples and links, the wide Summary table, GiB and GB side by side, backlog pages in the site search.</td>
+</tr>
+<tr>
+<td>0172</td>
+<td><a href="../proposed/0172_flux3_edit_of_an_own_image_with_its_seed/">Say so when a FLUX.3 edit reuses the seed of its reference</a></td>
+<td>FLUX.3, editing, CLI</td>
+<td>Promote on a user report or with the next FLUX.3 change: an edit of a FLUX.3 image with the seed and size that generated it returns almost the same picture, and the run gives no sign of it.</td>
 </tr>
 </tbody>
 </table>
