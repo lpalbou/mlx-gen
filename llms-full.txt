@@ -974,8 +974,8 @@ mlxgen generate --model black-forest-labs/flux-3-image-klein -q 8 --prompt-file 
 
 Steps: the distilled checkpoint is the few-step model (trained for 4 to 16 steps, 16 by default).
 `--steps 8` takes 30 s instead of 57 s for a `1024x1024` picture and, scored blind against 16 steps
-on 14 prompts at four seeds, shows no clear difference on any dimension (lower on exact counts of
-objects only, 0.87 against 0.96); `--steps 4` takes 18 s and is a draft setting (lower on 11 of the
+on 14 prompts at four seeds, shows no clear difference on any dimension (largest gap on exact counts
+of objects, 0.88 against 0.96); `--steps 4` takes 18 s and is a draft setting (lower on 11 of the
 14 prompts, about twice the artefacts). Peak memory is the same at every step count.
 
 The first four commands run the published 8-bit package (9.9 GB, gated on its own page), which
@@ -1239,7 +1239,7 @@ defect, and their picture scores correlate at 0.78 (0.64 on edits).
 Verdicts: better than FLUX.2 Klein 9B at counting (0.97 against 0.76, +0.22, 8 of 8 pairs,
 p = 0.008). At the limit of the rule: text rendering against FLUX.2 Klein 9B (0.99 against 0.88,
 +0.11; 5 for, 0 against, 3 tied, p = 0.062; three of the five pairs and most of the margin come
-from the three-line menu T03, where FLUX.2 Klein 9B drops a line or gives it the wrong price in 3 of
+from the three-line menu T03, where FLUX.2 Klein 9B drops a line or a price in 3 of
 4 seeds) and dense and unusual scenes against Z-Image
 Turbo (0.83 against 0.72, margin 0.104 for a threshold of 0.10; 5, 0, 3, p = 0.062). No dimension
 is worse. No clear difference elsewhere, including every dimension against Qwen Image 2512 +
@@ -1286,10 +1286,10 @@ rule with 16 steps as the reference.
 | --- | ---: | ---: | ---: |
 | composition | 1.00 | 1.00 | 0.99 |
 | text rendering | 1.00 | 1.00 | 0.97 |
-| counting | 0.96 | 0.87 | 0.83 |
+| counting | 0.96 | 0.88 | 0.83 |
 | realism and anatomy | 0.89 | 0.88 | 0.84 |
 | fine detail | 0.79 | 0.79 | 0.77 |
-| illustration style | 0.93 | 0.94 | 0.87 |
+| illustration style | 0.93 | 0.94 | 0.88 |
 | dense and unusual scenes | 0.86 | 0.87 | 0.85 |
 | all 14 prompts | 0.919 | 0.908 | 0.876 |
 
@@ -1320,8 +1320,9 @@ three, time with model load included, peak physical footprint from `/usr/bin/tim
 | Qwen Image Edit 2511 + Lightning, edit of a `768x512` source | 4 | 98 s | 96.1 to 98.4 s | 47.9 GB |
 
 Speed varies between series of runs on that machine, so the rows are compared with each other
-only. With four pictures per process the peaks were 24.7, 31.5, 25.5 and 48.7 GB for the four
-text-to-image rows at 16, 4, 9 and 4 steps, and 21.7, 28.0 and 49.3 GB for the edits. With
+only. With four pictures per process the highest peaks were 25.8, 31.6, 26.1 and 48.9 GB for the
+four text-to-image rows at 16, 4, 9 and 4 steps (medians 24.7, 31.5, 25.5 and 48.7 GB), and 21.9,
+28.1 and 49.5 GB for the edits (medians 21.7, 28.0 and 49.3 GB). With
 `--low-ram` the FLUX.3 Klein 8-bit package peaks at 8.1 GB; no other model was run with it.
 
 Files under `docs/assets/flux3/comparison/`: `prompts/` (T01.txt to T15.txt without T13,

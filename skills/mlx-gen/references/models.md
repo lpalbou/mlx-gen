@@ -67,10 +67,10 @@ FLUX.3 Image Klein, in GB of 10^9 bytes:
 Not covered by a published memory benchmark: FLUX.2 Klein 9B, Qwen 4-bit edit packages, and other
 Z-Image combinations. Measure a small profile first. The FLUX.3 Image Klein comparison runs measured
 these peaks at `1024x1024` in default mode, one process generating four pictures (physical
-footprint, GB of 10^9 bytes): FLUX.2 Klein 9B 8-bit 31.5 GB, Z-Image Turbo 8-bit 25.5 GB, Qwen Image
-2512 8-bit with its Lightning adapter 48.7 GB (a pairing not validated in this repository at this
-size); for an edit of a `768x512` source, FLUX.2 Klein 9B
-28.0 GB and Qwen Image Edit 2511 8-bit with its Lightning adapter 49.3 GB. Plan for these at
+footprint, GB of 10^9 bytes, highest process): FLUX.2 Klein 9B 8-bit 31.6 GB, Z-Image Turbo 8-bit
+26.1 GB, Qwen Image 2512 8-bit with its Lightning adapter 48.9 GB (a pairing not validated in this
+repository at this size); for an edit of a `768x512` source, FLUX.2 Klein 9B 28.1 GB and Qwen Image
+Edit 2511 8-bit with its Lightning adapter 49.5 GB. Plan for these at
 `1024x1024`; the table above rests on smaller profiles.
 
 ## Image families

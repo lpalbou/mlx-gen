@@ -297,7 +297,7 @@ comparison on your own prompts.
 
 16, the default, or 8 when time matters. The distilled checkpoint is the model's few-step version,
 trained for 4 to 16 steps. Scored against 16 steps on 14 prompts at four seeds, `--steps 8` scores
-close to 16 on every dimension; the largest gap is on exact counts of objects (0.87 against 0.96),
+close to 16 on every dimension; the largest gap is on exact counts of objects (0.88 against 0.96),
 under the threshold of the comparison's rule. A `1024x1024` picture takes 30 s instead of 57 s. `--steps 4` takes 18 s and is a draft
 setting: lower on 11 of the 14 prompts, with about twice the artefacts. Peak memory is the same at
 every step count. The base checkpoint runs 50 steps with guidance. See

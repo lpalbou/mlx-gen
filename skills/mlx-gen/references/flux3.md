@@ -21,7 +21,7 @@ refusals.
 - Sizes: positive multiples of 16; default `1024x1024`. At least 2 steps. Base guidance is at least
   `1.0` (`1.0` runs without classifier-free guidance and takes no negative prompt).
 - Steps on the distilled checkpoint: 16 by default; `--steps 8` when the user wants speed (no clear
-  difference from 16 in a blind scoring, lower on exact counts of objects only; 30 s against 57 s
+  difference from 16 in a blind scoring, largest gap on exact counts of objects; 30 s against 57 s
   for a `1024x1024` picture); `--steps 4` (18 s) for drafts only. Same peak memory at every count.
 - Identity: a model is FLUX.3 only when its name resolves to one of the two entries above (alias,
   repository id, a repository or folder named after one such as `flux-3-image-klein-8bit`, or
@@ -235,8 +235,8 @@ differences below as such.
   3.84, 3.45 and 1.62. Qwen Image Edit 2511 keeps it closest on 19 of 20 pictures (after resampling
   its `1248x832` output); FLUX.3 and FLUX.2 Klein 9B are not ordered.
 - FLUX.3 against itself, scored in a set of its own (16, 8 and 4 steps, all 14 prompts: 0.919,
-  0.908 and 0.876): 8 steps shows no clear difference from 16 on any dimension and is lower on
-  counting only (0.87 against 0.96, under the rule's margin); 4 steps is lower on 11 of 14 prompts
+  0.908 and 0.876): 8 steps shows no clear difference from 16 on any dimension; its one gap above
+  0.01 is on counting (0.88 against 0.96, under the rule's margin); 4 steps is lower on 11 of 14 prompts
   with about twice the artefact points, and 16 steps is better at counting at the limit of the
   rule (0.96 against 0.83).
 - Cost of one `1024x1024` picture in its own process, model load included, median of three rounds

@@ -22,7 +22,7 @@ unchanged for every model family.
   sources, required elements and per-picture scores are in `docs/assets/flux3/comparison/`, with
   the commands and scoring snippets to run the comparison again or on your own prompts.
 - The same page scores FLUX.3 Image Klein at 16, 8 and 4 steps: 8 steps shows no clear difference
-  from 16 on any dimension and trails on counting only, and 4 steps is a draft setting.
+  from 16 on any dimension, with its largest gap on counting, and 4 steps is a draft setting.
   [FLUX.3 Image Klein](docs/flux3.md) says when to pass `--steps 8`.
 - [FLUX.3 Image Klein](docs/flux3.md) shows, with pictures and measured differences, how an edit
   behaves at the seed that generated its reference and at another seed; the

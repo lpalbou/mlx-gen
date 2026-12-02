@@ -110,17 +110,18 @@ difference from its own 16 steps. Use the tiers above to see what fits, then the
 choose among the models that fit.
 
 Peak memory in the comparison runs (default mode, one process generating four pictures, peak
-physical footprint, GB of 10^9 bytes):
+physical footprint, GB of 10^9 bytes; the highest of the 14 processes of a text-to-image row or of
+the 6 processes of an edit row):
 
 | Route | Model | Profile | Peak memory |
 | --- | --- | --- | ---: |
-| T2I | `AbstractFramework/flux-3-image-klein-8bit` | `1024x1024`, `16` steps | `24.7 GB` |
-| T2I | `AbstractFramework/flux.2-klein-9b-8bit` | `1024x1024`, `4` steps | `31.5 GB` |
-| T2I | `AbstractFramework/z-image-turbo-8bit` | `1024x1024`, `9` steps | `25.5 GB` |
-| T2I | `AbstractFramework/qwen-image-2512-8bit` with the 2512 Lightning adapter | `1024x1024`, `4` steps (a pairing not validated in this repository at this size) | `48.7 GB` |
-| Edit/reference I2I | `AbstractFramework/flux-3-image-klein-8bit` | one `768x512` source, `16` steps | `21.7 GB` |
-| Edit/reference I2I | `AbstractFramework/flux.2-klein-9b-8bit` | one `768x512` source, `4` steps | `28.0 GB` |
-| Edit/reference I2I | `AbstractFramework/qwen-image-edit-2511-8bit` with the 2511 Edit Lightning adapter | one `768x512` source, output `1248x832`, `4` steps | `49.3 GB` |
+| T2I | `AbstractFramework/flux-3-image-klein-8bit` | `1024x1024`, `16` steps | `25.8 GB` |
+| T2I | `AbstractFramework/flux.2-klein-9b-8bit` | `1024x1024`, `4` steps | `31.6 GB` |
+| T2I | `AbstractFramework/z-image-turbo-8bit` | `1024x1024`, `9` steps | `26.1 GB` |
+| T2I | `AbstractFramework/qwen-image-2512-8bit` with the 2512 Lightning adapter | `1024x1024`, `4` steps (a pairing not validated in this repository at this size) | `48.9 GB` |
+| Edit/reference I2I | `AbstractFramework/flux-3-image-klein-8bit` | one `768x512` source, `16` steps | `21.9 GB` |
+| Edit/reference I2I | `AbstractFramework/flux.2-klein-9b-8bit` | one `768x512` source, `4` steps | `28.1 GB` |
+| Edit/reference I2I | `AbstractFramework/qwen-image-edit-2511-8bit` with the 2511 Edit Lightning adapter | one `768x512` source, output `1248x832`, `4` steps | `49.5 GB` |
 
 These profiles are larger than the ones the tiers rest on for Z-Image Turbo (`768x432`) and Qwen
 Image 2512 (`768x336`, without the adapter), which are peak RSS figures. At `1024x1024` in default
@@ -132,5 +133,5 @@ MLX-Gen has additional validated quality surfaces that are not promoted here bec
 docs do not yet include a strong enough route-specific memory benchmark for a conservative public
 recommendation. That includes `FLUX.2 Klein 9B`, `Qwen` q4 edit packages, and broader `Z-Image`
 q4/q8 route combinations outside the measured rows above. FLUX.2 Klein 9B's 8-bit package is
-measured in the comparison profile only (31.5 GB at `1024x1024`, 28.0 GB for an edit of a `768x512`
+measured in the comparison profile only (31.6 GB at `1024x1024`, 28.1 GB for an edit of a `768x512`
 source), with no smaller profile and no `--low-ram` run.

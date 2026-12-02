@@ -26,7 +26,7 @@ time and memory as on the scores.
 | Configuration | Steps | Time for one picture | Peak memory | What the scores say |
 | --- | ---: | ---: | ---: | --- |
 | FLUX.3 Klein | 16 | 57 s | 23.1 GB | the setting every row below is compared with |
-| FLUX.3 Klein | 8 | 30 s | 23.7 GB | no difference from 16 steps passes the rule on any dimension; the largest gap is on counting (0.87 against 0.96) |
+| FLUX.3 Klein | 8 | 30 s | 23.7 GB | no difference from 16 steps passes the rule on any dimension; the largest gap is on counting (0.88 against 0.96) |
 | FLUX.3 Klein | 4 | 18 s | 23.6 GB | a draft setting: lower than 16 steps on 11 of the 14 prompts, with about twice the artefacts |
 | FLUX.2 Klein 9B | 4 | 28 s | 30.3 GB | FLUX.3 Klein at 16 steps is better at counting, and at text rendering at the limit of the rule; no clear difference on the five other dimensions and on editing |
 | Z-Image Turbo | 9 | 58 s | 24.2 GB | FLUX.3 Klein at 16 steps is better at dense and unusual scenes, at the limit of the rule; no clear difference on the six other dimensions |
@@ -37,8 +37,8 @@ included: the median of three runs made in one series (see [By Cost](#by-cost)).
 machine change from one series of runs to another, so compare the rows with each other.
 
 - **Choosing.** Start from the memory and time columns. The scores separate the models only on
-  counting and, narrowly, on text rendering (against FLUX.2 Klein 9B) and on dense and unusual
-  scenes (against Z-Image Turbo).
+  counting (against FLUX.2 Klein 9B) and, narrowly, on text rendering (against FLUX.2 Klein 9B)
+  and on dense and unusual scenes (against Z-Image Turbo).
 
 - **Quality.** A difference counts as a verdict only when it passes a rule fixed in advance (see
   [How A Verdict Is Reached](#how-a-verdict-is-reached)). Under it, FLUX.3 Klein at 16 steps is
@@ -216,7 +216,8 @@ full size.
 | editing | no clear difference (9, 6, 9) | no edit row | against Qwen Image Edit 2511 + Lightning: no clear difference (5, 7, 12) |
 
 FLUX.2 Klein 9B and Qwen Image Edit 2511 + Lightning are compared on editing. Z-Image Turbo and Qwen
-Image 2512 have no row in the edit comparison.
+Image 2512 have no row in the edit comparison. The Qwen Image 2512 column describes the Lightning
+pairing at `1024x1024`, which this repository has not validated.
 
 ### Counting
 
@@ -241,7 +242,7 @@ FLUX.3 Klein is better than FLUX.2 Klein 9B at text rendering, at the limit of t
 against 0.88, a margin of +0.11, with 5 pairs for, 0 against and 3 tied (p = 0.062). With one pair
 fewer in favour, the sign test gives p = 0.125 and the rule gives no verdict. Three of the five
 pairs in favour and about three quarters of the margin come from the three-line menu, T03 (0.99
-against 0.82): FLUX.2 Klein 9B drops a line or gives it the wrong price in 3 of its 4 pictures. The
+against 0.82): FLUX.2 Klein 9B drops a line or a price in 3 of its 4 pictures. The
 two other pairs come from T02 (1.00 against 0.94): both models write the two requested strings, and
 FLUX.2 Klein 9B adds a garbled second card at seed 202 and a malformed letter on the sign at seed
 404.
@@ -570,10 +571,10 @@ set, so the scores of this section stand on their own and are not mixed with the
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | composition | T01, T05 | 1.00 | 1.00 | 0.99 | no clear difference (0, 0, 8) | no clear difference (0, 0, 8) |
 | text rendering | T02, T03 | 1.00 | 1.00 | 0.97 | no clear difference (0, 0, 8) | no clear difference (2, 0, 6) |
-| counting | T04, T14 | 0.96 | 0.87 | 0.83 | no clear difference (5, 0, 3) | 16 steps better, at the limit of the rule (5, 0, 3) |
+| counting | T04, T14 | 0.96 | 0.88 | 0.83 | no clear difference (5, 0, 3) | 16 steps better, at the limit of the rule (5, 0, 3) |
 | realism and anatomy | T06, T10 | 0.89 | 0.88 | 0.84 | no clear difference (0, 0, 8) | no clear difference (3, 0, 5) |
 | fine detail | T07, T15 | 0.79 | 0.79 | 0.77 | no clear difference (1, 1, 6) | no clear difference (1, 0, 7) |
-| illustration style | T08, T09 | 0.93 | 0.94 | 0.87 | no clear difference (1, 2, 5) | no clear difference (3, 1, 4) |
+| illustration style | T08, T09 | 0.93 | 0.94 | 0.88 | no clear difference (1, 2, 5) | no clear difference (3, 1, 4) |
 | dense and unusual scenes | T11, T12 | 0.86 | 0.87 | 0.85 | no clear difference (0, 0, 8) | no clear difference (0, 0, 8) |
 | all 14 prompts | | 0.919 | 0.908 | 0.876 | | |
 
@@ -582,7 +583,7 @@ columns give the verdict of the rule for 16 steps against the other step count, 
 16 steps, against it and tied.
 
 - **8 steps.** No difference from 16 steps passes the rule on any dimension. Counting is the one
-  dimension where 8 steps trails: 0.87 against 0.96, a margin of 0.083 for a threshold of 0.10, with 5 pairs
+  dimension where 8 steps trails by more than 0.01: 0.88 against 0.96, a margin of 0.083 for a threshold of 0.10, with 5 pairs
   in favour of 16 steps, none against and 3 tied. On the other dimensions, on the whole-picture
   score and on artefacts, the two are level.
 - **4 steps.** Lower than 16 steps on 11 of the 14 prompts, with about twice the artefact points
@@ -687,8 +688,12 @@ highest.
   [FLUX.3 Image Klein: Memory And Speed](flux3.md#memory-and-speed)). Compare the rows of these
   tables with each other, not with a time measured in another series.
 - A process that generates four pictures, as in the runs that made the pictures of this page,
-  peaked at 24.7 GB for FLUX.3 Klein, 31.5 GB for FLUX.2 Klein 9B, 25.5 GB for Z-Image Turbo and
-  48.7 GB for Qwen Image 2512 + Lightning; for edits, at 21.7, 28.0 and 49.3 GB.
+  peaks higher: the highest of the 14 processes of each model reached 25.8 GB for FLUX.3 Klein,
+  31.6 GB for FLUX.2 Klein 9B, 26.1 GB for Z-Image Turbo and 48.9 GB for Qwen Image 2512 +
+  Lightning (medians 24.7, 31.5, 25.5 and 48.7 GB); for edits, 21.9, 28.1 and 49.5 GB (medians
+  21.7, 28.0 and 49.3 GB).
+- The Qwen Image 2512 row is the Lightning pairing at `1024x1024`, which this repository has not
+  validated.
 - With `--low-ram`, FLUX.3 Klein's 8-bit package peaks at 8.1 GB for a `1024x1024` picture (see
   [FLUX.3 Image Klein Quantization](flux3-quantization.md#memory-and-speed)). No other model of
   this page was run with `--low-ram` here.
@@ -760,8 +765,8 @@ mlxgen download --model lightx2v/Qwen-Image-Edit-2511-Lightning --all-files
 ```
 
 Download only what fits your Mac. With four pictures per process, as in the loops below, FLUX.3
-Klein peaked at 24.7 GB, FLUX.2 Klein 9B at 31.5 GB, Z-Image Turbo at 25.5 GB, and the two Qwen
-rows near 49 GB. The method works just as well on only the models that fit, and on your own
+Klein peaked at up to 25.8 GB, FLUX.2 Klein 9B at 31.6 GB, Z-Image Turbo at 26.1 GB, and the two
+Qwen rows at 49 to 50 GB. The method works just as well on only the models that fit, and on your own
 prompts.
 
 ### Run
