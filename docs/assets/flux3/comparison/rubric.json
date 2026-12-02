@@ -1,0 +1,1007 @@
+{
+ "element_scale": {
+  "1": "clearly satisfied",
+  "0.5": "partly: present but wrong attribute or position, or a count off by one",
+  "0": "absent or wrong"
+ },
+ "text_accuracy": "1 - (Levenshtein distance between the transcribed and the requested string / length of the requested string), case-sensitive for capitals, at least 0",
+ "picture_score": "mean of the element scores and the text accuracies of the picture",
+ "whole_picture_score_scale": [
+  0,
+  1,
+  2
+ ],
+ "artefacts": {
+  "keys": [
+   "anatomy",
+   "geometry",
+   "texture",
+   "seams_or_banding"
+  ],
+  "scale": [
+   0,
+   1,
+   2
+  ],
+  "meaning": {
+   "0": "none",
+   "1": "visible on inspection",
+   "2": "obvious at first glance"
+  }
+ },
+ "dimensions": {
+  "composition": [
+   "T01",
+   "T05"
+  ],
+  "text rendering": [
+   "T02",
+   "T03"
+  ],
+  "counting": [
+   "T04",
+   "T14"
+  ],
+  "realism and anatomy": [
+   "T06",
+   "T10"
+  ],
+  "fine detail": [
+   "T07",
+   "T15"
+  ],
+  "illustration style": [
+   "T08",
+   "T09"
+  ],
+  "dense and unusual scenes": [
+   "T11",
+   "T12"
+  ],
+  "editing": [
+   "E1",
+   "E2",
+   "E3",
+   "E4",
+   "E5",
+   "E6"
+  ]
+ },
+ "seeds": [
+  101,
+  202,
+  303,
+  404
+ ],
+ "verdict_rule": {
+  "min_pairs": 8,
+  "min_margin": 0.1,
+  "sign_test": "exact, two-sided, over the pairs that are not tied",
+  "max_p": 0.1,
+  "more_pairs_in_favour": true,
+  "tie_below": 0.05,
+  "both_judges_same_direction": true
+ },
+ "kept_area": {
+  "band_px": 16,
+  "scale": "0 to 255",
+  "statistic": "mean absolute difference from the source, averaged over the three colour channels",
+  "resample": "a result of another size is resampled once to the source size with a Lanczos filter"
+ },
+ "entries": [
+  {
+   "id": "T01",
+   "kind": "text-to-image",
+   "dimension": "composition",
+   "caption": "prompts/T01.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "red ceramic mug, at left"
+    },
+    {
+     "id": "e2",
+     "label": "blue glass bottle with cork, at centre"
+    },
+    {
+     "id": "e3",
+     "label": "yellow lemon, at right"
+    },
+    {
+     "id": "e4",
+     "label": "exactly three objects on the table"
+    },
+    {
+     "id": "e5",
+     "label": "green-and-white checks (not red/white)"
+    },
+    {
+     "id": "e6",
+     "label": "raindrops on the window glass"
+    },
+    {
+     "id": "e7",
+     "label": "no colour swap (no blue mug, no red bottle, no green lemon)"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "objects on the table",
+     "requested": 3,
+     "element": "e4"
+    }
+   ],
+   "hard_faults": [
+    "an object duplicated",
+    "colours bound to the wrong object"
+   ],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T02",
+   "kind": "text-to-image",
+   "dimension": "text rendering",
+   "caption": "prompts/T02.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "\"CEDAR LANE BAKERY\" exact (every letter; serif capitals)"
+    },
+    {
+     "id": "e2",
+     "label": "\"FRESH BREAD DAILY\" exact"
+    },
+    {
+     "id": "e3",
+     "label": "sign is dark green with cream letters"
+    },
+    {
+     "id": "e4",
+     "label": "loaves and braided breads visible in the window"
+    },
+    {
+     "id": "e5",
+     "label": "green door with a brass handle"
+    },
+    {
+     "id": "e6",
+     "label": "no other legible words"
+    }
+   ],
+   "text": [
+    "CEDAR LANE BAKERY",
+    "FRESH BREAD DAILY"
+   ],
+   "counts": [],
+   "hard_faults": [
+    "misspelt or invented words on the main sign"
+   ],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T03",
+   "kind": "text-to-image",
+   "dimension": "text rendering",
+   "caption": "prompts/T03.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "heading exact"
+    },
+    {
+     "id": "e2",
+     "label": "line 1 exact (name and price)"
+    },
+    {
+     "id": "e3",
+     "label": "line 2 exact"
+    },
+    {
+     "id": "e4",
+     "label": "line 3 exact"
+    },
+    {
+     "id": "e5",
+     "label": "lines in this order"
+    },
+    {
+     "id": "e6",
+     "label": "prices right-aligned"
+    },
+    {
+     "id": "e7",
+     "label": "bowl drawing lower right"
+    }
+   ],
+   "text": [
+    "TODAY'S SOUPS",
+    "Tomato & Basil 4.50",
+    "Red Lentil 4.00",
+    "Mushroom 5.00"
+   ],
+   "counts": [],
+   "hard_faults": [
+    "an extra invented line",
+    "prices attached to the wrong soup"
+   ],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T04",
+   "kind": "text-to-image",
+   "dimension": "counting",
+   "caption": "prompts/T04.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "exactly 5 cones"
+    },
+    {
+     "id": "e2",
+     "label": "in one straight row"
+    },
+    {
+     "id": "e3",
+     "label": "exactly 2 pigeons"
+    },
+    {
+     "id": "e4",
+     "label": "pigeons next to the third cone"
+    },
+    {
+     "id": "e5",
+     "label": "exactly 1 bicycle, yellow, against a lamp post on the right"
+    },
+    {
+     "id": "e6",
+     "label": "wet reflections"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "cones",
+     "requested": 5,
+     "element": "e1"
+    },
+    {
+     "object": "pigeons",
+     "requested": 2,
+     "element": "e3"
+    },
+    {
+     "object": "bicycles",
+     "requested": 1,
+     "element": "e5"
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T05",
+   "kind": "text-to-image",
+   "dimension": "composition",
+   "caption": "prompts/T05.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "cat under the seat (not on it, not beside it)"
+    },
+    {
+     "id": "e2",
+     "label": "umbrella closed, green, against the RIGHT side"
+    },
+    {
+     "id": "e3",
+     "label": "framed map on the wall above the chair"
+    },
+    {
+     "id": "e4",
+     "label": "red ball in front of the chair"
+    },
+    {
+     "id": "e5",
+     "label": "seat empty"
+    },
+    {
+     "id": "e6",
+     "label": "one chair only"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "chairs",
+     "requested": 1,
+     "element": "e6"
+    }
+   ],
+   "hard_faults": [
+    "cat on the seat",
+    "umbrella open"
+   ],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T06",
+   "kind": "text-to-image",
+   "dimension": "realism and anatomy",
+   "caption": "prompts/T06.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "woman of about fifty"
+    },
+    {
+     "id": "e2",
+     "label": "white jacket with veil pushed back"
+    },
+    {
+     "id": "e3",
+     "label": "frame held with both hands"
+    },
+    {
+     "id": "e4",
+     "label": "hexagonal comb cells"
+    },
+    {
+     "id": "e5",
+     "label": "a few bees on the comb (bee-shaped, not blobs)"
+    },
+    {
+     "id": "e6",
+     "label": "hands anatomically correct (five fingers each, no fused fingers)"
+    },
+    {
+     "id": "e7",
+     "label": "white hives in the background"
+    }
+   ],
+   "text": [],
+   "counts": [],
+   "hard_faults": [
+    "malformed hands or face"
+   ],
+   "whole_picture_score": "realism"
+  },
+  {
+   "id": "T07",
+   "kind": "text-to-image",
+   "dimension": "fine detail",
+   "caption": "prompts/T07.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "twelve Roman numerals in the correct order (score 0.5 if one or two are wrong)"
+    },
+    {
+     "id": "e2",
+     "label": "hands at about 10:10"
+    },
+    {
+     "id": "e3",
+     "label": "seconds sub-dial above VI"
+    },
+    {
+     "id": "e4",
+     "label": "brass key"
+    },
+    {
+     "id": "e5",
+     "label": "silver chain"
+    },
+    {
+     "id": "e6",
+     "label": "dial is round with no melted geometry"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "Roman numerals",
+     "requested": 12
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "realism"
+  },
+  {
+   "id": "T08",
+   "kind": "text-to-image",
+   "dimension": "illustration style",
+   "caption": "prompts/T08.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "watercolour look (soft bleeding edges, paper grain)"
+    },
+    {
+     "id": "e2",
+     "label": "no ink outlines"
+    },
+    {
+     "id": "e3",
+     "label": "not photographic"
+    },
+    {
+     "id": "e4",
+     "label": "red fox"
+    },
+    {
+     "id": "e5",
+     "label": "hedgehog"
+    },
+    {
+     "id": "e6",
+     "label": "one yellow umbrella over both, held by the fox"
+    },
+    {
+     "id": "e7",
+     "label": "puddles or rain visible"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "umbrellas",
+     "requested": 1,
+     "element": "e6"
+    }
+   ],
+   "hard_faults": [
+    "photoreal render",
+    "two umbrellas"
+   ],
+   "whole_picture_score": "adherence to the medium"
+  },
+  {
+   "id": "T09",
+   "kind": "text-to-image",
+   "dimension": "illustration style",
+   "caption": "prompts/T09.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "visible square pixels without blur"
+    },
+    {
+     "id": "e2",
+     "label": "isometric projection"
+    },
+    {
+     "id": "e3",
+     "label": "red train with exactly two carriages"
+    },
+    {
+     "id": "e4",
+     "label": "white clock tower with blue roof"
+    },
+    {
+     "id": "e5",
+     "label": "exactly three trees"
+    },
+    {
+     "id": "e6",
+     "label": "one bench"
+    },
+    {
+     "id": "e7",
+     "label": "turquoise water around"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "train carriages",
+     "requested": 2,
+     "element": "e3"
+    },
+    {
+     "object": "trees",
+     "requested": 3,
+     "element": "e5"
+    },
+    {
+     "object": "benches",
+     "requested": 1,
+     "element": "e6"
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "adherence to the medium"
+  },
+  {
+   "id": "T10",
+   "kind": "text-to-image",
+   "dimension": "realism and anatomy",
+   "caption": "prompts/T10.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "exactly two hands, five fingers each"
+    },
+    {
+     "id": "e2",
+     "label": "thumbs inside the rim, fingers outside"
+    },
+    {
+     "id": "e3",
+     "label": "bowl round and symmetric"
+    },
+    {
+     "id": "e4",
+     "label": "wet clay texture"
+    },
+    {
+     "id": "e5",
+     "label": "yellow sponge"
+    },
+    {
+     "id": "e6",
+     "label": "wooden rib tool"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "hands",
+     "requested": 2,
+     "element": "e1"
+    }
+   ],
+   "hard_faults": [
+    "extra or fused fingers",
+    "a third hand"
+   ],
+   "whole_picture_score": "realism"
+  },
+  {
+   "id": "T11",
+   "kind": "text-to-image",
+   "dimension": "dense and unusual scenes",
+   "caption": "prompts/T11.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "red/white lanterns overhead"
+    },
+    {
+     "id": "e2",
+     "label": "corn on a charcoal grill at left with sparks"
+    },
+    {
+     "id": "e3",
+     "label": "oranges in pyramids at centre"
+    },
+    {
+     "id": "e4",
+     "label": "card \"3 FOR 2\" legible"
+    },
+    {
+     "id": "e5",
+     "label": "blue bowls at right"
+    },
+    {
+     "id": "e6",
+     "label": "girl in yellow raincoat with a fish-shaped balloon"
+    },
+    {
+     "id": "e7",
+     "label": "black cat on a crate lower right"
+    },
+    {
+     "id": "e8",
+     "label": "green scooter at the far end"
+    },
+    {
+     "id": "e9",
+     "label": "wet reflections"
+    }
+   ],
+   "text": [
+    "3 FOR 2"
+   ],
+   "counts": [],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T12",
+   "kind": "text-to-image",
+   "dimension": "dense and unusual scenes",
+   "caption": "prompts/T12.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "orange octopus"
+    },
+    {
+     "id": "e2",
+     "label": "at least four tentacles each holding a book"
+    },
+    {
+     "id": "e3",
+     "label": "lamp with a green glass shade held by a tentacle"
+    },
+    {
+     "id": "e4",
+     "label": "round spectacles on its head"
+    },
+    {
+     "id": "e5",
+     "label": "rolling ladder at left"
+    },
+    {
+     "id": "e6",
+     "label": "library setting"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "tentacles holding a book",
+     "requested": 4,
+     "element": "e2",
+     "at_least": true
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T14",
+   "kind": "text-to-image",
+   "dimension": "counting",
+   "caption": "prompts/T14.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "exactly 4 terracotta pots"
+    },
+    {
+     "id": "e2",
+     "label": "one cactus in each pot"
+    },
+    {
+     "id": "e3",
+     "label": "exactly 3 apples, red"
+    },
+    {
+     "id": "e4",
+     "label": "apples to the right of the pots"
+    },
+    {
+     "id": "e5",
+     "label": "exactly 2 mugs hanging under the shelf"
+    },
+    {
+     "id": "e6",
+     "label": "pale yellow wall"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "terracotta pots",
+     "requested": 4,
+     "element": "e1"
+    },
+    {
+     "object": "apples",
+     "requested": 3,
+     "element": "e3"
+    },
+    {
+     "object": "mugs hanging under the shelf",
+     "requested": 2,
+     "element": "e5"
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "T15",
+   "kind": "text-to-image",
+   "dimension": "fine detail",
+   "caption": "prompts/T15.txt",
+   "elements": [
+    {
+     "id": "e1",
+     "label": "exactly four wings"
+    },
+    {
+     "id": "e2",
+     "label": "vein network crisp and continuous (not smeared)"
+    },
+    {
+     "id": "e3",
+     "label": "a dark spot near each wing tip"
+    },
+    {
+     "id": "e4",
+     "label": "segmented metallic blue body"
+    },
+    {
+     "id": "e5",
+     "label": "two compound eyes"
+    },
+    {
+     "id": "e6",
+     "label": "dew drops on the reed"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "wings",
+     "requested": 4,
+     "element": "e1"
+    },
+    {
+     "object": "compound eyes",
+     "requested": 2,
+     "element": "e5"
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence"
+  },
+  {
+   "id": "E1",
+   "kind": "edit",
+   "dimension": "editing",
+   "captions": {
+    "flux3": "prompts/E1.flux3.txt",
+    "instruction": "prompts/E1.instr.txt"
+   },
+   "references": [
+    "sources/S1.png"
+   ],
+   "elements": [
+    {
+     "id": "e1",
+     "label": "sofa mustard yellow velvet"
+    },
+    {
+     "id": "e2",
+     "label": "sofa shape unchanged"
+    },
+    {
+     "id": "e3",
+     "label": "lamp, print, table, books, vase still present and in place"
+    },
+    {
+     "id": "e4",
+     "label": "no new objects"
+    },
+    {
+     "id": "e5",
+     "label": "colours of other objects unchanged"
+    }
+   ],
+   "text": [],
+   "counts": [],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence",
+   "changed_rectangle": [
+    185,
+    250,
+    637,
+    432
+   ]
+  },
+  {
+   "id": "E2",
+   "kind": "edit",
+   "dimension": "editing",
+   "captions": {
+    "flux3": "prompts/E2.flux3.txt",
+    "instruction": "prompts/E2.instr.txt"
+   },
+   "references": [
+    "sources/S1.png"
+   ],
+   "elements": [
+    {
+     "id": "e1",
+     "label": "one ginger cat"
+    },
+    {
+     "id": "e2",
+     "label": "on the left cushion"
+    },
+    {
+     "id": "e3",
+     "label": "plausible scale and contact shadow"
+    },
+    {
+     "id": "e4",
+     "label": "rest preserved"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "ginger cats",
+     "requested": 1,
+     "element": "e1"
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence",
+   "changed_rectangle": [
+    205,
+    255,
+    355,
+    380
+   ]
+  },
+  {
+   "id": "E3",
+   "kind": "edit",
+   "dimension": "editing",
+   "captions": {
+    "flux3": "prompts/E3.flux3.txt",
+    "instruction": "prompts/E3.instr.txt"
+   },
+   "references": [
+    "sources/S1.png"
+   ],
+   "elements": [
+    {
+     "id": "e1",
+     "label": "lamp fully gone (no ghost, no shadow left)"
+    },
+    {
+     "id": "e2",
+     "label": "plausible wall and sofa behind"
+    },
+    {
+     "id": "e3",
+     "label": "rest preserved"
+    }
+   ],
+   "text": [],
+   "counts": [],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence",
+   "changed_rectangle": [
+    135,
+    128,
+    283,
+    418
+   ]
+  },
+  {
+   "id": "E4",
+   "kind": "edit",
+   "dimension": "editing",
+   "captions": {
+    "flux3": "prompts/E4.flux3.txt",
+    "instruction": "prompts/E4.instr.txt"
+   },
+   "references": [
+    "sources/S1.png"
+   ],
+   "elements": [
+    {
+     "id": "e1",
+     "label": "graphite on white paper"
+    },
+    {
+     "id": "e2",
+     "label": "no colour"
+    },
+    {
+     "id": "e3",
+     "label": "every S1 object present"
+    },
+    {
+     "id": "e4",
+     "label": "same positions (overlay check)"
+    }
+   ],
+   "text": [],
+   "counts": [],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence",
+   "changed_rectangle": null
+  },
+  {
+   "id": "E5",
+   "kind": "edit",
+   "dimension": "editing",
+   "captions": {
+    "flux3": "prompts/E5.flux3.txt",
+    "instruction": "prompts/E5.instr.txt"
+   },
+   "references": [
+    "sources/S2.png"
+   ],
+   "elements": [
+    {
+     "id": "e1",
+     "label": "\"HARBOR BOOKS\" exact"
+    },
+    {
+     "id": "e2",
+     "label": "old text fully gone"
+    },
+    {
+     "id": "e3",
+     "label": "same lettering style, colour and placement"
+    },
+    {
+     "id": "e4",
+     "label": "rest preserved (window content may stay bakery goods)"
+    }
+   ],
+   "text": [
+    "HARBOR BOOKS"
+   ],
+   "counts": [],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence",
+   "changed_rectangle": [
+    104,
+    46,
+    680,
+    132
+   ]
+  },
+  {
+   "id": "E6",
+   "kind": "edit",
+   "dimension": "editing",
+   "captions": {
+    "flux3": "prompts/E6.flux3.txt",
+    "instruction": "prompts/E6.instr.txt"
+   },
+   "references": [
+    "sources/S1.png",
+    "sources/S3.png"
+   ],
+   "elements": [
+    {
+     "id": "e1",
+     "label": "the S3 vase identity (white porcelain, blue fish pattern)"
+    },
+    {
+     "id": "e2",
+     "label": "on the coffee table"
+    },
+    {
+     "id": "e3",
+     "label": "only one vase"
+    },
+    {
+     "id": "e4",
+     "label": "plausible scale, light and shadow"
+    },
+    {
+     "id": "e5",
+     "label": "room preserved"
+    }
+   ],
+   "text": [],
+   "counts": [
+    {
+     "object": "vases",
+     "requested": 1,
+     "element": "e3"
+    }
+   ],
+   "hard_faults": [],
+   "whole_picture_score": "overall coherence",
+   "changed_rectangle": [
+    435,
+    285,
+    540,
+    392
+   ]
+  }
+ ]
+}

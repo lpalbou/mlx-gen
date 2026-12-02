@@ -125,6 +125,14 @@ tensors the model does not have (another model's files in the folder) is refused
 names the component and the first tensors concerned. Download the checkpoint again with
 `mlxgen download`, or prepare the package again from the official repository.
 
+## A FLUX.3 Edit Returns Almost The Same Picture
+
+The edit has the seed and size of the FLUX.3 picture it edits, so it starts from the same noise.
+A local repaint still applies; a change across the whole picture, or an object brought from a
+second reference, barely shows. Run the edit with another `--seed` (or with none, which takes a
+new time-based seed), and give each step of a chain of edits its own seed. See
+[Editing With Reference Images](flux3.md#editing-with-reference-images).
+
 ## A Package Calls `mflux-generate-flux2*` Directly And Fails
 
 If another package shells out to `mflux-generate-flux2` or `mflux-generate-flux2-edit`, treat that

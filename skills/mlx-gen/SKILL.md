@@ -167,7 +167,8 @@ mlxgen generate --model "AbstractFramework/flux-3-image-klein-8bit" --low-ram \
 ```
 
 `--image` edits (output keeps the input's size); `--images` takes 2 to 10 (canvas follows the
-first). `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB) is smaller; the 8-bit package
+first). `--steps 8` takes about half the time and scores level with 16 except on exact counts of
+objects; an edit of a picture this model generated needs another seed than the one that made it. `AbstractFramework/flux-3-image-klein-4bit` (6.7 GB) is smaller; the 8-bit package
 gives output closer to the bfloat16 weights than the 4-bit package. Refusals, the base checkpoint, `-q` on the official
 repository and costs: [references/flux3.md](references/flux3.md).
 
@@ -313,7 +314,7 @@ Skill references, each opened only when the task needs it:
 - [references/capabilities-schema.md](references/capabilities-schema.md): JSON fields of `capabilities` and `validation`.
 - [references/image-editing.md](references/image-editing.md): edit modes, masks, reframe/outpaint, control images, previews.
 - [references/video.md](references/video.md): Wan2.2, VACE, and Bernini-R options, sizes, and costs.
-- [references/flux3.md](references/flux3.md): FLUX.3 Image Klein checkpoints, captions, editing canvas, packages, costs, refusals.
+- [references/flux3.md](references/flux3.md): FLUX.3 Image Klein checkpoints, captions, editing canvas, packages, costs, comparison with other image models, refusals.
 - [references/minimax-h3.md](references/minimax-h3.md): video with sound, packages, schedules, prompting.
 - [references/restoration.md](references/restoration.md): SeedVR2 and SwiftVR image and video restoration.
 - [references/lora.md](references/lora.md): adapter forms, validated rows, per-family rules.

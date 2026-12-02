@@ -20,6 +20,9 @@ refusals.
   rows publish `supports_guidance: false`.
 - Sizes: positive multiples of 16; default `1024x1024`. At least 2 steps. Base guidance is at least
   `1.0` (`1.0` runs without classifier-free guidance and takes no negative prompt).
+- Steps on the distilled checkpoint: 16 by default; `--steps 8` when the user wants speed (no clear
+  difference from 16 in a blind scoring, lower on exact counts of objects only; 30 s against 57 s
+  for a `1024x1024` picture); `--steps 4` (18 s) for drafts only. Same peak memory at every count.
 - Identity: a model is FLUX.3 only when its name resolves to one of the two entries above (alias,
   repository id, a repository or folder named after one such as `flux-3-image-klein-8bit`, or
   `--base-model flux3-image-klein` / `flux3-image-klein-base`). `flux-3` elsewhere in a name (a
@@ -62,7 +65,11 @@ user's request, save it to a file, and pass `--prompt-file`. Up to 8192 tokens.
 - References are named `<ref_image_0>`, `<ref_image_1>`, ... in the order passed. An edit caption
   describes the whole result with the change folded in.
 - Editing an image this model generated: use a seed other than the one that made it. The same seed
-  at the same size starts from the same noise and returns almost the same picture.
+  at the same size starts from the same noise and stays close to the reference: a local repaint
+  still applies, but a change across the whole picture, or an object from a second reference,
+  barely shows. Another seed gives the edit. In a chain of edits give every step its own seed; a
+  run without `--seed` takes a new time-based seed. If a user reports that an edit "did nothing",
+  check the two seeds first.
 - Layout boxes are caption text, not an option: tag elements in the prose (`a red kite <kite_1>`),
   then append `[{"id": "kite_1", "bbox": [top, left, bottom, right], "desc": "..."}]` on a 0 to
   1000 grid. Boxes guide placement; they are not a mask.
@@ -206,6 +213,42 @@ at 27.6 GB in one run of that faster series. The packages, 16 steps, median of t
 - Large canvases and references cost time (it grows with the square of the token count), not
   attention memory.
 
+## Compared with other image models
+
+The 8-bit package at 16 steps against FLUX.2 Klein 9B (8-bit, 4 steps, guidance 1), Z-Image Turbo
+(8-bit, 9 steps) and Qwen Image 2512 (8-bit with its Lightning 4-step adapter, guidance 1), and for
+edits against FLUX.2 Klein 9B and Qwen Image Edit 2511 (8-bit with its Lightning adapter): 14
+prompts in seven dimensions and 6 edit tasks at four seeds, two blind vision-language judges, a rule
+fixed in advance (8 pairs, margin 0.10, sign test p of 0.10 or less, both judges agreeing). The
+models make pictures of comparable quality on this suite; tell the user so, and give the narrow
+differences below as such.
+
+- Better than FLUX.2 Klein 9B at counting (0.97 against 0.76, 8 of 8 pairs). At the limit of the
+  rule: text rendering against FLUX.2 Klein 9B (a three-line menu) and dense and unusual scenes
+  against Z-Image Turbo. No dimension worse; no clear difference elsewhere, including all of Qwen
+  Image 2512 and editing (0.94 against 0.95 and 0.98).
+- Lower on two single prompts the rule does not test: a whole-picture restyle edit (0.81 against
+  1.00) and a watch dial (0.66 against 0.78 for FLUX.2 Klein 9B).
+- Kept area of edits (mean absolute difference outside the changed region, of 255, 20 pictures
+  each): mean 4.09 for FLUX.3, 4.62 for FLUX.2 Klein 9B and 2.68 for Qwen Image Edit 2511; median
+  3.84, 3.45 and 1.62. Qwen Image Edit 2511 keeps it closest on 19 of 20 pictures (after resampling
+  its `1248x832` output); FLUX.3 and FLUX.2 Klein 9B are not ordered.
+- FLUX.3 against itself, scored in a set of its own (16, 8 and 4 steps, all 14 prompts: 0.919,
+  0.908 and 0.876): 8 steps shows no clear difference from 16 on any dimension and is lower on
+  counting only (0.87 against 0.96, under the rule's margin); 4 steps is lower on 11 of 14 prompts
+  with about twice the artefact points, and 16 steps is better at counting at the limit of the
+  rule (0.96 against 0.83).
+- Cost of one `1024x1024` picture in its own process, model load included, median of three rounds
+  of one series (time, peak physical footprint): FLUX.3 at 16 steps 57 s and 23.1 GB, at 8 steps
+  30 s and 23.7 GB, at 4 steps 18 s and 23.6 GB; FLUX.2 Klein 9B 28 s and 30.3 GB; Z-Image Turbo
+  58 s and 24.2 GB; Qwen Image 2512 + Lightning 50 s and 47.0 GB. Edits of a `768x512` source:
+  FLUX.3 40 s and 21.4 GB, FLUX.2 Klein 9B 23 s and 27.5 GB, Qwen Image Edit 2511 + Lightning 98 s
+  and 47.9 GB. Speed varies between series of runs, so compare these rows with each other only.
+- Caveats: two prompts per dimension; the 8-step and 4-step settings are compared with 16 steps
+  only, not with the other models; the Qwen Lightning pairing at `1024x1024` is not validated in
+  this repository. Full tables, pictures, the prompt files and the scoring method:
+  <https://raw.githubusercontent.com/lpalbou/mlx-gen/main/docs/flux3-comparison.md>
+
 ## Python
 
 ```python
@@ -261,3 +304,5 @@ Video are not available.
 Source doc: <https://raw.githubusercontent.com/lpalbou/mlx-gen/main/docs/flux3.md>
 
 Quantization page: <https://raw.githubusercontent.com/lpalbou/mlx-gen/main/docs/flux3-quantization.md>
+
+Comparison page: <https://raw.githubusercontent.com/lpalbou/mlx-gen/main/docs/flux3-comparison.md>

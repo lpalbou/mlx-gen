@@ -18,6 +18,7 @@ Use the linked topic pages for the full command surface and benchmark details:
 - [MiniMax-H3 video with audio](minimax-h3.md) and its [memory page](minimax-h3-memory.md)
 - [Bernini-R 1.3B](bernini.md)
 - [FLUX.3 Image Klein](flux3.md) and its [quantization page](flux3-quantization.md)
+- [FLUX.3 Image Klein Comparison](flux3-comparison.md)
 
 ## Recommended By Memory Tier
 
@@ -95,9 +96,41 @@ FLUX.3 Image Klein, in GB of 10^9 bytes:
   running at the ceiling.
 - `128+ GB` is where the current native TI2V-5B high-resolution benchmark belongs.
 
+## Choosing Between Image Models
+
+Memory decides what fits; it does not say which model to prefer for a task.
+[FLUX.3 Image Klein Comparison](flux3-comparison.md) scores FLUX.3 Image Klein, FLUX.2 Klein 9B,
+Z-Image Turbo and Qwen Image 2512 with its Lightning adapter on the same 14 prompts, and FLUX.3
+Image Klein, FLUX.2 Klein 9B and Qwen Image Edit 2511 with its Lightning adapter on the same 6 edit
+tasks, each from its 8-bit package. The models make pictures of comparable quality on that suite.
+Under the page's rule, FLUX.3 Image Klein is better than FLUX.2 Klein 9B at counting, two more
+differences pass at the limit of the rule, and there is no clear difference elsewhere. FLUX.3
+Image Klein at 8 steps takes about as long as FLUX.2 Klein 9B at 4 steps and shows no clear
+difference from its own 16 steps. Use the tiers above to see what fits, then the comparison to
+choose among the models that fit.
+
+Peak memory in the comparison runs (default mode, one process generating four pictures, peak
+physical footprint, GB of 10^9 bytes):
+
+| Route | Model | Profile | Peak memory |
+| --- | --- | --- | ---: |
+| T2I | `AbstractFramework/flux-3-image-klein-8bit` | `1024x1024`, `16` steps | `24.7 GB` |
+| T2I | `AbstractFramework/flux.2-klein-9b-8bit` | `1024x1024`, `4` steps | `31.5 GB` |
+| T2I | `AbstractFramework/z-image-turbo-8bit` | `1024x1024`, `9` steps | `25.5 GB` |
+| T2I | `AbstractFramework/qwen-image-2512-8bit` with the 2512 Lightning adapter | `1024x1024`, `4` steps (a pairing not validated in this repository at this size) | `48.7 GB` |
+| Edit/reference I2I | `AbstractFramework/flux-3-image-klein-8bit` | one `768x512` source, `16` steps | `21.7 GB` |
+| Edit/reference I2I | `AbstractFramework/flux.2-klein-9b-8bit` | one `768x512` source, `4` steps | `28.0 GB` |
+| Edit/reference I2I | `AbstractFramework/qwen-image-edit-2511-8bit` with the 2511 Edit Lightning adapter | one `768x512` source, output `1248x832`, `4` steps | `49.3 GB` |
+
+These profiles are larger than the ones the tiers rest on for Z-Image Turbo (`768x432`) and Qwen
+Image 2512 (`768x336`, without the adapter), which are peak RSS figures. At `1024x1024` in default
+mode, plan for the figures of this table.
+
 ## Not Yet Published As Memory Recommendations
 
 MLX-Gen has additional validated quality surfaces that are not promoted here because the current
 docs do not yet include a strong enough route-specific memory benchmark for a conservative public
 recommendation. That includes `FLUX.2 Klein 9B`, `Qwen` q4 edit packages, and broader `Z-Image`
-q4/q8 route combinations outside the measured rows above.
+q4/q8 route combinations outside the measured rows above. FLUX.2 Klein 9B's 8-bit package is
+measured in the comparison profile only (31.5 GB at `1024x1024`, 28.0 GB for an edit of a `768x512`
+source), with no smaller profile and no `--low-ram` run.

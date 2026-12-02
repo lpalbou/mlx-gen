@@ -48,7 +48,9 @@ The main capabilities are:
   published 8-bit, 4-bit and bfloat16 packages of the distilled checkpoint that carry the FLUX
   Kommunity License files, LoRA adapters at run time, and a `1024x1024` run at 8.1 GB peak with
   the 8-bit package and `--low-ram` on an Apple M5 Max (see [FLUX.3 Image Klein](docs/flux3.md) and
-  [FLUX.3 Image Klein Quantization](docs/flux3-quantization.md));
+  [FLUX.3 Image Klein Quantization](docs/flux3-quantization.md), and
+  [FLUX.3 Image Klein Comparison](docs/flux3-comparison.md) for how it compares with FLUX.2 Klein
+  9B, Z-Image Turbo and Qwen Image);
 - image-to-image modes, including latent img2img, instruction/reference edits, multi-reference
   edits, masked edit/inpaint where the selected model supports `--mask-path` (Qwen edit models,
   base Qwen models natively with a tunable `--mask-strength` warm start or through the validated
@@ -505,6 +507,7 @@ and runs the SeedVR2 video VAE in a fraction of the memory with identical output
 - [API and CLI](docs/api.md): command surface, router behavior, image-to-image modes, generative reframe, backend-specific outpaint, SeedVR2 sizing, Wan video sizes, capabilities, and Python entry points.
 - [FLUX.3 Image Klein](docs/flux3.md): access and license, scene-caption prompting, text-to-image, editing with one to ten references, quantization and prepared packages, LoRA adapters, measured memory and speed, and current limits.
 - [FLUX.3 Image Klein Quantization](docs/flux3-quantization.md): what the 8-bit, 4-bit and bfloat16 packages store, the width each layer takes for each `-q` (`-q 4` is a 6-bit transformer with a 4-bit text encoder; the autoencoder stays bfloat16), peak memory and speed per package with and without `--low-ram`, velocity error and same-seed image comparisons by width, a blind rating, the tests behind each figure, and limits.
+- [FLUX.3 Image Klein Comparison](docs/flux3-comparison.md): FLUX.3 Image Klein against FLUX.2 Klein 9B, Z-Image Turbo and Qwen Image 2512 (and Qwen Image Edit 2511 for edits), each from its 8-bit package, and against itself at 16, 8 and 4 steps: verdicts by a stated rule, scores by dimension, prompt, edit task and step count with contact sheets, time and peak memory, the files to run it again, and limits.
 - [Image edit modes](docs/image-edit-modes.md): what latent img2img, edit-reference, multi-reference, generative reframe, and outpaint mean in practice, with examples.
 - [Wan video](docs/wan-video.md): practical Wan2.2 T2V/I2V sizing, plain and masked prompt-guided A14B video-to-video with included proof artifacts, the natively ported Wan2.1-VACE-1.3B route (reference-image object injection and learned mask conditioning), a measured motion-fidelity ladder (strength vs gesture preservation), broader A14B target size families, and 5-second M5 Max comparison clips.
 - [MiniMax-H3 video with audio](docs/minimax-h3.md): text-to-video and first-frame image-to-video with a generated stereo soundtrack, the three published packages, memory by machine size, prompting, sizing, and measured runtime.

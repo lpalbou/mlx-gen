@@ -7,7 +7,9 @@ needs, how far each width moves the output from the bfloat16 weights, and which 
 every figure. For commands, prompting,
 editing and adapters see [FLUX.3 Image Klein](flux3.md); for the quantization policy of every model
 family see [Quantization](quantization.md); for the license files a package carries see
-[Hugging Face Publishing](huggingface-publishing.md#license-and-access-wording).
+[Hugging Face Publishing](huggingface-publishing.md#license-and-access-wording); for how the 8-bit
+package compares with other image models see
+[FLUX.3 Image Klein Comparison](flux3-comparison.md).
 
 Every measurement on this page uses the distilled checkpoint (`black-forest-labs/flux-3-image-klein`)
 on an Apple M5 Max with 128 GB of unified memory and MLX 0.32.5, at 16 steps. Sizes are in GB
