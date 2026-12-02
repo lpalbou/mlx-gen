@@ -27,8 +27,12 @@ starts from the same noise and returns almost the same picture. Measured on
 caption asking for a snow scene changes the picture by a mean absolute difference of 13.8 of 255 at
 seed 42 (a light frost) and by 49.4 at seed 7 (the snow scene, the subject kept); a two-reference
 caption that adds an object from the second picture adds nothing at seed 42 and adds it at seed 7.
-A fuller caption at seed 42 stays weak, and the bfloat16 weights behave the same (13.7). The run
-gives no sign of it: it completes and writes an image.
+A fuller caption at seed 42 stays weak, and the bfloat16 weights behave the same (13.7). The base
+checkpoint does too (`512x512`, 50 steps, guidance 3.5: 14.8 at the reference's seed, 54.0 at
+another). A local repaint still applies at the reference's seed (a tower repainted in bands: 10.3
+at the same seed, 9.0 at another, the change present in both); what barely shows is a change
+across the whole picture, such as weather and light, or an object added from a second reference.
+The run gives no sign of it: it completes and writes an image.
 
 ## Candidates
 
