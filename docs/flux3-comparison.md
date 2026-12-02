@@ -26,26 +26,33 @@ time and memory as on the scores.
 | Configuration | Steps | Time for one picture | Peak memory | What the scores say |
 | --- | ---: | ---: | ---: | --- |
 | FLUX.3 Klein | 16 | 57 s | 23.1 GB | the setting every row below is compared with |
-| FLUX.3 Klein | 8 | 30 s | 23.7 GB | no clear difference from 16 steps on any dimension; lower on counting (0.87 against 0.96) |
+| FLUX.3 Klein | 8 | 30 s | 23.7 GB | no difference from 16 steps passes the rule on any dimension; the largest gap is on counting (0.87 against 0.96) |
 | FLUX.3 Klein | 4 | 18 s | 23.6 GB | a draft setting: lower than 16 steps on 11 of the 14 prompts, with about twice the artefacts |
 | FLUX.2 Klein 9B | 4 | 28 s | 30.3 GB | FLUX.3 Klein at 16 steps is better at counting, and at text rendering at the limit of the rule; no clear difference on the five other dimensions and on editing |
 | Z-Image Turbo | 9 | 58 s | 24.2 GB | FLUX.3 Klein at 16 steps is better at dense and unusual scenes, at the limit of the rule; no clear difference on the six other dimensions |
 | Qwen Image 2512 + Lightning | 4 | 50 s | 47.0 GB | no clear difference from FLUX.3 Klein at 16 steps on any dimension |
 
 Time and peak memory are for one `1024x1024` picture generated in its own process, model load
-included: the median of three rounds of one series of runs (see [By Cost](#by-cost)).
+included: the median of three runs made in one session (see [By Cost](#by-cost)). Times on this
+machine change from one session to another, so compare the rows with each other.
+
+- **Choosing.** Start from the memory and time columns. The scores separate the models only on
+  counting and, narrowly, on text rendering (against FLUX.2 Klein 9B) and on dense and unusual
+  scenes (against Z-Image Turbo).
 
 - **Quality.** A difference counts as a verdict only when it passes a rule fixed in advance (see
   [How A Verdict Is Reached](#how-a-verdict-is-reached)). Under it, FLUX.3 Klein at 16 steps is
-  better than FLUX.2 Klein 9B at counting (0.97 against 0.76). Two more differences pass at the
-  limit of the rule: text rendering against FLUX.2 Klein 9B, and dense and unusual scenes against
-  Z-Image Turbo. Every other comparison shows no clear difference, including editing against
+  better than FLUX.2 Klein 9B at counting (mean score 0.97 against 0.76, on a scale of 0 to 1).
+  Two more differences pass narrowly, "at the limit of the rule" on this page (with one pair of
+  pictures fewer in favour they would not pass): text rendering against FLUX.2 Klein 9B, and dense
+  and unusual scenes against Z-Image Turbo. Every other comparison shows no clear difference, including editing against
   FLUX.2 Klein 9B and against Qwen Image Edit 2511 + Lightning.
-- **Where FLUX.3 Klein is lower.** No dimension meets the rule for "worse". On two single prompts,
-  which the rule does not test, it scores lower: the whole-picture restyle edit E4 (0.81 against
-  1.00 and 1.00) and the watch dial T07 against FLUX.2 Klein 9B (0.66 against 0.78).
-- **Steps.** `--steps 8` nearly halves the time of a FLUX.3 Klein picture and shows no clear
-  difference from 16 steps. Keep 16, the default, when a caption asks for exact counts of objects,
+- **Where FLUX.3 Klein is lower.** No dimension meets the rule for "worse". Single prompts, which
+  the rule does not test, go both ways (against FLUX.2 Klein 9B it is higher on 6 and lower on 6).
+  It is lower by more than 0.10 on two: the whole-picture restyle edit E4 (0.81 against 1.00 and
+  1.00) and the watch dial T07 against FLUX.2 Klein 9B (0.66 against 0.78).
+- **Steps.** `--steps 8` nearly halves the time of a FLUX.3 Klein picture, and no difference from
+  16 steps passes the rule. Keep 16, the default, when a caption asks for exact counts of objects,
   and use 4 steps for drafts (see [By Step Count](#by-step-count)).
 - **Time.** At 8 steps a FLUX.3 Klein picture takes about as long as a FLUX.2 Klein 9B picture at
   4 steps (30 s against 28 s). At 16 steps it takes about as long as a Z-Image Turbo picture at 9
@@ -55,7 +62,9 @@ included: the median of three rounds of one series of runs (see [By Cost](#by-co
   `--low-ram` its 8-bit package peaks at 8.1 GB for a `1024x1024` picture (see
   [FLUX.3 Image Klein Quantization](flux3-quantization.md#memory-and-speed)).
 - **Limits.** Two prompts stand for each dimension, at four seeds each. The 8-step and 4-step rows
-  are compared with FLUX.3 Klein at 16 steps only, not with the other models. The Qwen Image 2512
+  come from a second scoring of FLUX.3 Klein alone: its 16-step figures differ slightly between
+  the two sets (counting 0.96 there, 0.97 against the other models), and those rows are compared
+  with 16 steps only, not with the other models. The Qwen Image 2512
   row pairs the model with its Lightning 4-step adapter at `1024x1024`, a pairing this repository
   has not validated (see [Limits](#limits)).
 
@@ -167,6 +176,10 @@ mean of the two judges. FLUX.3 Klein is "better" when all four conditions hold:
 The mirror rule gives "worse". Fewer than 8 pairs gives "not enough data", and everything else is
 "no clear difference". The rule was fixed before any picture was scored.
 
+A verdict is "at the limit of the rule" when it passes with the fewest pairs that can pass: 5 in
+favour, none against and 3 tied. With one pair fewer in favour, the sign test gives p = 0.125 and
+the result is "no clear difference".
+
 **Agreement between the judges.** They give the same score to 87% of the required elements
 (Cohen's kappa 0.53). Where at least one of them marks a defect, they agree on 39% of the elements.
 Their picture scores correlate at 0.78 (0.64 on edits).
@@ -179,14 +192,16 @@ of the 14 prompts (T01, T02, T03, T05, T06, T08 and T10), counted when at least 
 
 **Kept area for edits.** For every edit but the whole-picture restyle, a rectangle around the
 region the edit should change is fixed on the source before any result is seen. The kept area is
-the mean absolute difference from the source, on the 0 to 255 scale and averaged over the three
-colour channels, outside that rectangle and a 16-pixel band around it (lower is better). A result of
+everything outside that rectangle and a 16-pixel band around it. The change in the kept area says
+how much the part the edit should leave alone moved: the mean absolute difference from the source,
+on the 0 to 255 scale and averaged over the three colour channels (lower is better). A result of
 another size is resampled once to the source size with a Lanczos filter.
 
 ## By Verdict
 
 A verdict compares FLUX.3 Klein with one model on one dimension, over 8 pairs (24 for editing).
-Each cell gives the verdict, then the pairs for, against and tied. Select a sheet to open it at
+Each cell gives the verdict, then the number of pairs where FLUX.3 Klein scores higher, lower,
+and tied. Select a sheet to open it at
 full size.
 
 | Dimension | Against FLUX.2 Klein 9B | Against Z-Image Turbo | Against Qwen Image 2512 + Lightning |
@@ -246,13 +261,14 @@ tied (p = 0.062).
 [![Octopus librarians at four seeds from FLUX.3 Klein and Z-Image Turbo](assets/flux3/comparison/seeds-T12.jpg)](assets/flux3/comparison/seeds-T12.jpg)
 
 T12 (an octopus librarian), seeds 101, 202, 303 and 404 from left to right. Top row: FLUX.3 Klein
-(16 steps). Bottom row: Z-Image Turbo (9 steps). T12 is the prompt of the pair with the larger gap
-(0.72 against 0.59; T11 0.93 against 0.85). T11 is under
+(16 steps). Bottom row: Z-Image Turbo (9 steps). Of the dimension's two prompts, T12 has the larger
+gap (0.72 against 0.59; T11: 0.93 against 0.85). T11 is under
 [By Prompt](#t11-dense-and-unusual-scenes-a-night-market-lane).
 
 ### Single Prompts
 
-The rule does not test single prompts. FLUX.3 Klein is lower on two of them:
+The rule does not test single prompts, and they go both ways (see [By Prompt](#by-prompt)).
+FLUX.3 Klein is lower by more than 0.10 on two of them:
 
 - the whole-picture restyle edit E4, against both other edit models: 0.81 against 1.00 and 1.00,
   on 3 of the 4 seeds, by both judges (see [E4](#e4-restyle-the-whole-picture));
@@ -267,6 +283,8 @@ against, 9 tied of 24) or against Qwen Image Edit 2511 + Lightning (0.94 against
 against, 12 tied).
 
 ## By Dimension
+
+Mean picture score, 0 to 1 (higher is better):
 
 | Dimension | Prompts | FLUX.3 Klein | FLUX.2 Klein 9B | Z-Image Turbo | Qwen Image 2512 + Lightning |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -294,16 +312,20 @@ Side measures over the 56 text-to-image pictures of each model:
 | Measure | FLUX.3 Klein | FLUX.2 Klein 9B | Z-Image Turbo | Qwen Image 2512 + Lightning |
 | --- | ---: | ---: | ---: | ---: |
 | Whole-picture score, 0 to 2 (higher is better) | 1.87 | 1.72 | 1.67 | 1.51 |
-| Artefact points per judgement (lower is better) | 0.38 | 0.66 | 0.62 | 0.97 |
+| Artefact points per picture and judge, 0 to 8 (lower is better) | 0.38 | 0.66 | 0.62 | 0.97 |
 | Pictures with a hard fault, of 56 | 1 | 6 | 5 | 2 |
 
 Four of Z-Image Turbo's five hard faults are the same misspelling of one sign (T02). The Qwen Image
 2512 row describes the Lightning pairing at `1024x1024`, which this repository has not validated.
+The rule does not test these measures, and they depend on the set a picture is scored in: the same
+56 FLUX.3 Klein pictures get 0.38 artefact points here and 0.58 under
+[By Step Count](#by-step-count).
 
 ## By Prompt
 
 Each sheet shows seed 101, the first of the four seeds, for every prompt. The scores are the mean of
-four seeds and two judges, so a sheet can differ from its scores. Select a sheet to open it at full
+four seeds and two judges, so the one picture shown can look better or worse than the score
+beside it. Select a sheet to open it at full
 size.
 
 | Prompt | Dimension | FLUX.3 Klein | FLUX.2 Klein 9B | Z-Image Turbo | Qwen Image 2512 + Lightning |
@@ -462,15 +484,15 @@ All four seeds of this prompt: [By Verdict](#dense-and-unusual-scenes-at-the-lim
 | [E6](#e6-compose-two-references) compose two references | 0.94 | 0.96 | 0.97 |
 | all 24 pictures | 0.939 | 0.955 | 0.981 |
 
-| Kept area, of 255 | FLUX.3 Klein | FLUX.2 Klein 9B | Qwen Image Edit 2511 + Lightning |
+| Change in the kept area, 0 to 255 (lower is better) | FLUX.3 Klein | FLUX.2 Klein 9B | Qwen Image Edit 2511 + Lightning |
 | --- | ---: | ---: | ---: |
 | mean | 4.09 | 4.62 | 2.68 |
 | median | 3.84 | 3.45 | 1.62 |
 | pictures | 20 | 20 | 20 |
 
-- Kept area: the mean absolute difference from the source outside the changed rectangle, on the 0
-  to 255 scale (lower is better), over the 20 pictures of E1, E2, E3, E5 and E6. E4 restyles the
-  whole picture and has no kept area.
+- The change in the kept area is the mean absolute difference from the source outside the changed
+  rectangle, over the 20 pictures of E1, E2, E3, E5 and E6. E4 restyles the whole picture and has
+  no kept area.
 - Qwen Image Edit 2511 + Lightning keeps the area closest to the source, on 19 of the 20 pictures.
   FLUX.3 Klein and FLUX.2 Klein 9B are not ordered.
 - Qwen Image Edit 2511 works at `1248x832`, and its results are compared after resampling to the
@@ -485,7 +507,7 @@ Reference: [S1](assets/flux3/comparison/sources/S1.png). FLUX.3 Klein caption: [
 
 [![The living room with its sofa recoloured, one picture from each of the three models](assets/flux3/comparison/edit-E1.jpg)](assets/flux3/comparison/edit-E1.jpg)
 
-E1, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 1.00, 0.90, 0.97. Kept area over the four seeds: 3.51, 5.96, 1.41 of 255.
+E1, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 1.00, 0.90, 0.97. Change in the kept area over the four seeds: 3.51, 5.96, 1.41 of 255.
 
 ### E2 Add An Object
 
@@ -493,7 +515,7 @@ Reference: [S1](assets/flux3/comparison/sources/S1.png). FLUX.3 Klein caption: [
 
 [![The living room with a cat added on the sofa, one picture from each of the three models](assets/flux3/comparison/edit-E2.jpg)](assets/flux3/comparison/edit-E2.jpg)
 
-E2, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 0.92, 1.00, 1.00. Kept area over the four seeds: 3.68, 1.98, 1.43 of 255.
+E2, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 0.92, 1.00, 1.00. Change in the kept area over the four seeds: 3.68, 1.98, 1.43 of 255.
 
 ### E3 Remove An Object
 
@@ -501,7 +523,7 @@ Reference: [S1](assets/flux3/comparison/sources/S1.png). FLUX.3 Klein caption: [
 
 [![The living room with the floor lamp removed, one picture from each of the three models](assets/flux3/comparison/edit-E3.jpg)](assets/flux3/comparison/edit-E3.jpg)
 
-E3, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 1.00, 0.92, 1.00. Kept area over the four seeds: 3.76, 8.77, 1.68 of 255.
+E3, seed 101. Left to right: the reference S1, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 1.00, 0.92, 1.00. Change in the kept area over the four seeds: 3.76, 8.77, 1.68 of 255.
 
 ### E4 Restyle The Whole Picture
 
@@ -523,7 +545,7 @@ Reference: [S2](assets/flux3/comparison/sources/S2.png). FLUX.3 Klein caption: [
 
 [![The shop front with its sign text replaced, one picture from each of the three models](assets/flux3/comparison/edit-E5.jpg)](assets/flux3/comparison/edit-E5.jpg)
 
-E5, seed 101. Left to right: the reference S2, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 0.96, 0.95, 0.94. Kept area over the four seeds: 5.56, 3.24, 6.97 of 255.
+E5, seed 101. Left to right: the reference S2, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 0.96, 0.95, 0.94. Change in the kept area over the four seeds: 5.56, 3.24, 6.97 of 255.
 
 ### E6 Compose Two References
 
@@ -531,14 +553,15 @@ Reference: [S1](assets/flux3/comparison/sources/S1.png) and [S3](assets/flux3/co
 
 [![The living room with the fish-pattern vase placed on the table, one picture from each of the three models](assets/flux3/comparison/edit-E6.jpg)](assets/flux3/comparison/edit-E6.jpg)
 
-E6, seed 101. Left to right: the reference S1, the reference S3, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 0.94, 0.96, 0.97. Kept area over the four seeds: 3.93, 3.17, 1.90 of 255.
+E6, seed 101. Left to right: the reference S1, the reference S3, FLUX.3 Klein (16 steps), FLUX.2 Klein 9B (4 steps), Qwen Image Edit 2511 + Lightning (4 steps, output `1248x832`, shown at the size of the others). Scores over the four seeds: 0.94, 0.96, 0.97. Change in the kept area over the four seeds: 3.93, 3.17, 1.90 of 255.
 
 
 ## By Step Count
 
 FLUX.3 Klein's distilled checkpoint is its few-step model: it is trained for 4 to 16 steps, and
 `--steps` defaults to 16. This section compares it with itself at 16, 8 and 4 steps, on the same 14
-prompts and four seeds, from the same 8-bit package. The 168 pictures are scored together: the 12
+prompts and four seeds, from the 8-bit package (the 16-step pictures of seven prompts come from the
+variant described under [Limits](#limits)). The 168 pictures are scored together: the 12
 pictures of a prompt form one unlabelled set, and the two judges apply the same required elements
 and the same rule. The 16-step pictures are those of the comparison above, scored again in this
 set, so the scores of this section stand on their own and are not mixed with the other sections'.
@@ -558,8 +581,8 @@ Each cell is the mean of the two judges over 8 pictures; the last row is over 56
 columns give the verdict of the rule for 16 steps against the other step count, then the pairs for
 16 steps, against it and tied.
 
-- **8 steps.** No clear difference from 16 steps on any dimension. Counting is the one dimension
-  where 8 steps trails: 0.87 against 0.96, a margin of 0.083 for a threshold of 0.10, with 5 pairs
+- **8 steps.** No difference from 16 steps passes the rule on any dimension. Counting is the one
+  dimension where 8 steps trails: 0.87 against 0.96, a margin of 0.083 for a threshold of 0.10, with 5 pairs
   in favour of 16 steps, none against and 3 tied. On the other dimensions, on the whole-picture
   score and on artefacts, the two are level.
 - **4 steps.** Lower than 16 steps on 11 of the 14 prompts, with about twice the artefact points
@@ -573,7 +596,7 @@ columns give the verdict of the rule for 16 steps against the other step count, 
 | Measure over the 56 pictures | 16 steps | 8 steps | 4 steps |
 | --- | ---: | ---: | ---: |
 | Whole-picture score, 0 to 2 (higher is better) | 1.84 | 1.83 | 1.64 |
-| Artefact points per judgement (lower is better) | 0.58 | 0.63 | 1.10 |
+| Artefact points per picture and judge, 0 to 8 (lower is better) | 0.58 | 0.63 | 1.10 |
 | Pictures with a hard fault, of 56 | 1 | 1 | 2 |
 | Mean rank among the 12 pictures of a prompt, judge 1 (lower is better) | 5.6 | 6.2 | 7.8 |
 | Mean rank among the 12 pictures of a prompt, judge 2 (lower is better) | 5.6 | 6.0 | 7.9 |
@@ -604,7 +627,7 @@ required elements, and their picture scores correlate at 0.81.
 | T12 an octopus librarian | 0.78 | 0.79 | 0.75 |
 
 8 steps is higher than 16 steps on 3 prompts and lower on 4; 4 steps is higher on 1 and lower on
-11. Four prompts at seed 101, with 16, 8 and 4 steps from left to right:
+11 (on T11 by less than 0.01). Four prompts at seed 101, with 16, 8 and 4 steps from left to right:
 
 [![A bakery storefront from FLUX.3 Klein at 16, 8 and 4 steps](assets/flux3/comparison/steps-T02.jpg)](assets/flux3/comparison/steps-T02.jpg)
 
@@ -638,7 +661,7 @@ The nine configurations run one after another, three times over, one model proce
 processes in 20 minutes). Each figure is the median of the three rounds, with the lowest and the
 highest.
 
-| Text-to-image, `1024x1024` | Steps | Time for one picture | Lowest to highest | Generation alone | Peak memory | Lowest to highest |
+| Text-to-image, `1024x1024` | Steps | Time for one picture | Time, lowest to highest | Generation alone | Peak memory | Memory, lowest to highest |
 | --- | ---: | ---: | --- | ---: | ---: | --- |
 | FLUX.3 Klein 8-bit | 16 | 57 s | 48.6 to 57.0 s | 50 s | 23.1 GB | 23.0 to 23.7 GB |
 | FLUX.3 Klein 8-bit | 8 | 30 s | 29.7 to 30.3 s | 24 s | 23.7 GB | 23.3 to 23.7 GB |
@@ -647,7 +670,7 @@ highest.
 | Z-Image Turbo 8-bit | 9 | 58 s | 52.7 to 59.2 s | 51 s | 24.2 GB | 24.2 to 24.2 GB |
 | Qwen Image 2512 8-bit + Lightning | 4 | 50 s | 45.2 to 67.0 s | 40 s | 47.0 GB | 46.8 to 47.4 GB |
 
-| Edit of a `768x512` source | Steps | Time for one picture | Lowest to highest | Generation alone | Peak memory | Lowest to highest |
+| Edit of a `768x512` source | Steps | Time for one picture | Time, lowest to highest | Generation alone | Peak memory | Memory, lowest to highest |
 | --- | ---: | ---: | --- | ---: | ---: | --- |
 | FLUX.3 Klein 8-bit | 16 | 40 s | 36.8 to 44.6 s | 36 s | 21.4 GB | 21.2 to 21.4 GB |
 | FLUX.2 Klein 9B 8-bit | 4 | 23 s | 20.0 to 23.1 s | 16 s | 27.5 GB | 27.4 to 27.7 GB |
@@ -693,7 +716,8 @@ Everything below is in the repository under `docs/assets/flux3/comparison/`:
 - [scores.csv](assets/flux3/comparison/scores.csv): one row per picture (296): model, kind,
   dimension, prompt, seed, the score from each judge and their mean, each judge's whole-picture
   score and artefact points, the hard-fault flag, and the kept area of edits. Every score table and
-  verdict of this page can be rebuilt from it. Its columns are `model`, `kind`, `dimension`,
+  verdict of the comparison with the other models can be rebuilt from it; the step-count tables
+  come from [scores-steps.csv](assets/flux3/comparison/scores-steps.csv). Its columns are `model`, `kind`, `dimension`,
   `prompt`, `seed`, `score_judge_1`, `score_judge_2`, `score` (their mean), `whole_picture_judge_1`,
   `whole_picture_judge_2` (0 to 2), `artefacts_judge_1`, `artefacts_judge_2` (0 to 8),
   `hard_fault` and `kept_area_difference` (edits only; empty for E4).
@@ -737,7 +761,8 @@ mlxgen download --model lightx2v/Qwen-Image-Edit-2511-Lightning --all-files
 
 Download only what fits your Mac. With four pictures per process, as in the loops below, FLUX.3
 Klein peaked at 24.7 GB, FLUX.2 Klein 9B at 31.5 GB, Z-Image Turbo at 25.5 GB, and the two Qwen
-rows near 49 GB. Comparing the models that fit, on your own prompts, is a full use of the method.
+rows near 49 GB. The method works just as well on only the models that fit, and on your own
+prompts.
 
 ### Run
 

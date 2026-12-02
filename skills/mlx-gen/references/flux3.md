@@ -67,7 +67,7 @@ user's request, save it to a file, and pass `--prompt-file`. Up to 8192 tokens.
 - Editing an image this model generated: use a seed other than the one that made it. The same seed
   at the same size starts from the same noise and stays close to the reference: a local repaint
   still applies, but a change across the whole picture, or an object from a second reference,
-  barely shows. Another seed gives the edit. In a chain of edits give every step its own seed; a
+  barely shows. With another seed, the change shows. In a chain of edits give every step its own seed; a
   run without `--seed` takes a new time-based seed. If a user reports that an edit "did nothing",
   check the two seeds first.
 - Layout boxes are caption text, not an option: tag elements in the prose (`a red kite <kite_1>`),
@@ -227,7 +227,8 @@ differences below as such.
   rule: text rendering against FLUX.2 Klein 9B (a three-line menu) and dense and unusual scenes
   against Z-Image Turbo. No dimension worse; no clear difference elsewhere, including all of Qwen
   Image 2512 and editing (0.94 against 0.95 and 0.98).
-- Lower on two single prompts the rule does not test: a whole-picture restyle edit (0.81 against
+- Single prompts, which the rule does not test, go both ways (against FLUX.2 Klein 9B, higher on 6
+  and lower on 6). Lower by more than 0.10 on two: a whole-picture restyle edit (0.81 against
   1.00) and a watch dial (0.66 against 0.78 for FLUX.2 Klein 9B).
 - Kept area of edits (mean absolute difference outside the changed region, of 255, 20 pictures
   each): mean 4.09 for FLUX.3, 4.62 for FLUX.2 Klein 9B and 2.68 for Qwen Image Edit 2511; median

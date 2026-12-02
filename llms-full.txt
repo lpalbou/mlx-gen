@@ -1244,8 +1244,9 @@ from the three-line menu T03, where FLUX.2 Klein 9B drops a line or gives it the
 Turbo (0.83 against 0.72, margin 0.104 for a threshold of 0.10; 5, 0, 3, p = 0.062). No dimension
 is worse. No clear difference elsewhere, including every dimension against Qwen Image 2512 +
 Lightning and editing against FLUX.2 Klein 9B (0.94 against 0.95) and Qwen Image Edit 2511 +
-Lightning (0.94 against 0.98). Not tested by the rule: FLUX.3 Klein is lower on the whole-picture
-restyle E4 (0.81 against 1.00 and 1.00, 3 of 4 seeds, both judges) and on the watch dial T07
+Lightning (0.94 against 0.98). Single prompts, which the rule does not test, go both ways; FLUX.3
+Klein is lower by more than 0.10 on two: the whole-picture restyle E4 (0.81 against 1.00 and 1.00,
+3 of 4 seeds, both judges) and the watch dial T07
 against FLUX.2 Klein 9B (0.66 against 0.78, 3 of 4 seeds; the judges differ most there, 0.54 and
 0.77).
 
