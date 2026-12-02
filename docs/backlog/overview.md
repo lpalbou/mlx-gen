@@ -12,12 +12,12 @@ outside chat history.
 | State | Count |
 | --- | ---: |
 | Planned | 17 |
-| Proposed | 75 |
+| Proposed | 79 |
 | Completed | 72 |
 | Deprecated | 2 |
 | Recurrent | 1 |
 
-Counts are item files (recounted 2026-12-02 after proposed items 0166-0167 were filed; 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
+Counts are item files (recounted 2026-12-02 after proposed items 0166-0171 were filed; 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
 2026-07-25 release hygiene had moved 0093-0095, 0097-0099, and release
 item 0101 to completed/), including topic-track items under
 `planned/memory/`; the completed `planned/runtime_contracts/` track holds only its index.
@@ -483,6 +483,10 @@ memory follow-up state.
 | 0165 | [Check adapter keys and shapes before the weights load](proposed/0165_lora_key_check_before_weights_load.md) | LoRA, FLUX.3, shared loader | Promote with item 0157 or a report of a slow refusal: kind, metadata and types are checked before the load, keys and shapes only after every weight file is read. |
 | 0166 | [One tensor layout for package shards in every environment](proposed/0166_reproducible_shard_layout_across_environments.md) | packaging, quantization, reproducibility | Promote when a published package is rebuilt in another environment or with the next change to `ModelSaver`: two environments wrote the same tensors in a different order, so every weight file's SHA-256 differed. |
 | 0167 | [Keep load options out of the saved tokenizer config](proposed/0167_saved_tokenizer_config_carries_load_options.md) | packaging, tokenizer | Promote before a package is prepared outside the `uv.lock` environment: transformers 5.24.1 writes `local_files_only` into `tokenizer_config.json`, 5.0.0 does not. |
+| 0168 | [Read the prompt before the model loads](proposed/0168_prompt_file_read_before_the_model_loads.md) | CLI, all families | Promote with the next change to the shared command plumbing: a missing or empty `--prompt-file` is reported after the weights load, on standard output, with exit status 0. |
+| 0169 | [README links that work on PyPI and on the docs home page](proposed/0169_readme_links_on_pypi_and_the_docs_home.md) | docs, packaging, release | Promote with the next release: the relative README links lead nowhere on pypi.org, and the home page's changelog and skill links answer 404. |
+| 0170 | [FLUX.3 messages and help a first-time user meets](proposed/0170_flux3_first_use_messages_and_help.md) | FLUX.3, CLI | Promote on a user report or with the next FLUX.3 change: two refusals end in tracebacks, 13 are printed under another program name, and the family help describes options it refuses. |
+| 0171 | [Reading pass on the FLUX.3 cards and pages](proposed/0171_flux3_cards_and_pages_reading_pass.md) | FLUX.3, docs, model cards | Promote with the next documentation pass: card examples and links, the wide Summary table, GiB and GB side by side, backlog pages in the site search. |
 
 ## Completed ledger
 
