@@ -263,7 +263,7 @@ Layout boxes are part of the caption text. See [Prompting](flux3.md#prompting).
 
 ## Why Does My FLUX.3 Edit Return Almost The Same Picture?
 
-Because the edit ran with the seed that generated its reference. With the same seed and size, the
+This happens when the edit runs with the seed that generated its reference. With the same seed and size, the
 edit starts from the same noise and stays close to the picture it was given: a snow-scene edit of a
 `1024x1024` picture made at seed 42 differs from it by 13.8 of 255 at seed 42 (mean absolute
 difference per pixel) and by 49.4 at seed 7. Give the edit another seed, and when you chain edits give each step its own; a run without

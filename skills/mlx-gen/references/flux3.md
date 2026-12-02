@@ -230,8 +230,8 @@ differences below as such.
 - Single prompts, which the rule does not test, go both ways (against FLUX.2 Klein 9B, higher on 6
   and lower on 6). Lower by more than 0.10 on two: a whole-picture restyle edit (0.81 against
   1.00) and a watch dial (0.66 against 0.78 for FLUX.2 Klein 9B).
-- Kept area of edits (mean absolute difference outside the changed region, of 255, 20 pictures
-  each): mean 4.09 for FLUX.3, 4.62 for FLUX.2 Klein 9B and 2.68 for Qwen Image Edit 2511; median
+- Change in the kept area of edits (mean absolute difference outside the changed region, of 255,
+  20 pictures each): mean 4.09 for FLUX.3, 4.62 for FLUX.2 Klein 9B and 2.68 for Qwen Image Edit 2511; median
   3.84, 3.45 and 1.62. Qwen Image Edit 2511 keeps it closest on 19 of 20 pictures (after resampling
   its `1248x832` output); FLUX.3 and FLUX.2 Klein 9B are not ordered.
 - FLUX.3 against itself, scored in a set of its own (16, 8 and 4 steps, all 14 prompts: 0.919,

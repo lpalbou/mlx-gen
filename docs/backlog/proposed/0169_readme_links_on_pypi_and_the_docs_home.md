@@ -22,10 +22,8 @@
    of them to the FLUX.3 pages) resolve under `pypi.org/project/mlx-gen/` and lead nowhere. The
    description of a published version cannot be changed. The GitHub alert line `> [!IMPORTANT]`
    shows as literal text there.
-2. On the docs home page the `CHANGELOG.md` link in the release sentence answers 404: the staging
-   script retargets `](docs/` and `](ACKNOWLEDGEMENTS.md` and not `](CHANGELOG.md`. The links to
-   the agent skill answer 404 as well (`skills/` is not staged), and one image is rewritten to a
-   GitHub page instead of an image file.
+2. On the docs home page one image is rewritten to a GitHub page instead of an image file. (The
+   staging script retargets the `CHANGELOG.md` link and the links to the agent skill from 0.41.1.)
 
 ## Candidates
 
@@ -34,10 +32,9 @@
 2. Keep relative links in the repository and rewrite them at build time for the PyPI description
    (a build hook) and in `prepare_mkdocs.sh` for the site, with a test that every link of both
    outputs resolves.
-3. Fix only the staging script now (changelog, skill, image), and the PyPI description with the
-   next release.
+3. Fix only the staging script (the image), and the PyPI description with a later release.
 
 ## Promotion criteria
 
-Promote with the next release: the PyPI description is fixed per version. The staging script can
-be fixed and the site redeployed with the `Docs` workflow at any time.
+Promote before the release after 0.41.1: the PyPI description is fixed per version. The staging
+script can be fixed and the site redeployed with the `Docs` workflow at any time.

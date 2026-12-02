@@ -32,8 +32,8 @@ MLX-Gen is an MLX-native generative image and video runtime forked from mflux. I
 - [Hugging Face publishing](huggingface-publishing.md): generated model cards, source license/access wording, default `AbstractFramework/<repo-name>` usage, upload flow, and optional collection membership.
 - [Python integration](python-integration.md): route-resolved runtime planning/loading, Bernini's typed reference inputs, serial multi-output reuse, the model-agnostic outpaint and reframe pipeline (`run_outpaint`, `prepare_outpaint`, `prepare_reframe`) and the `post_process` before-save hook, SeedVR2's direct-model boundary, and shared progress callbacks.
 - [Release](release.md): GitHub Release and PyPI trusted publishing workflow.
-- [FAQ](faq.md): common questions about setup, memory versus disk, quantization, image/edit modes, how FLUX.3 Image Klein compares with other image models, SeedVR2, Wan (including results compared with 0.40.1 and first-run prompt encoding), and Bernini.
-- [Troubleshooting](troubleshooting.md): common setup, cache, local-path, routing, quantization, outpaint conditioning-canvas, Bernini reference-fidelity, and Wan video problems with concrete fixes.
+- [FAQ](faq.md): common questions about setup, memory versus disk, quantization, image/edit modes, how FLUX.3 Image Klein compares with other image models, FLUX.3 step counts, an edit that returns almost the same picture, SeedVR2, Wan (including results compared with 0.40.1 and first-run prompt encoding), and Bernini.
+- [Troubleshooting](troubleshooting.md): common setup, cache, local-path, routing, quantization, a FLUX.3 edit that returns almost the same picture, outpaint conditioning-canvas, Bernini reference-fidelity, and Wan video problems with concrete fixes.
 
 The top-level [README](../README.md) remains the starting point for installation, model families, and project relationship details.
 

@@ -13,8 +13,8 @@
 ## Context
 
 Follow-up of the FLUX.3 Image Klein integration ([0138](../completed/0138_flux3_image_klein_family.md)).
-A first-use pass on mlx-gen 0.41.0 installed from PyPI, without loading weights, compared the
-commands and refusals of `docs/flux3.md` with what the commands print.
+On mlx-gen 0.41.0 installed from PyPI, several commands and refusals print something other than
+what `docs/flux3.md` describes.
 
 ## Problem
 

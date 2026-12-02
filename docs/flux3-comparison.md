@@ -33,8 +33,8 @@ time and memory as on the scores.
 | Qwen Image 2512 + Lightning | 4 | 50 s | 47.0 GB | no clear difference from FLUX.3 Klein at 16 steps on any dimension |
 
 Time and peak memory are for one `1024x1024` picture generated in its own process, model load
-included: the median of three runs made in one session (see [By Cost](#by-cost)). Times on this
-machine change from one session to another, so compare the rows with each other.
+included: the median of three runs made in one series (see [By Cost](#by-cost)). Times on this
+machine change from one series of runs to another, so compare the rows with each other.
 
 - **Choosing.** Start from the memory and time columns. The scores separate the models only on
   counting and, narrowly, on text rendering (against FLUX.2 Klein 9B) and on dense and unusual
@@ -715,7 +715,7 @@ Everything below is in the repository under `docs/assets/flux3/comparison/`:
   `[x0, y0, x1, y1]` on the source; the scales; the constants of the rule.
 - [scores.csv](assets/flux3/comparison/scores.csv): one row per picture (296): model, kind,
   dimension, prompt, seed, the score from each judge and their mean, each judge's whole-picture
-  score and artefact points, the hard-fault flag, and the kept area of edits. Every score table and
+  score and artefact points, the hard-fault flag, and the change in the kept area of edits. Every score table and
   verdict of the comparison with the other models can be rebuilt from it; the step-count tables
   come from [scores-steps.csv](assets/flux3/comparison/scores-steps.csv). Its columns are `model`, `kind`, `dimension`,
   `prompt`, `seed`, `score_judge_1`, `score_judge_2`, `score` (their mean), `whole_picture_judge_1`,
@@ -844,7 +844,7 @@ of the page comes from the published weights.
 - A picture's score is the mean of its element scores and text accuracies.
 - Ask a second person, or a second model, to score the same copies on their own.
 
-For edits, the kept area of one result (here E1, with the rectangle of E1 from `rubric.json`):
+For edits, the change in the kept area of one result (here E1, with the rectangle of E1 from `rubric.json`):
 
 ```python
 import numpy as np
@@ -859,7 +859,7 @@ band = 16
 diff = np.abs(np.asarray(source, dtype=np.float64) - np.asarray(result, dtype=np.float64)).mean(axis=2)
 kept = np.ones(diff.shape, dtype=bool)
 kept[max(0, y0 - band) : y1 + band, max(0, x0 - band) : x1 + band] = False
-print(f"kept area: {diff[kept].mean():.2f} of 255")
+print(f"change in the kept area: {diff[kept].mean():.2f} of 255")
 ```
 
 ### What A Verdict Needs

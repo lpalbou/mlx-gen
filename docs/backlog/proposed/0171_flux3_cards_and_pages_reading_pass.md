@@ -13,7 +13,7 @@
 ## Context
 
 Follow-up of the FLUX.3 packages ([0139](../completed/0139_flux3_published_packages.md)). The
-three cards on Hugging Face and the deployed pages were read as a new user reads them.
+three cards on Hugging Face and the deployed pages have points that cost a first-time reader time.
 
 ## Problem
 
@@ -40,8 +40,8 @@ Nothing published is wrong; these points cost a reader time:
 ## Candidates
 
 1. One documentation change for items 4 to 8, and a card template change for items 1 to 3 that
-   takes effect on the next package prepared; the published cards are edited on the Hub only if
-   the owner asks.
+   takes effect on the next package prepared; the published cards stay as they are unless a Hub
+   edit is decided separately.
 2. Items 5 and 8 only (layout and search).
 3. Leave as is.
 
