@@ -12,12 +12,12 @@ outside chat history.
 | State | Count |
 | --- | ---: |
 | Planned | 17 |
-| Proposed | 73 |
+| Proposed | 75 |
 | Completed | 72 |
 | Deprecated | 2 |
 | Recurrent | 1 |
 
-Counts are item files (recounted 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
+Counts are item files (recounted 2026-12-02 after proposed items 0166-0167 were filed; 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
 2026-07-25 release hygiene had moved 0093-0095, 0097-0099, and release
 item 0101 to completed/), including topic-track items under
 `planned/memory/`; the completed `planned/runtime_contracts/` track holds only its index.
@@ -481,6 +481,8 @@ memory follow-up state.
 | 0163 | [FLUX.3 LoRA adapters beyond the 8-bit package](proposed/0163_flux3_adapters_on_real_weights.md) | FLUX.3, LoRA, validation | Promote when a user reports an outpaint adapter result or a host needs `validated` rows beyond the `flux3.text` and `flux3.edit` rows of the 8-bit package: the Outpaint adapter is not validated (kept area not preserved, in MLX-Gen as in Diffusers with PEFT; the two implementations are 19.3 dB apart at scale 1.5), the other packages and the multi-reference rows are `mapped-unvalidated`, and the torch CUDA route has not run. |
 | 0164 | [`validated_quantization_bits` and `recommended_quantize` on FLUX.3 rows](proposed/0164_flux3_quantization_fields_on_capability_rows.md) | FLUX.3, capability schema, host integration | Promote when a host asks for a FLUX.3 default width: the rows publish `measured_runs` only; `validated_quantization_bits` would narrow the widths hosts accept at load. |
 | 0165 | [Check adapter keys and shapes before the weights load](proposed/0165_lora_key_check_before_weights_load.md) | LoRA, FLUX.3, shared loader | Promote with item 0157 or a report of a slow refusal: kind, metadata and types are checked before the load, keys and shapes only after every weight file is read. |
+| 0166 | [One tensor layout for package shards in every environment](proposed/0166_reproducible_shard_layout_across_environments.md) | packaging, quantization, reproducibility | Promote when a published package is rebuilt in another environment or with the next change to `ModelSaver`: two environments wrote the same tensors in a different order, so every weight file's SHA-256 differed. |
+| 0167 | [Keep load options out of the saved tokenizer config](proposed/0167_saved_tokenizer_config_carries_load_options.md) | packaging, tokenizer | Promote before a package is prepared outside the `uv.lock` environment: transformers 5.24.1 writes `local_files_only` into `tokenizer_config.json`, 5.0.0 does not. |
 
 ## Completed ledger
 
