@@ -12,12 +12,12 @@ outside chat history.
 | State | Count |
 | --- | ---: |
 | Planned | 17 |
-| Proposed | 79 |
+| Proposed | 80 |
 | Completed | 72 |
 | Deprecated | 2 |
 | Recurrent | 1 |
 
-Counts are item files (recounted 2026-12-02 after proposed items 0166-0171 were filed; 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
+Counts are item files (recounted 2026-12-02 after proposed items 0166-0172 were filed; 2026-12-02 after item 0139 completed with the 0.41.0 release and proposed items 0161-0165 were filed; 2026-12-01 after item 0142 completed and proposed items 0156-0160 were filed; 2026-12-01 after proposed items 0151-0155 were filed; 2026-11-30 after item 0138 completed with the 0.41.0 release and follow-ups 0139-0150 were filed; 2026-11-29 after proposed items 0133-0137 were filed with the 0.40.4 release; 2026-11-26 after proposed item 0132 was filed; 2026-11-23 after item 0130 completed and follow-up 0131 was filed; 2026-11-23 after item 0128 completed and follow-up 0129 was filed; 2026-10-04 after planned items 0126 and 0127 were filed; 2026-09-09 after follow-up 0125 was filed; 2026-09-06 after item 0120 completed and follow-ups 0121-0123 were filed, which also corrected a drifted proposed count; recounted 2026-09-05 after item 0118 completed; 2026-09-04 after the MiniMax-H3 items 0117-0119 landed and 0104 moved to deprecated; previously recounted 2026-08-04 after adding item 0106; the
 2026-07-25 release hygiene had moved 0093-0095, 0097-0099, and release
 item 0101 to completed/), including topic-track items under
 `planned/memory/`; the completed `planned/runtime_contracts/` track holds only its index.
@@ -487,6 +487,7 @@ memory follow-up state.
 | 0169 | [README links that work on PyPI and on the docs home page](proposed/0169_readme_links_on_pypi_and_the_docs_home.md) | docs, packaging, release | Promote with the next release: the relative README links lead nowhere on pypi.org, and the home page's changelog and skill links answer 404. |
 | 0170 | [FLUX.3 messages and help a first-time user meets](proposed/0170_flux3_first_use_messages_and_help.md) | FLUX.3, CLI | Promote on a user report or with the next FLUX.3 change: two refusals end in tracebacks, 13 are printed under another program name, and the family help describes options it refuses. |
 | 0171 | [Reading pass on the FLUX.3 cards and pages](proposed/0171_flux3_cards_and_pages_reading_pass.md) | FLUX.3, docs, model cards | Promote with the next documentation pass: card examples and links, the wide Summary table, GiB and GB side by side, backlog pages in the site search. |
+| 0172 | [Say so when a FLUX.3 edit reuses the seed of its reference](proposed/0172_flux3_edit_of_an_own_image_with_its_seed.md) | FLUX.3, editing, CLI | Promote on a user report or with the next FLUX.3 change: an edit of a FLUX.3 image with the seed and size that generated it returns almost the same picture, and the run gives no sign of it. |
 
 ## Completed ledger
 
