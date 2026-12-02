@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.41.1] - 2026-12-02
+
+The documentation gains a comparison of FLUX.3 Image Klein with the other image models and with
+itself at fewer steps, and the rule for seeds when editing a generated picture. Generation is
+unchanged for every model family.
 
 ### Documentation
 
@@ -25,6 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [FAQ](docs/faq.md) and [Troubleshooting](docs/troubleshooting.md) answer "my edit returns almost
   the same picture". [Model recommendations](docs/recommendations.md) lists the peak memory of the
   comparison runs at `1024x1024`.
+
+### Changed
+
+- The model card `mlxgen prepare` writes for a FLUX.3 Image Klein package gives its edit examples a
+  seed other than the one of its generation example, and says why. The three published cards read
+  the same.
 
 ## [0.41.0] - 2026-12-02
 

@@ -491,7 +491,9 @@ progress callbacks make long runs observable.
 
 ## Documentation
 
-Release notes are in the [changelog](CHANGELOG.md). 0.41.0 adds FLUX.3 Image Klein, distilled and
+Release notes are in the [changelog](CHANGELOG.md). 0.41.1 adds the
+[FLUX.3 Image Klein Comparison](docs/flux3-comparison.md): FLUX.3 Image Klein against FLUX.2 Klein
+9B, Z-Image Turbo and Qwen Image, and against itself at 16, 8 and 4 steps. 0.41.0 adds FLUX.3 Image Klein, distilled and
 base, for text-to-image and editing with up to ten reference images, and the distilled checkpoint's
 8-bit, 4-bit and bfloat16 packages, `AbstractFramework/flux-3-image-klein-8bit`, `-4bit` and `-bf16`
 (see [FLUX.3 Image Klein](docs/flux3.md) and

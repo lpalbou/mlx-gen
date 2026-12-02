@@ -40,7 +40,8 @@ The run gives no sign of it: it completes and writes an image.
    and the size of this run, print a warning that names the cause and suggests another seed.
 2. Derive the noise of an edit from the seed and the references together, so that a reused seed
    cannot reproduce the reference's noise; this changes every edit's output for a given seed.
-3. Document the rule only (guide, model card and agent skill).
+3. Document the rule only (guide, model card and agent skill). Done in 0.41.1: the guide shows it
+   with pictures, and the FAQ and troubleshooting pages carry an entry for the symptom.
 
 ## Promotion criteria
 
